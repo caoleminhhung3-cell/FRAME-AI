@@ -785,3 +785,279 @@
     function resizeCanvas() {
       const rect = canvas.getBoundingClientRect();
       const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener("resize", () => {
+      resizeCanvas();
+      if (cameraStream && !poseReady) {
+        ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
+        drawGrid();
+      }
+    });
+
+    function getCoverRect() {
+      const viewWidth = canvas.clientWidth;
+      const viewHeight = canvas.clientHeight;
+      const videoWidth = video.videoWidth;
+      const videoHeight = video.videoHeight;
+
+      if (!videoWidth || !videoHeight) return null;
+
+      const scale = Math.max(viewWidth / videoWidth, viewHeight / videoHeight);
+      const width = videoWidth * scale;
+      const height = videoHeight * scale;
+
+      return {
+        x: (viewWidth - width) / 2,
+        y: (viewHeight - height) / 2,
+        width,
+        height
+      };
+    }
+
+    // =========================================
+    // 7. VẼ LƯỚI 3x3 (Kiểu iOS mỏng nhẹ)
+    // =========================================
+    function drawGrid() {
+      if (!showGrid) return;
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+
+      ctx.save();
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.38)";
+      ctx.lineWidth = 0.8;
+
+      for (let i = 1; i <= 2; i++) {
+        const x = (w * i) / 3;
+        const y = (h * i) / 3;
+
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // =========================================
+    // 8. VẼ KHUNG XƯƠNG AI
+    // =========================================
+    const POSE_CONNECTIONS = [
+      [11, 12], [11, 13], [13, 15], [12, 14], [14, 16],
+      [11, 23], [12, 24], [23, 24],
+      [23, 25], [25, 27], [24, 26], [26, 28],
+      [27, 29], [29, 31], [28, 30], [30, 32]
+    ];
+
+    function mapPointX(normX, rect) {
+      const x = facingMode === "user" ? 1 - normX : normX;
+      return rect.x + x * rect.width;
+    }
+
+    function drawPose(landmarks) {
+      const rect = getCoverRect();
+      if (!rect || !landmarks) return;
+
+      ctx.save();
+      ctx.strokeStyle = "#b7f36b";
+      ctx.lineWidth = 2.5;
+      ctx.lineCap = "round";
+
+      for (const [start, end] of POSE_CONNECTIONS) {
+        const a = landmarks[start];
+        const b = landmarks[end];
+        if (!a || !b) continue;
+        if ((a.visibility ?? 1) < 0.45 || (b.visibility ?? 1) < 0.45) continue;
+
+        ctx.beginPath();
+        ctx.moveTo(mapPointX(a.x, rect), rect.y + a.y * rect.height);
+        ctx.lineTo(mapPointX(b.x, rect), rect.y + b.y * rect.height);
+        ctx.stroke();
+      }
+
+      landmarks.forEach((point, index) => {
+        if (!point || (point.visibility ?? 1) < 0.45) return;
+        const x = mapPointX(point.x, rect);
+        const y = rect.y + point.y * rect.height;
+
+        ctx.beginPath();
+        ctx.arc(x, y, index === 0 ? 4.5 : 3, 0, Math.PI * 2);
+        ctx.fillStyle = "#fff";
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(x, y, index === 0 ? 2.5 : 1.8, 0, Math.PI * 2);
+        ctx.fillStyle = "#ffd60a";
+        ctx.fill();
+      });
+
+      ctx.restore();
+    }
+
+    // =========================================
+    // 9. PHÂN TÍCH BỐ CỤC (AI COACH)
+    // =========================================
+    function analyzePose(points) {
+      if (!points || points.length < 29) {
+        return { text: "Chưa nhận diện được cơ thể. Hãy đứng rõ hơn.", good: false };
+      }
+
+      const requiredPoints = [0, 11, 12, 23, 24, 27, 28];
+      const visible = requiredPoints.every(i => points[i] && (points[i].visibility ?? 1) > 0.45);
+
+      if (!visible) {
+        return { text: "Đứng xa hơn một chút và giữ toàn thân trong khung hình.", good: false };
+      }
+
+      const nose = points[0];
+      const rawCenterX = (points[11].x + points[12].x) / 2;
+      const centerX = facingMode === "user" ? 1 - rawCenterX : rawCenterX;
+      const centerY = (nose.y + (points[23].y + points[24].y) / 2) / 2;
+      const feetY = Math.max(points[27].y, points[28].y);
+
+      if (nose.y < 0.08) return { text: "Đầu sát mép trên. Lùi máy ra một chút.", good: false };
+      if (nose.y > 0.4) return { text: "Chủ thể hơi thấp. Nâng góc máy lên.", good: false };
+      if (centerX < 0.35) return { text: "Lệch trái. Dịch khung hình sang trái.", good: false };
+      if (centerX > 0.65) return { text: "Lệch phải. Dịch khung hình sang phải.", good: false };
+      if (feetY > 0.97) return { text: "Chân sát mép dưới. Chỉnh góc máy xuống chút.", good: false };
+      if (feetY < 0.7) return { text: "Chưa thấy hết thân dưới. Lùi điện thoại ra.", good: false };
+      if (centerY < 0.35) return { text: "Hơi cao. Hạ nhẹ góc máy cho cân đối.", good: false };
+      if (centerY > 0.7) return { text: "Hơi thấp. Nâng nhẹ góc máy lên.", good: false };
+
+      return { text: "Bố cục đẹp! Giữ chắc máy và bấm chụp.", good: true };
+    }
+
+    // =========================================
+    // 10. VÒNG LẶP NHẬN DIỆN
+    // =========================================
+    function startPoseDetection() {
+      if (!poseReady || !poseLandmarker) return;
+      if (animationId !== null) cancelAnimationFrame(animationId);
+
+      function detectFrame() {
+        if (!cameraStream || video.readyState < 2) {
+          animationId = requestAnimationFrame(detectFrame);
+          return;
+        }
+
+        const now = performance.now();
+        if (now - lastDetectionTime >= 100 && video.currentTime !== lastVideoTime) {
+          lastDetectionTime = now;
+          lastVideoTime = video.currentTime;
+
+          try {
+            const result = poseLandmarker.detectForVideo(video, now);
+            ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
+            drawGrid();
+
+            if (result.landmarks && result.landmarks.length > 0) {
+              const points = result.landmarks[0];
+              drawPose(points);
+              const advice = analyzePose(points);
+              setCoachMessage(advice.text, advice.good);
+            } else {
+              setCoachMessage("Chưa thấy người trong khung hình.", false);
+            }
+          } catch (error) {
+            console.error("Lỗi nhận diện:", error);
+          }
+        }
+
+        animationId = requestAnimationFrame(detectFrame);
+      }
+
+      animationId = requestAnimationFrame(detectFrame);
+    }
+
+    // =========================================
+    // 11. CHỤP ẢNH, XEM LẠI & LƯU
+    // =========================================
+    function capturePhoto() {
+      if (!cameraStream || !video.videoWidth) return;
+
+      // Hiệu ứng chớp màn hình (shutter flash)
+      flashOverlay.classList.remove("flash");
+      void flashOverlay.offsetWidth;
+      flashOverlay.classList.add("flash");
+
+      const photoCanvas = document.createElement("canvas");
+      photoCanvas.width = video.videoWidth;
+      photoCanvas.height = video.videoHeight;
+      const photoCtx = photoCanvas.getContext("2d");
+
+      if (facingMode === "user") {
+        photoCtx.translate(photoCanvas.width, 0);
+        photoCtx.scale(-1, 1);
+      }
+
+      photoCtx.drawImage(video, 0, 0, photoCanvas.width, photoCanvas.height);
+
+      currentPhoto = photoCanvas.toDataURL("image/jpeg", 0.95);
+      previewImage.src = currentPhoto;
+
+      // Cập nhật thumbnail góc trái dưới
+      thumbImg.src = currentPhoto;
+      thumbImg.style.display = "block";
+      thumbPlaceholder.style.display = "none";
+      thumbBtn.disabled = false;
+
+      // Mở modal xem ảnh
+      previewModal.classList.add("open");
+    }
+
+    function savePhoto() {
+      if (!currentPhoto) return;
+      const link = document.createElement("a");
+      link.href = currentPhoto;
+      link.download = "FRAME-AI-" + Date.now() + ".jpg";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    }
+
+    // =========================================
+    // 12. GẮN SỰ KIỆN
+    // =========================================
+    gridBtn.addEventListener("click", () => {
+      showGrid = !showGrid;
+      gridBtn.classList.toggle("active", showGrid);
+      if (cameraStream && !poseReady) {
+        ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
+        drawGrid();
+      }
+    });
+
+    startBtn.addEventListener("click", startCamera);
+    stopBtn.addEventListener("click", stopCamera);
+    switchBtn.addEventListener("click", switchCamera);
+    captureBtn.addEventListener("click", capturePhoto);
+    saveBtn.addEventListener("click", savePhoto);
+
+    thumbBtn.addEventListener("click", () => {
+      if (currentPhoto) previewModal.classList.add("open");
+    });
+
+    closePreviewBtn.addEventListener("click", () => {
+      previewModal.classList.remove("open");
+    });
+
+    retakeBtn.addEventListener("click", () => {
+      previewModal.classList.remove("open");
+      if (cameraStream) setCoachMessage("Căn chỉnh lại tư thế rồi bấm chụp.", false);
+    });
+
+    window.addEventListener("pagehide", () => {
+      if (cameraStream) cameraStream.getTracks().forEach(track => track.stop());
+      if (animationId !== null) cancelAnimationFrame(animationId);
+    });
+  </script>
+</body>
+</html>
