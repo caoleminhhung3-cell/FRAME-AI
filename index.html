@@ -1,137 +1,1094 @@
-// FRAME AI - PHÂN TÍCH BỐ CỤC NÂNG CAO
 
-function analyzePose(points) {
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#101114">
+  <title>FRAME AI - Trợ lý chụp ảnh</title>
 
-    const message = document.getElementById("coachMessage");
+  <style>
+    :root {
+      --bg: #101114;
+      --panel: #1b1d22;
+      --panel-2: #24272e;
+      --text: #f5f5f5;
+      --muted: #a4a8b1;
+      --accent: #b7f36b;
+      --danger: #ff7777;
+      --border: rgba(255,255,255,.1);
+    }
 
-    const requiredPoints = [0, 11, 12, 23, 24, 27, 28];
+    * {
+      box-sizing: border-box;
+    }
 
-    const visiblePoints = requiredPoints.filter(index => {
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+      min-height: 100vh;
+    }
 
+    button {
+      border: 0;
+      cursor: pointer;
+      font: inherit;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 520px;
+      min-height: 100vh;
+      margin: auto;
+      padding: 20px 16px 36px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+    }
+
+    .brand {
+      font-size: 23px;
+      font-weight: 800;
+      letter-spacing: 2px;
+    }
+
+    .brand span {
+      color: var(--accent);
+    }
+
+    .version {
+      color: var(--muted);
+      font-size: 11px;
+      border: 1px solid var(--border);
+      padding: 6px 9px;
+      border-radius: 20px;
+    }
+
+    .intro {
+      margin-bottom: 20px;
+    }
+
+    .intro h1 {
+      font-size: 25px;
+      line-height: 1.25;
+      margin: 0 0 8px;
+    }
+
+    .intro p {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    .camera-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 10px;
+      overflow: hidden;
+    }
+
+    .camera-view {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      background: #08090b;
+      border-radius: 13px;
+      overflow: hidden;
+    }
+
+    #camera {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: none;
+      background: #08090b;
+    }
+
+    #aiCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .camera-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 24px;
+      color: var(--muted);
+    }
+
+    .camera-placeholder .camera-icon {
+      font-size: 45px;
+      margin-bottom: 15px;
+    }
+
+    .camera-placeholder strong {
+      color: var(--text);
+      font-size: 16px;
+      margin-bottom: 8px;
+    }
+
+    .camera-placeholder p {
+      font-size: 13px;
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    .camera-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 4px 4px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #777;
+      flex-shrink: 0;
+    }
+
+    .status-dot.active {
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    .status-dot.error {
+      background: var(--danger);
+    }
+
+    .coach-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-top: 15px;
+    }
+
+    .coach-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .coach-heading strong {
+      font-size: 15px;
+    }
+
+    .ai-label {
+      color: var(--accent);
+      font-size: 10px;
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+
+    #coachMessage {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.55;
+      margin: 0;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .btn {
+      min-height: 47px;
+      border-radius: 12px;
+      padding: 12px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #151a0d;
+    }
+
+    .btn-secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-danger {
+      background: #512727;
+      color: #fff;
+    }
+
+    .btn:disabled {
+      opacity: .4;
+      cursor: not-allowed;
+    }
+
+    .full-width {
+      grid-column: 1 / -1;
+    }
+
+    .section-title {
+      font-size: 15px;
+      margin: 23px 0 10px;
+    }
+
+    .tips {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 15px;
+    }
+
+    .tip {
+      display: flex;
+      gap: 11px;
+      align-items: flex-start;
+      margin-bottom: 12px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .tip:last-child {
+      margin-bottom: 0;
+    }
+
+    .tip-icon {
+      color: var(--accent);
+      font-size: 17px;
+    }
+
+    .preview-area {
+      display: none;
+      margin-top: 18px;
+      background: var(--panel);
+      padding: 12px;
+      border-radius: 16px;
+    }
+
+    .preview-area img {
+      width: 100%;
+      display: block;
+      border-radius: 10px;
+    }
+
+    .preview-area .controls {
+      margin-top: 12px;
+    }
+
+    .small-note {
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.5;
+      margin-top: 18px;
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app">
+
+    <header>
+      <div class="brand">FRAME <span>AI</span></div>
+      <div class="version">PHIÊN BẢN 2.1</div>
+    </header>
+
+    <section class="intro">
+      <h1>Chụp ảnh đẹp hơn<br>cùng trợ lý AI</h1>
+      <p>
+        Đưa điện thoại lên, căn chỉnh khung hình và nhận
+        hướng dẫn trực tiếp để có một bức ảnh đẹp hơn.
+      </p>
+    </section>
+
+    <section class="camera-card">
+      <div class="camera-view" id="cameraView">
+
+        <video
+          id="camera"
+          autoplay
+          playsinline
+          muted>
+        </video>
+
+        <canvas id="aiCanvas"></canvas>
+
+        <div class="camera-placeholder" id="cameraPlaceholder">
+          <div class="camera-icon">📷</div>
+          <strong>Camera chưa được bật</strong>
+          <p>
+            Nhấn nút bên dưới để mở camera điện thoại
+            và bắt đầu sử dụng FRAME AI.
+          </p>
+        </div>
+
+      </div>
+
+      <div class="camera-status">
+        <span class="status-dot" id="cameraDot"></span>
+        <span id="cameraStatus">Camera đang tắt</span>
+      </div>
+    </section>
+
+    <section class="coach-card">
+      <div class="coach-heading">
+        <strong>Trợ lý bố cục AI</strong>
+        <span class="ai-label">AI COACH</span>
+      </div>
+
+      <p id="coachMessage">
+        Bật camera và đứng vào khung hình.
+        AI sẽ hướng dẫn bạn căn chỉnh vị trí cơ thể.
+      </p>
+    </section>
+
+    <div class="controls">
+      <button class="btn btn-primary" id="startBtn">
+        BẬT CAMERA
+      </button>
+
+      <button class="btn btn-secondary" id="switchBtn" disabled>
+        ĐỔI CAMERA
+      </button>
+
+      <button class="btn btn-secondary" id="gridBtn">
+        BẬT LƯỚI 3x3
+      </button>
+
+      <button class="btn btn-secondary" id="stopBtn" disabled>
+        TẮT CAMERA
+      </button>
+
+      <button class="btn btn-primary full-width" id="captureBtn" disabled>
+        CHỤP ẢNH
+      </button>
+    </div>
+
+    <section class="preview-area" id="previewArea">
+      <h3 class="section-title" style="margin-top:0">
+        Ảnh vừa chụp
+      </h3>
+
+      <img id="previewImage" alt="Ảnh vừa chụp">
+
+      <div class="controls">
+        <button class="btn btn-primary" id="saveBtn">
+          LƯU ẢNH
+        </button>
+
+        <button class="btn btn-secondary" id="retakeBtn">
+          CHỤP LẠI
+        </button>
+      </div>
+    </section>
+
+    <h3 class="section-title">Mẹo chụp ảnh nhanh</h3>
+
+    <section class="tips">
+      <div class="tip">
+        <span class="tip-icon">✦</span>
+        <span>
+          Đặt chủ thể gần các đường giao nhau của lưới 3x3
+          để tạo bố cục cân đối.
+        </span>
+      </div>
+
+      <div class="tip">
+        <span class="tip-icon">✦</span>
+        <span>
+          Giữ điện thoại ổn định và tránh nghiêng đường chân trời.
+        </span>
+      </div>
+
+      <div class="tip">
+        <span class="tip-icon">✦</span>
+        <span>
+          Khi chụp toàn thân, hãy để cả đầu và bàn chân
+          nằm trong khung hình.
+        </span>
+      </div>
+    </section>
+
+    <p class="small-note">
+      FRAME AI hỗ trợ gợi ý bố cục dựa trên vị trí cơ thể.
+      Kết quả nhận diện có thể thay đổi tùy ánh sáng,
+      khoảng cách và góc đặt camera.
+    </p>
+
+  </main>
+
+  <script type="module">
+    // =========================================
+    // 1. KHAI BÁO CÁC THÀNH PHẦN
+    // =========================================
+
+    const video = document.getElementById("camera");
+    const canvas = document.getElementById("aiCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const startBtn = document.getElementById("startBtn");
+    const switchBtn = document.getElementById("switchBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const gridBtn = document.getElementById("gridBtn");
+    const captureBtn = document.getElementById("captureBtn");
+
+    const cameraStatus = document.getElementById("cameraStatus");
+    const cameraDot = document.getElementById("cameraDot");
+    const cameraPlaceholder = document.getElementById("cameraPlaceholder");
+    const coachMessage = document.getElementById("coachMessage");
+
+    const previewArea = document.getElementById("previewArea");
+    const previewImage = document.getElementById("previewImage");
+    const saveBtn = document.getElementById("saveBtn");
+    const retakeBtn = document.getElementById("retakeBtn");
+
+    // =========================================
+    // 2. TRẠNG THÁI ỨNG DỤNG
+    // =========================================
+
+    let cameraStream = null;
+    let facingMode = "environment";
+    let showGrid = true;
+
+    let poseLandmarker = null;
+    let poseLoading = false;
+    let poseReady = false;
+
+    let animationId = null;
+    let lastDetectionTime = 0;
+    let lastVideoTime = -1;
+    let currentPhoto = null;
+
+    // =========================================
+    // 3. TẢI THƯ VIỆN MEDIAPIPE
+    // =========================================
+
+    async function loadPoseAI() {
+      if (poseReady) return true;
+      if (poseLoading) return false;
+
+      poseLoading = true;
+      updateCameraStatus("Đang tải AI nhận diện cơ thể...");
+
+      try {
+        const visionModule = await import(
+          "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.32/+esm"
+        );
+
+        const { FilesetResolver, PoseLandmarker } = visionModule;
+
+        const vision = await FilesetResolver.forVisionTasks(
+          "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.32/wasm"
+        );
+
+        const modelUrl =
+          "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
+
+        const options = {
+          baseOptions: {
+            modelAssetPath: modelUrl,
+            delegate: "GPU"
+          },
+          runningMode: "VIDEO",
+          numPoses: 1
+        };
+
+        try {
+          poseLandmarker = await PoseLandmarker.createFromOptions(
+            vision,
+            options
+          );
+        } catch (gpuError) {
+          console.warn("GPU không khả dụng, chuyển sang CPU.", gpuError);
+
+          options.baseOptions.delegate = "CPU";
+
+          poseLandmarker = await PoseLandmarker.createFromOptions(
+            vision,
+            options
+          );
+        }
+
+        poseReady = true;
+        poseLoading = false;
+
+        return true;
+
+      } catch (error) {
+        console.error("Lỗi tải AI:", error);
+
+        poseLoading = false;
+        poseReady = false;
+
+        coachMessage.textContent =
+          "Chưa tải được AI nhận diện. Hãy kiểm tra Internet và tải lại trang. Camera vẫn có thể sử dụng.";
+
+        return false;
+      }
+    }
+
+    // =========================================
+    // 4. CẬP NHẬT TRẠNG THÁI CAMERA
+    // =========================================
+
+    function updateCameraStatus(message, state = "normal") {
+      cameraStatus.textContent = message;
+
+      cameraDot.classList.remove("active", "error");
+
+      if (state === "active") {
+        cameraDot.classList.add("active");
+      }
+
+      if (state === "error") {
+        cameraDot.classList.add("error");
+      }
+    }
+
+    // =========================================
+    // 5. BẬT CAMERA
+    // =========================================
+
+    async function startCamera() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        updateCameraStatus(
+          "Trình duyệt không hỗ trợ camera hoặc trang chưa dùng HTTPS.",
+          "error"
+        );
+
+        coachMessage.textContent =
+          "Hãy mở ứng dụng bằng đường dẫn HTTPS trên Safari hoặc Chrome.";
+
+        return;
+      }
+
+      try {
+        startBtn.disabled = true;
+        updateCameraStatus("Đang khởi động camera...");
+
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          audio: false,
+          video: {
+            facingMode: { ideal: facingMode },
+            width: { ideal: 1280 },
+            height: { ideal: 960 }
+          }
+        });
+
+        video.srcObject = cameraStream;
+
+        await video.play();
+
+        video.style.display = "block";
+        cameraPlaceholder.style.display = "none";
+
+        captureBtn.disabled = false;
+        switchBtn.disabled = false;
+        stopBtn.disabled = false;
+
+        updateCameraStatus("Camera đang hoạt động", "active");
+
+        coachMessage.textContent =
+          "Đang khởi động trợ lý AI. Hãy đứng vào khung hình.";
+
+        resizeCanvas();
+
+        await loadPoseAI();
+
+        if (poseReady) {
+          coachMessage.textContent =
+            "AI đã sẵn sàng. Hãy đứng vào khung hình để nhận hướng dẫn bố cục.";
+          startPoseDetection();
+        }
+
+      } catch (error) {
+        console.error("Lỗi camera:", error);
+
+        let message = "Không thể mở camera.";
+
+        if (error.name === "NotAllowedError") {
+          message = "Bạn chưa cấp quyền truy cập camera cho trình duyệt.";
+        } else if (error.name === "NotFoundError") {
+          message = "Không tìm thấy camera trên thiết bị.";
+        } else if (error.name === "NotReadableError") {
+          message = "Camera đang được ứng dụng khác sử dụng.";
+        }
+
+        updateCameraStatus(message, "error");
+        coachMessage.textContent = message;
+
+        startBtn.disabled = false;
+      }
+    }
+
+    // =========================================
+    // 6. TẮT CAMERA
+    // =========================================
+
+    function stopCamera() {
+      if (animationId !== null) {
+        cancelAnimationFrame(animationId);
+        animationId = null;
+      }
+
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(track => track.stop());
+        cameraStream = null;
+      }
+
+      video.srcObject = null;
+      video.style.display = "none";
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      cameraPlaceholder.style.display = "flex";
+
+      startBtn.disabled = false;
+      switchBtn.disabled = true;
+      stopBtn.disabled = true;
+      captureBtn.disabled = true;
+
+      updateCameraStatus("Camera đang tắt");
+
+      coachMessage.textContent =
+        "Camera đã tắt. Bật camera để tiếp tục sử dụng trợ lý AI.";
+    }
+
+    // =========================================
+    // 7. ĐỔI CAMERA TRƯỚC / SAU
+    // =========================================
+
+    async function switchCamera() {
+      facingMode =
+        facingMode === "environment" ? "user" : "environment";
+
+      stopCamera();
+      await startCamera();
+    }
+
+    // =========================================
+    // 8. ĐIỀU CHỈNH CANVAS
+    // =========================================
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+
+    // =========================================
+    // 9. TÍNH VÙNG HIỂN THỊ VIDEO
+    // =========================================
+
+    function getVideoDisplayRect() {
+      const viewWidth = canvas.clientWidth;
+      const viewHeight = canvas.clientHeight;
+
+      const videoWidth = video.videoWidth;
+      const videoHeight = video.videoHeight;
+
+      if (!videoWidth || !videoHeight) return null;
+
+      const scale = Math.min(
+        viewWidth / videoWidth,
+        viewHeight / videoHeight
+      );
+
+      const width = videoWidth * scale;
+      const height = videoHeight * scale;
+
+      return {
+        x: (viewWidth - width) / 2,
+        y: (viewHeight - height) / 2,
+        width,
+        height
+      };
+    }
+
+    // =========================================
+    // 10. VẼ LƯỚI 3x3
+    // =========================================
+
+    function drawGrid() {
+      if (!showGrid) return;
+
+      const rect = getVideoDisplayRect();
+      if (!rect) return;
+
+      ctx.save();
+
+      ctx.strokeStyle = "rgba(255,255,255,0.55)";
+      ctx.lineWidth = 1;
+
+      for (let i = 1; i <= 2; i++) {
+        const x = rect.x + rect.width * i / 3;
+        const y = rect.y + rect.height * i / 3;
+
+        ctx.beginPath();
+        ctx.moveTo(x, rect.y);
+        ctx.lineTo(x, rect.y + rect.height);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(rect.x, y);
+        ctx.lineTo(rect.x + rect.width, y);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    // =========================================
+    // 11. VẼ CÁC ĐIỂM CƠ THỂ
+    // =========================================
+
+    const POSE_CONNECTIONS = [
+      [11, 12],
+      [11, 13], [13, 15],
+      [12, 14], [14, 16],
+      [11, 23], [12, 24],
+      [23, 24],
+      [23, 25], [25, 27],
+      [24, 26], [26, 28],
+      [27, 29], [29, 31],
+      [28, 30], [30, 32]
+    ];
+
+    function drawPose(landmarks) {
+      const rect = getVideoDisplayRect();
+      if (!rect || !landmarks) return;
+
+      ctx.save();
+
+      // Vẽ đường nối cơ thể
+      ctx.strokeStyle = "#b7f36b";
+      ctx.lineWidth = 3;
+      ctx.lineCap = "round";
+
+      for (const [start, end] of POSE_CONNECTIONS) {
+        const a = landmarks[start];
+        const b = landmarks[end];
+
+        if (!a || !b) continue;
+
+        if (
+          (a.visibility ?? 1) < 0.45 ||
+          (b.visibility ?? 1) < 0.45
+        ) continue;
+
+        ctx.beginPath();
+
+        ctx.moveTo(
+          rect.x + a.x * rect.width,
+          rect.y + a.y * rect.height
+        );
+
+        ctx.lineTo(
+          rect.x + b.x * rect.width,
+          rect.y + b.y * rect.height
+        );
+
+        ctx.stroke();
+      }
+
+      // Vẽ các khớp
+      landmarks.forEach((point, index) => {
+        if (!point || (point.visibility ?? 1) < 0.45) return;
+
+        const x = rect.x + point.x * rect.width;
+        const y = rect.y + point.y * rect.height;
+
+        ctx.beginPath();
+        ctx.arc(x, y, index === 0 ? 5 : 3.5, 0, Math.PI * 2);
+        ctx.fillStyle = "#ffffff";
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(x, y, index === 0 ? 3 : 2, 0, Math.PI * 2);
+        ctx.fillStyle = "#b7f36b";
+        ctx.fill();
+      });
+
+      ctx.restore();
+    }
+
+    // =========================================
+    // 12. AI COACH - PHÂN TÍCH BỐ CỤC
+    // =========================================
+
+    function analyzePose(points) {
+      if (!points || points.length < 29) {
+        return "AI chưa nhận diện được cơ thể. Hãy đứng rõ hơn trước camera.";
+      }
+
+      const requiredPoints = [0, 11, 12, 23, 24, 27, 28];
+
+      const visible = requiredPoints.every(index => {
         const point = points[index];
 
         return point &&
-            point.x >= 0 &&
-            point.x <= 1 &&
-            point.y >= 0 &&
-            point.y <= 1 &&
-            (point.visibility ?? 1) > 0.5;
+          (point.visibility ?? 1) > 0.45;
+      });
 
+      if (!visible) {
+        return "Hãy đứng cách camera một khoảng vừa đủ, đảm bảo ánh sáng tốt và để cơ thể nằm trong khung hình.";
+      }
+
+      const nose = points[0];
+
+      const leftShoulder = points[11];
+      const rightShoulder = points[12];
+
+      const leftHip = points[23];
+      const rightHip = points[24];
+
+      const leftAnkle = points[27];
+      const rightAnkle = points[28];
+
+      const centerX = (leftShoulder.x + rightShoulder.x) / 2;
+      const centerY = (nose.y + (leftHip.y + rightHip.y) / 2) / 2;
+
+      const feetY = Math.max(leftAnkle.y, rightAnkle.y);
+
+      // Kiểm tra đầu quá sát mép trên
+      if (nose.y < 0.08) {
+        return "Đầu đang quá sát mép trên. Hãy lùi điện thoại hoặc điều chỉnh khung hình để có thêm khoảng trống phía trên.";
+      }
+
+      // Kiểm tra đầu quá thấp
+      if (nose.y > 0.4) {
+        return "Chủ thể đang nằm hơi thấp trong khung hình. Hãy điều chỉnh góc máy để bố cục cân đối hơn.";
+      }
+
+      // Kiểm tra lệch trái
+      if (centerX < 0.35) {
+        return "Bạn đang nằm hơi lệch về bên trái. Hãy dịch chuyển khung hình sang trái một chút để căn chủ thể lại.";
+      }
+
+      // Kiểm tra lệch phải
+      if (centerX > 0.65) {
+        return "Bạn đang nằm hơi lệch về bên phải. Hãy dịch chuyển khung hình sang phải một chút để căn chủ thể lại.";
+      }
+
+      // Kiểm tra chân quá sát đáy
+      if (feetY > 0.97) {
+        return "Bàn chân đang quá sát mép dưới. Hãy điều chỉnh góc máy để tạo khoảng trống phía dưới.";
+      }
+
+      // Kiểm tra chân chưa nằm trong khung
+      if (feetY < 0.7) {
+        return "Phần thân dưới chưa nằm trọn trong khung hình. Hãy lùi điện thoại hoặc điều chỉnh góc chụp.";
+      }
+
+      // Kiểm tra vị trí tổng thể
+      if (centerY < 0.35) {
+        return "Chủ thể đang nằm hơi cao. Hãy điều chỉnh khung hình để cân bằng khoảng trống phía trên và phía dưới.";
+      }
+
+      if (centerY > 0.7) {
+        return "Chủ thể đang nằm hơi thấp. Hãy nâng góc máy lên một chút.";
+      }
+
+      return "Bố cục đang khá ổn! Hãy giữ điện thoại ổn định, thả lỏng cơ thể và chuẩn bị chụp ảnh.";
+    }
+
+    // =========================================
+    // 13. CHẠY AI NHẬN DIỆN LIÊN TỤC
+    // =========================================
+
+    function startPoseDetection() {
+      if (!poseReady || !poseLandmarker) return;
+
+      if (animationId !== null) {
+        cancelAnimationFrame(animationId);
+      }
+
+      function detectFrame() {
+        if (!cameraStream || video.readyState < 2) {
+          animationId = requestAnimationFrame(detectFrame);
+          return;
+        }
+
+        const now = performance.now();
+
+        // Giới hạn tần suất nhận diện để giảm tải thiết bị
+        if (
+          now - lastDetectionTime >= 100 &&
+          video.currentTime !== lastVideoTime
+        ) {
+          lastDetectionTime = now;
+          lastVideoTime = video.currentTime;
+
+          try {
+            const result = poseLandmarker.detectForVideo(video, now);
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            drawGrid();
+
+            if (result.landmarks && result.landmarks.length > 0) {
+              const points = result.landmarks[0];
+
+              drawPose(points);
+
+              coachMessage.textContent = analyzePose(points);
+
+            } else {
+              coachMessage.textContent =
+                "Chưa nhận diện được người. Hãy đứng trước camera và đảm bảo toàn thân nằm trong khung hình.";
+            }
+
+          } catch (error) {
+            console.error("Lỗi nhận diện:", error);
+          }
+        }
+
+        animationId = requestAnimationFrame(detectFrame);
+      }
+
+      animationId = requestAnimationFrame(detectFrame);
+    }
+
+    // =========================================
+    // 14. BẬT / TẮT LƯỚI 3x3
+    // =========================================
+
+    gridBtn.addEventListener("click", () => {
+      showGrid = !showGrid;
+
+      gridBtn.textContent = showGrid
+        ? "TẮT LƯỚI 3x3"
+        : "BẬT LƯỚI 3x3";
+
+      if (!poseReady && cameraStream) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        drawGrid();
+      }
     });
 
-    const nose = points[0];
+    // =========================================
+    // 15. CHỤP ẢNH
+    // =========================================
 
-    const leftShoulder = points[11];
-    const rightShoulder = points[12];
+    function capturePhoto() {
+      if (!cameraStream || !video.videoWidth) return;
 
-    const leftHip = points[23];
-    const rightHip = points[24];
+      const photoCanvas = document.createElement("canvas");
 
-    const leftAnkle = points[27];
-    const rightAnkle = points[28];
+      photoCanvas.width = video.videoWidth;
+      photoCanvas.height = video.videoHeight;
 
-    if (
-        visiblePoints.length < 4 ||
-        !nose ||
-        !leftShoulder ||
-        !rightShoulder
-    ) {
+      const photoCtx = photoCanvas.getContext("2d");
 
-        message.textContent =
-            "Hãy điều chỉnh điện thoại để AI nhìn thấy rõ người được chụp.";
+      // Chụp hình ảnh từ camera
+      photoCtx.drawImage(
+        video,
+        0,
+        0,
+        photoCanvas.width,
+        photoCanvas.height
+      );
 
-        return;
+      currentPhoto = photoCanvas.toDataURL("image/jpeg", 0.95);
 
+      previewImage.src = currentPhoto;
+      previewArea.style.display = "block";
+
+      previewArea.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
     }
 
-    // TÍNH TÂM CHỦ THỂ
+    // =========================================
+    // 16. LƯU ẢNH
+    // =========================================
 
-    const centerX =
-        (leftShoulder.x + rightShoulder.x) / 2;
+    function savePhoto() {
+      if (!currentPhoto) return;
 
-    const centerY =
-        (leftShoulder.y + rightShoulder.y) / 2;
+      const link = document.createElement("a");
 
-    // KIỂM TRA KHOẢNG TRỐNG PHÍA TRÊN
+      link.href = currentPhoto;
+      link.download = "FRAME-AI-" + Date.now() + ".jpg";
 
-    if (nose.y < 0.10) {
-
-        message.textContent =
-            "Đầu chủ thể đang quá sát mép trên. Hãy hướng camera xuống thấp hơn một chút.";
-
-        return;
-
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
     }
 
-    // KIỂM TRA VỊ TRÍ CHỦ THỂ
+    // =========================================
+    // 17. CHỤP LẠI
+    // =========================================
 
-    if (centerX < 0.30) {
+    function retakePhoto() {
+      previewArea.style.display = "none";
+      currentPhoto = null;
 
-        message.textContent =
-            "Chủ thể đang lệch trái. Hãy điều chỉnh khung hình để tạo thêm khoảng trống cân đối.";
-
-        return;
-
+      if (cameraStream) {
+        coachMessage.textContent =
+          "Hãy điều chỉnh tư thế và bố cục trước khi chụp lại.";
+      }
     }
 
-    if (centerX > 0.70) {
+    // =========================================
+    // 18. GẮN SỰ KIỆN CHO CÁC NÚT
+    // =========================================
 
-        message.textContent =
-            "Chủ thể đang lệch phải. Hãy điều chỉnh điện thoại để đưa chủ thể về vị trí mong muốn.";
+    startBtn.addEventListener("click", startCamera);
 
-        return;
+    stopBtn.addEventListener("click", stopCamera);
 
-    }
+    switchBtn.addEventListener("click", switchCamera);
 
-    // KIỂM TRA CƠ THỂ CÓ BỊ CẮT KHÔNG
+    captureBtn.addEventListener("click", capturePhoto);
 
-    const lowerBodyVisible =
-        (leftHip.visibility ?? 1) > 0.5 &&
-        (rightHip.visibility ?? 1) > 0.5;
+    saveBtn.addEventListener("click", savePhoto);
 
-    if (!lowerBodyVisible) {
+    retakeBtn.addEventListener("click", retakePhoto);
 
-        message.textContent =
-            "Phần thân dưới chưa được nhận diện đầy đủ. Hãy mở rộng khung hình.";
+    // =========================================
+    // 19. XỬ LÝ KHI RỜI TRANG
+    // =========================================
 
-        return;
+    window.addEventListener("pagehide", () => {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(track => track.stop());
+      }
 
-    }
+      if (animationId !== null) {
+        cancelAnimationFrame(animationId);
+      }
+    });
 
-    const feetVisible =
-        (leftAnkle.visibility ?? 0) > 0.5 ||
-        (rightAnkle.visibility ?? 0) > 0.5;
-
-    if (!feetVisible) {
-
-        message.textContent =
-            "Nếu bạn muốn chụp toàn thân, hãy lùi camera hoặc mở rộng khung hình để lấy cả đôi chân.";
-
-        return;
-
-    }
-
-    // GỢI Ý BỐ CỤC
-
-    if (centerY < 0.35) {
-
-        message.textContent =
-            "Chủ thể đang ở phần trên khung hình. Hãy kiểm tra khoảng trống phía dưới.";
-
-        return;
-
-    }
-
-    if (centerY > 0.65) {
-
-        message.textContent =
-            "Chủ thể đang ở khá thấp. Hãy nâng điện thoại lên một chút.";
-
-        return;
-
-    }
-
-    message.textContent =
-        "Bố cục đang khá ổn! Hãy giữ điện thoại ổn định và thử chụp một tấm.";
-
-}
+  </script>
+</body>
+</html>
