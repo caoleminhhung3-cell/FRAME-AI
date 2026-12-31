@@ -18,172 +18,49 @@
       --glass-border: rgba(255, 255, 255, 0.16);
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100dvh; overflow: hidden; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    button { border: 0; background: none; color: inherit; cursor: pointer; font: inherit; outline: none; }
 
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100dvh;
-      overflow: hidden;
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-
-    button {
-      border: 0;
-      background: none;
-      color: inherit;
-      cursor: pointer;
-      font: inherit;
-      outline: none;
-    }
-
-    .app {
-      position: relative;
-      width: 100%;
-      height: 100dvh;
-      display: flex;
-      flex-direction: column;
-      background: #000;
-    }
+    .app { position: relative; width: 100%; height: 100dvh; display: flex; flex-direction: column; background: #000; }
 
     /* TOP BAR */
-    .top-bar {
-      position: relative;
-      z-index: 25;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: max(env(safe-area-inset-top), 10px) 12px 8px;
-      background: linear-gradient(to bottom, rgba(0,0,0,0.9), rgba(0,0,0,0));
-      min-height: 54px;
-      gap: 6px;
-    }
-
-    .top-group {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .icon-btn {
-      height: 34px;
-      min-width: 34px;
-      padding: 0 9px;
-      border-radius: 999px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: rgba(255, 255, 255, 0.16);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      font-size: 10.5px;
-      font-weight: 800;
-      transition: transform 0.12s ease, background 0.18s ease, color 0.18s ease;
-    }
+    .top-bar { position: relative; z-index: 25; display: flex; align-items: center; justify-content: space-between; padding: max(env(safe-area-inset-top), 10px) 12px 8px; background: linear-gradient(to bottom, rgba(0,0,0,0.9), rgba(0,0,0,0)); min-height: 54px; gap: 6px; }
+    .top-group { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .icon-btn { height: 34px; min-width: 34px; padding: 0 9px; border-radius: 999px; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.16); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); font-size: 10.5px; font-weight: 800; transition: transform 0.12s ease, background 0.18s ease, color 0.18s ease; }
     .icon-btn:active { transform: scale(0.92); }
     .icon-btn.active { background: var(--ios-yellow); color: #000; }
     .icon-btn.locked { background: var(--accent); color: #000; }
     .icon-btn.standby { opacity: 0.65; border: 1px dashed rgba(255,255,255,0.35); }
     .icon-btn:disabled { opacity: 0.35; pointer-events: none; }
 
-    .status-pill {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 10px;
-      border-radius: 999px;
-      background: rgba(20, 20, 22, 0.84);
-      border: 1px solid var(--glass-border);
-      font-size: 11px;
-      font-weight: 600;
-      min-width: 0;
-    }
-    .status-pill span:last-child {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .status-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #8e8e93;
-      flex-shrink: 0;
-    }
+    .status-pill { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; background: rgba(20, 20, 22, 0.84); border: 1px solid var(--glass-border); font-size: 11px; font-weight: 600; min-width: 0; }
+    .status-pill span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #8e8e93; flex-shrink: 0; }
     .status-dot.active { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
     .status-dot.error { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
 
     /* VIEWFINDER */
-    .camera-view {
-      position: relative;
-      flex: 1;
-      width: 100%;
-      overflow: hidden;
-      background: #000;
-    }
-
-    #camera {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: none;
-      background: #000;
-    }
+    .camera-view { position: relative; flex: 1; width: 100%; overflow: hidden; background: #000; }
+    #camera { width: 100%; height: 100%; object-fit: cover; display: none; background: #000; }
     #camera.mirrored { transform: scaleX(-1); }
+    #aiCanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
 
-    #aiCanvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 5;
-    }
-
-    /* 8-directional edge arrows (4 edges + 4 corners) */
-    .edge-arrows {
-      position: absolute;
-      inset: 0;
-      z-index: 15;
-      pointer-events: none;
-      display: none;
-    }
+    /* 8-directional guidance arrows (Pan prioritized vs Tilt/Roll) */
+    .edge-arrows { position: absolute; inset: 0; z-index: 15; pointer-events: none; display: none; }
     .edge-arrows.visible { display: block; }
-
-    .edge-arrow {
-      position: absolute;
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      font-size: 19px;
-      font-weight: 900;
-      color: #000;
-      background: var(--ios-yellow);
-      border: 2px solid rgba(0,0,0,0.28);
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65);
-    }
+    .edge-arrow { position: absolute; width: 40px; height: 40px; border-radius: 50%; display: none; align-items: center; justify-content: center; font-size: 19px; font-weight: 900; color: #000; background: var(--ios-yellow); border: 2px solid rgba(0,0,0,0.28); box-shadow: 0 4px 16px rgba(0,0,0,0.65); }
+    .edge-arrow.tilt-mode { background: #fff; border: 2.5px dashed var(--ios-yellow); color: #111; }
     .edge-arrow.on { display: flex; }
 
     .arrow-left  { left: 8px;  top: calc(50% - 20px); animation: pL 0.85s ease-in-out infinite; }
     .arrow-right { right: 8px; top: calc(50% - 20px); animation: pR 0.85s ease-in-out infinite; }
     .arrow-up    { top: 44px; left: calc(50% - 20px); animation: pU 0.85s ease-in-out infinite; }
     .arrow-down  { bottom: 138px; left: calc(50% - 20px); animation: pD 0.85s ease-in-out infinite; }
-
-    .arrow-tl { top: 44px; left: 8px; animation: pTL 0.85s ease-in-out infinite; }
-    .arrow-tr { top: 44px; right: 8px; animation: pTR 0.85s ease-in-out infinite; }
-    .arrow-bl { bottom: 138px; left: 8px; animation: pBL 0.85s ease-in-out infinite; }
-    .arrow-br { bottom: 138px; right: 8px; animation: pBR 0.85s ease-in-out infinite; }
+    .arrow-tl    { top: 44px; left: 8px; animation: pTL 0.85s ease-in-out infinite; }
+    .arrow-tr    { top: 44px; right: 8px; animation: pTR 0.85s ease-in-out infinite; }
+    .arrow-bl    { bottom: 138px; left: 8px; animation: pBL 0.85s ease-in-out infinite; }
+    .arrow-br    { bottom: 138px; right: 8px; animation: pBR 0.85s ease-in-out infinite; }
 
     @keyframes pL  { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-6px,0)} }
     @keyframes pR  { 0%,100%{transform:translate(0,0)} 50%{transform:translate(6px,0)} }
@@ -195,105 +72,34 @@
     @keyframes pBR { 0%,100%{transform:translate(0,0)} 50%{transform:translate(5px,5px)} }
 
     /* Leveler */
-    .leveler {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      width: 124px;
-      height: 2px;
-      z-index: 7;
-      pointer-events: none;
-      display: none;
-      align-items: center;
-      justify-content: center;
-    }
+    .leveler { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 124px; height: 2px; z-index: 7; pointer-events: none; display: none; align-items: center; justify-content: center; }
     .leveler.visible { display: flex; }
     .leveler-ref { position: absolute; left: 0; right: 0; height: 1px; background: rgba(255, 255, 255, 0.35); }
     .leveler-bar { position: absolute; left: 20px; right: 20px; height: 2px; border-radius: 2px; background: #fff; }
     .leveler.level .leveler-bar { background: var(--ios-yellow); }
 
     /* HUD */
-    .hud-badges {
-      position: absolute;
-      top: 10px;
-      left: 12px;
-      right: 12px;
-      z-index: 12;
-      display: none;
-      justify-content: space-between;
-      gap: 6px;
-      pointer-events: none;
-    }
+    .hud-badges { position: absolute; top: 10px; left: 12px; right: 12px; z-index: 12; display: none; justify-content: space-between; gap: 6px; pointer-events: none; }
     .hud-badges.visible { display: flex; }
-    .hud-chip {
-      padding: 5px 9px;
-      border-radius: 999px;
-      font-size: 10.5px;
-      font-weight: 700;
-      background: rgba(15, 15, 18, 0.74);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      backdrop-filter: blur(10px);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .hud-chip { padding: 5px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 700; background: rgba(15, 15, 18, 0.74); border: 1px solid rgba(255, 255, 255, 0.15); backdrop-filter: blur(10px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .hud-chip.ok { border-color: rgba(183, 243, 107, 0.65); color: var(--accent); }
     .hud-chip.warn { border-color: rgba(255, 214, 10, 0.75); color: var(--ios-yellow); }
     .hud-chip.bad { border-color: rgba(255, 69, 58, 0.75); color: var(--danger); }
 
-    .countdown-overlay {
-      position: absolute;
-      inset: 0;
-      z-index: 17;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      font-size: 96px;
-      font-weight: 800;
-      color: var(--ios-yellow);
-      text-shadow: 0 4px 24px rgba(0,0,0,0.7);
-      pointer-events: none;
-    }
+    .countdown-overlay { position: absolute; inset: 0; z-index: 17; display: none; align-items: center; justify-content: center; font-size: 96px; font-weight: 800; color: var(--ios-yellow); text-shadow: 0 4px 24px rgba(0,0,0,0.7); pointer-events: none; }
     .countdown-overlay.visible { display: flex; }
-
     .flash-overlay { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 19; }
     .flash-overlay.flash { animation: shutterFlash 0.22s ease-out; }
     @keyframes shutterFlash { 0% { opacity: 0.9; } 100% { opacity: 0; } }
 
-    .camera-placeholder {
-      position: absolute;
-      inset: 0;
-      z-index: 10;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      padding: 28px;
-      background: radial-gradient(circle at center, #1c1c1e 0%, #000000 75%);
-    }
+    .camera-placeholder { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 28px; background: radial-gradient(circle at center, #1c1c1e 0%, #000000 75%); }
     .brand-mark { font-size: 30px; font-weight: 800; letter-spacing: 3px; margin-bottom: 10px; }
     .brand-mark span { color: var(--ios-yellow); }
     .camera-placeholder p { color: var(--muted); font-size: 14px; line-height: 1.5; margin: 0 0 22px; max-width: 310px; }
     .start-pill-btn { background: var(--ios-yellow); color: #000; font-weight: 700; font-size: 15px; padding: 13px 30px; border-radius: 999px; }
 
     /* Coach Card */
-    .coach-overlay {
-      position: absolute;
-      left: 12px;
-      right: 12px;
-      bottom: 12px;
-      z-index: 12;
-      display: none;
-      flex-direction: column;
-      gap: 4px;
-      padding: 10px 13px;
-      border-radius: 16px;
-      background: var(--glass);
-      border: 1px solid var(--glass-border);
-      backdrop-filter: blur(18px);
-    }
+    .coach-overlay { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 12; display: none; flex-direction: column; gap: 4px; padding: 10px 13px; border-radius: 16px; background: var(--glass); border: 1px solid var(--glass-border); backdrop-filter: blur(18px); }
     .coach-overlay.visible { display: flex; }
     .coach-overlay.good { border-color: rgba(183, 243, 107, 0.82); background: rgba(20, 34, 14, 0.84); }
     .coach-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -301,30 +107,13 @@
     .coach-overlay.good .coach-badge { background: var(--accent); }
     .coach-meta { font-size: 11px; font-weight: 700; color: var(--ios-yellow); }
     .coach-overlay.good .coach-meta { color: var(--accent); }
-    .pose-cycle-btn {
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      font-size: 10.5px;
-      font-weight: 700;
-      color: var(--ios-yellow);
-    }
+    .pose-cycle-btn { padding: 3px 9px; border-radius: 999px; background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.22); font-size: 10.5px; font-weight: 700; color: var(--ios-yellow); }
     #coachMessage { margin: 0; font-size: 12.6px; line-height: 1.34; color: #fff; font-weight: 600; }
     #poseTitleLine { margin: 0; font-size: 11.4px; line-height: 1.32; color: var(--accent); font-weight: 700; }
     #coachSub { margin: 0; font-size: 11px; line-height: 1.32; color: var(--muted); }
 
     /* BOTTOM CONTROLS */
-    .bottom-panel {
-      position: relative;
-      z-index: 25;
-      background: #000;
-      padding: 8px 16px max(env(safe-area-inset-bottom), 14px);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-    }
+    .bottom-panel { position: relative; z-index: 25; background: #000; padding: 8px 16px max(env(safe-area-inset-bottom), 14px); display: flex; flex-direction: column; align-items: center; gap: 10px; }
     .mode-strip { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; }
     .mode-btn { font-size: 10.5px; font-weight: 700; letter-spacing: 0.5px; color: var(--muted); padding: 4px 8px; border-radius: 999px; }
     .mode-btn.active { color: #000; background: var(--ios-yellow); }
@@ -333,13 +122,11 @@
     .thumb-btn { width: 50px; height: 50px; border-radius: 10px; overflow: hidden; background: #1c1c1e; border: 1px solid rgba(255, 255, 255, 0.22); display: flex; align-items: center; justify-content: center; }
     .thumb-btn img { width: 100%; height: 100%; object-fit: cover; display: none; }
     .thumb-btn .thumb-placeholder { color: rgba(255, 255, 255, 0.35); }
-
     .shutter-outer { width: 72px; height: 72px; border-radius: 50%; border: 4px solid #fff; padding: 4px; display: flex; align-items: center; justify-content: center; }
     .shutter-outer.ready { border-color: var(--accent); }
     .shutter-outer:disabled { opacity: 0.35; pointer-events: none; }
     .shutter-inner { width: 100%; height: 100%; border-radius: 50%; background: #fff; }
     .shutter-outer:active .shutter-inner { transform: scale(0.86); }
-
     .flip-btn { width: 50px; height: 50px; border-radius: 50%; background: rgba(255, 255, 255, 0.14); display: flex; align-items: center; justify-content: center; }
     .flip-btn:disabled { opacity: 0.35; pointer-events: none; }
 
@@ -407,7 +194,7 @@
       <div class="camera-placeholder" id="cameraPlaceholder">
         <div class="brand-mark">FRAME <span>AI</span></div>
         <p>
-          Pha 1: 8 mũi tên dẫn tìm góc <strong>90+</strong> & tự khóa neo vào vị trí thực tế. Pha 2: đưa bạn gái vào khung neo & chọn dáng.
+          Pha 1: Quét chiều sâu & vật thể, ưu tiên Dịch khung tìm góc <strong>80+</strong> & tự khóa neo. Pha 2: đưa bạn gái đứng đúng đường chân neo.
         </p>
         <button class="start-pill-btn" id="startBtn">Bật Camera</button>
       </div>
@@ -588,12 +375,13 @@
     };
 
     const PRESET_LABELS = { thigh: "Đùi trở lên", portrait: "Chân dung", fullbody: "Toàn thân", horizon: "Chân trời" };
+    const AUTO_LOCK_SCORE = 80;
 
     let cameraStream = null;
     let facingMode = "environment";
     let showGrid = true;
     let angleLocked = false;
-    let lockedAnchor = null; // { yaw, pitch, roll, bestSlot, preset, score, hasPropLower, hasFrameBorder }
+    let lockedAnchor = null;
     let unlockCooldownUntil = 0;
     let highScoreSince = 0;
 
@@ -611,7 +399,6 @@
     let currentPhoto = null;
     let currentPhotoBlob = null;
 
-    // Sensor state for world-anchored lock
     let sensor = { yaw: null, pitch: 90, roll: 0, levelOk: true, hasCompass: false };
     let orientationListening = false;
 
@@ -619,10 +406,7 @@
     let countdownTimer = null;
     let isCountingDown = false;
 
-    // Best-spot memory for Pha 1 (Scout)
-    let bestMemory = { score: 0, yaw: null, pitch: null, dirX: 0, dirY: 0, expiresAt: 0 };
-
-    // EMA for 8-arrow guidance
+    let peakMemory = { score: 0, dirX: 0, dirY: 0, expiresAt: 0 };
     let ema = { left: 0, right: 0, up: 0, down: 0, tl: 0, tr: 0, bl: 0, br: 0 };
     let lastArrowSwitch = 0;
     let activeArrows = { left: false, right: false, up: false, down: false, tl: false, tr: false, bl: false, br: false };
@@ -640,20 +424,21 @@
       lightLabel: "☀ Đẹp",
       bestSlot: "center",
       preset: "thigh",
+      footRatio: 0.88,
+      depthCue: "Trung bình",
       hasPropLower: false,
       hasFrameBorder: false,
       mainMsg: "Đang quét không gian...",
-      subMsg: "",
       severeError: false,
       personAligned: false,
-      anchorOffsetX: 0, // normalized screen offset (-1..1)
+      anchorOffsetX: 0,
       anchorOffsetY: 0,
+      guideKind: "pan", // "pan" | "tilt"
       rawArrows: { left: false, right: false, up: false, down: false, tl: false, tr: false, bl: false, br: false }
     };
 
     function angleDiffDeg(a, b) {
-      let d = ((a - b + 540) % 360) - 180;
-      return d;
+      return ((a - b + 540) % 360) - 180;
     }
 
     function rankPosesForFrame(frame) {
@@ -690,7 +475,7 @@
       highScoreSince = 0;
 
       if (autoTriggered) {
-        displayedMsg = `Khóa khung ${frame.score}đ (${PRESET_LABELS[frame.preset]}) — gọi bạn gái vào vùng neo!`;
+        displayedMsg = `Khóa khung ${frame.score}đ (${PRESET_LABELS[frame.preset]}) — gọi bạn gái đứng vào đường chân!`;
         coachMessage.textContent = displayedMsg;
       }
     }
@@ -699,7 +484,7 @@
       angleLocked = false;
       lockedAnchor = null;
       highScoreSince = 0;
-      unlockCooldownUntil = performance.now() + 2500;
+      unlockCooldownUntil = performance.now() + 2400;
       lockBtn.classList.remove("locked");
       lockBtn.textContent = "LOCK";
     }
@@ -783,18 +568,15 @@
       const out = { left: false, right: false, up: false, down: false, tl: false, tr: false, bl: false, br: false };
       const ax = Math.abs(dx) > threshold;
       const ay = Math.abs(dy) > threshold;
-
       if (ax && ay) {
         if (dx < 0 && dy < 0) out.tl = true;
         else if (dx > 0 && dy < 0) out.tr = true;
         else if (dx < 0 && dy > 0) out.bl = true;
         else out.br = true;
       } else if (ax) {
-        if (dx < 0) out.left = true;
-        else out.right = true;
+        if (dx < 0) out.left = true; else out.right = true;
       } else if (ay) {
-        if (dy < 0) out.up = true;
-        else out.down = true;
+        if (dy < 0) out.up = true; else out.down = true;
       }
       return out;
     }
@@ -823,7 +605,8 @@
         }
       }
 
-      let leftEdge = 0, rightEdge = 0, midEdge = 0, lowerEdge = 0, upperEdge = 0;
+      // Depth proxy & static objects
+      let leftEdge = 0, rightEdge = 0, midEdge = 0, lowerEdge = 0, upperEdge = 0, bgEdge = 0;
       for (let y = 8; y < 56; y++) {
         for (let x = 2; x < 12; x++) leftEdge += edgeMap[y * 64 + x];
         for (let x = 52; x < 62; x++) rightEdge += edgeMap[y * 64 + x];
@@ -834,9 +617,12 @@
       lowerEdge /= 864;
       for (let y = 6; y < 24; y++) for (let x = 8; x < 56; x++) upperEdge += edgeMap[y * 64 + x];
       upperEdge /= 864;
+      for (let y = 12; y < 38; y++) for (let x = 12; x < 52; x++) bgEdge += edgeMap[y * 64 + x];
+      bgEdge /= (26 * 40);
 
       const hasFrameBorder = (leftEdge + rightEdge) * 0.5 > midEdge * 1.4;
       const hasPropLower = lowerEdge > 20;
+      const depthCue = bgEdge < 18 ? "Sâu thoáng" : bgEdge < 34 ? "Trung bình" : "Dày đặc";
 
       const zones = [
         { key: "left", normX: 0.33, x0: 12, x1: 26, label: "lệch trái 1/3" },
@@ -847,89 +633,96 @@
       let bestZone = zones[1], bestScore = -1;
       const zoneScores = {};
       for (const z of zones) {
-        let sum = 0, edge = 0, headEdge = 0, n = 0;
-        for (let y = 18; y < 56; y++) {
+        let sum = 0, edge = 0, headEdge = 0, floorEdge = 0, n = 0;
+        for (let y = 18; y < 58; y++) {
           for (let x = z.x0; x < z.x1; x++) {
             sum += lum[y * 64 + x];
             edge += edgeMap[y * 64 + x];
             if (y < 30) headEdge += edgeMap[y * 64 + x];
+            if (y >= 46) floorEdge += edgeMap[y * 64 + x];
             n++;
           }
         }
-        const avg = sum / n, edgeAvg = edge / n, headEdgeAvg = headEdge / (12 * (z.x1 - z.x0));
-        const lightFit = avg < 52 ? 28 : avg > 224 ? 48 : 100 - Math.abs(avg - 142) * 0.3;
-        const cleanFit = Math.max(0, 100 - edgeAvg * 1.35);
-        const tangentPenalty = headEdgeAvg > 36 ? 12 : 0;
+        const avg = sum / n, edgeAvg = edge / n;
+        const headEdgeAvg = headEdge / (12 * (z.x1 - z.x0));
+        const floorClearBonus = (floorEdge / (12 * (z.x1 - z.x0))) < 28 ? 8 : 0;
+        const lightFit = avg < 52 ? 28 : avg > 224 ? 48 : 100 - Math.abs(avg - 142) * 0.28;
+        const cleanFit = Math.max(0, 100 - edgeAvg * 1.25);
+        const tangentPenalty = headEdgeAvg > 36 ? 10 : 0;
         const ruleBonus = z.key !== "center" ? 100 : (hasFrameBorder ? 98 : 88);
-        const zScore = Math.max(0, lightFit * 0.44 + cleanFit * 0.34 + ruleBonus * 0.22 - tangentPenalty);
+        const zScore = Math.max(0, lightFit * 0.42 + cleanFit * 0.34 + ruleBonus * 0.24 + floorClearBonus - tangentPenalty);
         zoneScores[z.key] = zScore;
         if (zScore > bestScore) { bestScore = zScore; bestZone = z; }
       }
 
       let lightOk = true, lightLabel = "☀ Đẹp", lightPenalty = 0;
-      if (centerLum < 52) { lightOk = false; lightLabel = "☾ Thiếu sáng"; lightPenalty = 24; lightChip.className = "hud-chip bad"; }
-      else if (outerLum - centerLum > 58) { lightOk = false; lightLabel = "◐ Ngược sáng"; lightPenalty = 18; lightChip.className = "hud-chip warn"; }
-      else if (centerLum > 224) { lightOk = false; lightLabel = "☀ Cháy sáng"; lightPenalty = 16; lightChip.className = "hud-chip warn"; }
+      if (centerLum < 52) { lightOk = false; lightLabel = "☾ Thiếu sáng"; lightPenalty = 22; lightChip.className = "hud-chip bad"; }
+      else if (outerLum - centerLum > 58) { lightOk = false; lightLabel = "◐ Ngược sáng"; lightPenalty = 16; lightChip.className = "hud-chip warn"; }
+      else if (centerLum > 224) { lightOk = false; lightLabel = "☀ Cháy sáng"; lightPenalty = 14; lightChip.className = "hud-chip warn"; }
       else { lightChip.className = "hud-chip ok"; }
       lightChip.textContent = lightLabel;
 
-      const score = Math.max(0, Math.min(100, Math.round(bestScore - lightPenalty - (sensor.levelOk ? 0 : 12))));
+      const score = Math.max(0, Math.min(100, Math.round(bestScore - lightPenalty - (sensor.levelOk ? 0 : 8))));
 
       // Preset ưu tiên Đùi trở lên
       let autoPreset = "thigh";
       if (totalLum > 175 && lowerEdge < 9 && upperEdge < 9) autoPreset = "horizon";
-      else if (hasPropLower) autoPreset = "thigh";
       else autoPreset = "thigh";
 
       const activePreset = angleLocked && lockedAnchor ? lockedAnchor.preset : (selectedMode === "auto" ? autoPreset : selectedMode);
       const activeSlot = angleLocked && lockedAnchor ? lockedAnchor.bestSlot : bestZone.key;
 
+      // Đường chân trong không gian theo preset
+      const footRatio = activePreset === "fullbody" ? 0.92 : activePreset === "portrait" ? 0.74 : 0.86;
+
       presetChip.textContent = PRESET_LABELS[activePreset];
       presetChip.className = "hud-chip " + (angleLocked ? "ok" : "warn");
 
-      // Pha 1: Scout (chưa khóa) -> tự khóa khi đạt 90+
-      if (!angleLocked && lightOk && sensor.levelOk && score >= 90 && now >= unlockCooldownUntil) {
+      // Tự khóa ở 80+
+      if (!angleLocked && lightOk && sensor.levelOk && score >= AUTO_LOCK_SCORE && now >= unlockCooldownUntil) {
         if (!highScoreSince) highScoreSince = now;
-        if (now - highScoreSince >= 450) {
+        if (now - highScoreSince >= 420) {
           applyLockFrame({
             bestSlot: bestZone.key,
             preset: activePreset,
+            footRatio,
             score,
             hasPropLower,
             hasFrameBorder
           }, true);
         }
-      } else if (score < 88) {
+      } else if (score < AUTO_LOCK_SCORE - 4) {
         highScoreSince = 0;
       }
 
-      // Tính độ lệch neo thực tế khi đã khóa
+      // World-anchored offset when locked
       let anchorOffsetX = 0, anchorOffsetY = 0;
       if (angleLocked && lockedAnchor) {
         if (sensor.hasCompass && lockedAnchor.yaw !== null) {
-          const dyaw = angleDiffDeg(lockedAnchor.yaw, sensor.yaw);
-          anchorOffsetX = Math.max(-1.2, Math.min(1.2, dyaw / 28));
+          anchorOffsetX = Math.max(-1.2, Math.min(1.2, angleDiffDeg(lockedAnchor.yaw, sensor.yaw) / 28));
         }
-        const dpitch = (lockedAnchor.pitch ?? 90) - (sensor.pitch ?? 90);
-        anchorOffsetY = Math.max(-1.2, Math.min(1.2, dpitch / 22));
+        anchorOffsetY = Math.max(-1.2, Math.min(1.2, ((lockedAnchor.pitch ?? 90) - (sensor.pitch ?? 90)) / 22));
       }
 
-      // Pha 2: Pose check (chỉ canh người sau khi khóa)
       const hasPerson = points && points.length >= 29 && (points[0]?.visibility ?? 0) > 0.45;
       let personAligned = false;
       let mainMsg = "";
+      let guideKind = "pan";
       let rawArrows = { left: false, right: false, up: false, down: false, tl: false, tr: false, bl: false, br: false };
 
       if (angleLocked) {
-        const drifted = Math.abs(anchorOffsetX) > 0.26 || Math.abs(anchorOffsetY) > 0.26;
+        const drifted = Math.abs(anchorOffsetX) > 0.25 || Math.abs(anchorOffsetY) > 0.25;
         if (drifted) {
-          rawArrows = buildArrowsFromVector(anchorOffsetX, anchorOffsetY, 0.24);
-          mainMsg = "Khung neo đang lệch góc — lia 8 mũi tên quay về đúng vị trí khóa.";
+          guideKind = Math.abs(anchorOffsetX) >= Math.abs(anchorOffsetY) ? "pan" : "tilt";
+          rawArrows = buildArrowsFromVector(anchorOffsetX, anchorOffsetY, 0.23);
+          mainMsg = guideKind === "pan"
+            ? "Dịch khung quay lại đúng vị trí neo."
+            : "Cúi/ngửa máy chỉnh lại đường chân neo.";
         } else if (!hasPerson) {
-          mainMsg = `Đã neo khung ${lockedAnchor.score}đ — gọi bạn gái bước vào vùng sáng.`;
+          mainMsg = `Đã neo khung ${lockedAnchor.score}đ (${depthCue}) — gọi bạn gái đứng vào đường chân.`;
         } else {
           const nose = points[0];
-          const feetY = Math.max(points[27]?.y ?? 1, points[28]?.y ?? 1);
+          const ankleY = Math.max(points[27]?.y ?? 1, points[28]?.y ?? 1);
           const rawCx = ((points[11]?.x ?? 0.5) + (points[12]?.x ?? 0.5)) / 2;
           const cx = facingMode === "user" ? 1 - rawCx : rawCx;
           const targetX = activeSlot === "left" ? 0.33 : activeSlot === "right" ? 0.67 : 0.5;
@@ -937,36 +730,39 @@
 
           if (Math.abs(dx) > 0.14) mainMsg = dx < 0 ? "Canh người: bước sang trái 1 nhịp." : "Canh người: bước sang phải 1 nhịp.";
           else if (nose.y < 0.09) mainMsg = "Canh người: lùi nhẹ hoặc hạ cằm.";
-          else if (activePreset === "fullbody" && feetY > 0.96) mainMsg = "Canh người: lùi nhẹ để lấy mũi chân.";
-          else { personAligned = true; mainMsg = "Đã khớp khung neo! Giữ dáng & chụp."; }
+          else if (activePreset === "fullbody" && ankleY > 0.96) mainMsg = "Canh người: lùi nhẹ để chạm đường chân.";
+          else { personAligned = true; mainMsg = "Đã khớp đường chân neo! Giữ dáng & chụp."; }
         }
       } else {
-        // Pha 1: luôn điều hướng 8 mũi tên tới khi đạt 90+
+        // Ưu tiên DỊCH KHUNG trước, sau đó mới CÚI/NGHIÊNG
         let dirX = 0, dirY = 0;
         const leftS = zoneScores.left ?? 0, midS = zoneScores.center ?? 0, rightS = zoneScores.right ?? 0;
-        if (leftS > rightS + 3 && leftS >= midS - 2) dirX = -0.7;
-        else if (rightS > leftS + 3 && rightS >= midS - 2) dirX = 0.7;
+        if (leftS > rightS + 2 && leftS >= midS - 2) dirX = -0.75;
+        else if (rightS > leftS + 2 && rightS >= midS - 2) dirX = 0.75;
 
-        if (!sensor.levelOk) dirY = sensor.roll > 0 ? -0.45 : 0.45;
-        else if (lowerEdge > 42 && activePreset === "thigh") dirY = -0.55;
-        else if (upperEdge > 42 && activePreset !== "horizon") dirY = 0.55;
-
-        if (score > bestMemory.score || now > bestMemory.expiresAt) {
-          bestMemory = { score, dirX, dirY, expiresAt: now + 2200 };
+        if (score > peakMemory.score || now > peakMemory.expiresAt) {
+          peakMemory = { score, dirX, dirY, expiresAt: now + 2200 };
         }
-        if (Math.abs(dirX) < 0.2 && Math.abs(dirY) < 0.2 && score < 90 && now < bestMemory.expiresAt) {
-          dirX = bestMemory.dirX;
-          dirY = bestMemory.dirY;
+        if (Math.abs(dirX) < 0.2 && score < AUTO_LOCK_SCORE && now < peakMemory.expiresAt) {
+          dirX = peakMemory.dirX;
         }
 
-        rawArrows = buildArrowsFromVector(dirX, dirY, 0.22);
-        if (!Object.values(rawArrows).some(Boolean) && score < 90) {
-          rawArrows.right = rightS >= leftS;
-          rawArrows.left = leftS > rightS;
+        if (Math.abs(dirX) >= 0.25 || !lightOk) {
+          guideKind = "pan";
+          rawArrows = buildArrowsFromVector(dirX, 0, 0.22);
+          if (!Object.values(rawArrows).some(Boolean)) rawArrows.right = rightS >= leftS;
+          mainMsg = !lightOk
+            ? `${lightLabel} — dịch khung sang vùng sáng đẹp.`
+            : `Dịch khung tìm góc 80+ (${score}đ • ${depthCue}).`;
+        } else if (!sensor.levelOk) {
+          guideKind = "tilt";
+          rawArrows = buildArrowsFromVector(0, sensor.roll > 0 ? -0.55 : 0.55, 0.22);
+          mainMsg = "Cúi/nghiêng nhẹ máy cho cân bằng rồi khóa 80+.";
+        } else {
+          guideKind = "pan";
+          rawArrows = buildArrowsFromVector(rightS >= leftS ? 0.5 : -0.5, 0, 0.22);
+          mainMsg = `Đang quét 80+ (${score}đ • ${PRESET_LABELS[activePreset]}).`;
         }
-        mainMsg = !lightOk
-          ? `${lightLabel} — lia 8 mũi tên tìm góc 90+.`
-          : `Pha 1: Lia tìm góc 90+ (${score}đ • ${PRESET_LABELS[activePreset]}).`;
       }
 
       if (!angleLocked) {
@@ -978,8 +774,10 @@
 
       sceneEval = {
         score, lightOk, lightLabel, bestSlot: activeSlot, preset: activePreset,
-        hasPropLower, hasFrameBorder, mainMsg, subMsg: "", severeError: !lightOk || !sensor.levelOk,
-        personAligned, anchorOffsetX, anchorOffsetY, rawArrows
+        footRatio: angleLocked && lockedAnchor ? lockedAnchor.footRatio : footRatio,
+        depthCue, hasPropLower, hasFrameBorder, mainMsg,
+        severeError: !lightOk || !sensor.levelOk, personAligned,
+        anchorOffsetX, anchorOffsetY, guideKind, rawArrows
       };
     }
 
@@ -988,19 +786,18 @@
       if (hidden) { edgeArrows.classList.remove("visible"); return; }
 
       const alpha = 0.78;
-      for (const k of Object.keys(ema)) {
-        ema[k] = alpha * (rawArrows[k] ? 1 : 0) + (1 - alpha) * ema[k];
-      }
+      for (const k of Object.keys(ema)) ema[k] = alpha * (rawArrows[k] ? 1 : 0) + (1 - alpha) * ema[k];
 
       if (now - lastArrowSwitch >= 85) {
+        const isTilt = sceneEval.guideKind === "tilt";
         for (const k of Object.keys(activeArrows)) {
           activeArrows[k] = ema[k] > 0.42;
           arrowEls[k].classList.toggle("on", activeArrows[k]);
+          arrowEls[k].classList.toggle("tilt-mode", isTilt);
         }
         lastArrowSwitch = now;
       }
-      const anyOn = Object.values(activeArrows).some(Boolean);
-      edgeArrows.classList.toggle("visible", anyOn);
+      edgeArrows.classList.toggle("visible", Object.values(activeArrows).some(Boolean));
     }
 
     const POSE_CONNECTIONS = [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]];
@@ -1028,19 +825,38 @@
       if (sceneEval.preset !== "horizon") {
         const colW = w / 3;
         const colIdx = sceneEval.bestSlot === "left" ? 0 : sceneEval.bestSlot === "right" ? 2 : 1;
+        const colCenterX = colIdx * colW + colW / 2;
         const shiftX = angleLocked ? sceneEval.anchorOffsetX * w * 0.35 : 0;
         const shiftY = angleLocked ? sceneEval.anchorOffsetY * h * 0.25 : 0;
         const topRatio = sceneEval.preset === "portrait" ? 0.18 : 0.12;
-        const heightRatio = sceneEval.preset === "fullbody" ? 0.82 : 0.76;
+        const footY = h * sceneEval.footRatio;
+        const boxH = Math.max(90, footY - h * topRatio);
 
         ctx.save();
         ctx.translate(shiftX, shiftY);
-        ctx.fillStyle = angleLocked ? "rgba(183, 243, 107, 0.14)" : "rgba(255, 214, 10, 0.09)";
+        ctx.fillStyle = angleLocked ? "rgba(183, 243, 107, 0.13)" : "rgba(255, 214, 10, 0.08)";
         ctx.strokeStyle = angleLocked ? "rgba(183, 243, 107, 0.94)" : "rgba(255, 214, 10, 0.65)";
         ctx.setLineDash(angleLocked ? [] : [6, 5]);
         ctx.lineWidth = angleLocked ? 2.4 : 1.6;
-        ctx.fillRect(colIdx * colW + 2, h * topRatio, colW - 4, h * heightRatio);
-        ctx.strokeRect(colIdx * colW + 2, h * topRatio, colW - 4, h * heightRatio);
+        ctx.fillRect(colIdx * colW + 2, h * topRatio, colW - 4, boxH);
+        ctx.strokeRect(colIdx * colW + 2, h * topRatio, colW - 4, boxH);
+
+        // Đường chân (ground/foot line) trong không gian
+        ctx.setLineDash([]);
+        ctx.strokeStyle = angleLocked ? "#b7f36b" : "#ffd60a";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(colIdx * colW + 10, footY);
+        ctx.lineTo((colIdx + 1) * colW - 10, footY);
+        ctx.stroke();
+
+        ctx.fillStyle = angleLocked ? "#b7f36b" : "#ffd60a";
+        ctx.beginPath();
+        ctx.arc(colCenterX, footY, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.font = "700 10px -apple-system, sans-serif";
+        ctx.fillText(angleLocked ? "ĐƯỜNG CHÂN NEO" : "ĐƯỜNG CHÂN", colIdx * colW + 12, footY - 6);
         ctx.restore();
       }
 
@@ -1063,7 +879,7 @@
       coachOverlay.classList.add("visible");
       coachOverlay.classList.toggle("good", allGood);
       captureBtn.classList.toggle("ready", allGood);
-      coachBadge.textContent = angleLocked ? "PHA 2 • NEO 90+" : "PHA 1 • SCOUT";
+      coachBadge.textContent = angleLocked ? "PHA 2 • NEO 80+" : `PHA 1 • ${sceneEval.guideKind === "tilt" ? "CÚI·NGHIÊNG" : "DỊCH KHUNG"}`;
       const scoreText = angleLocked && lockedAnchor ? `${lockedAnchor.score}/100` : `${sceneEval.score}/100`;
       coachMeta.textContent = `${scoreText} • ${PRESET_LABELS[sceneEval.preset]}`;
 
@@ -1087,7 +903,7 @@
         if (now - lastSceneTime >= 110) { lastSceneTime = now; evaluateSceneRealtime(latestPoints, now); }
         drawOverlay(latestPoints);
         updateArrowsFastEMA(sceneEval.rawArrows, now);
-        const allGood = !sceneEval.severeError && sceneEval.lightOk && sensor.levelOk && (angleLocked ? sceneEval.personAligned : sceneEval.score >= 90);
+        const allGood = !sceneEval.severeError && sceneEval.lightOk && sensor.levelOk && (angleLocked ? sceneEval.personAligned : sceneEval.score >= AUTO_LOCK_SCORE);
         updateCoachUI(allGood, now);
         handleAutoShutter(allGood, now);
         animationId = requestAnimationFrame(tick);
@@ -1184,7 +1000,14 @@
     lockBtn.addEventListener("click", async () => {
       if (!cameraStream) { await startCamera(); if (!cameraStream) return; }
       if (angleLocked) unlockFrame();
-      else applyLockFrame({ bestSlot: sceneEval.bestSlot, preset: sceneEval.preset, score: sceneEval.score, hasPropLower: sceneEval.hasPropLower, hasFrameBorder: sceneEval.hasFrameBorder }, false);
+      else applyLockFrame({
+        bestSlot: sceneEval.bestSlot,
+        preset: sceneEval.preset,
+        footRatio: sceneEval.footRatio,
+        score: sceneEval.score,
+        hasPropLower: sceneEval.hasPropLower,
+        hasFrameBorder: sceneEval.hasFrameBorder
+      }, false);
     });
 
     changePoseBtn.addEventListener("click", cyclePose);
@@ -1194,6 +1017,7 @@
       modeBtns.forEach(b => b.classList.remove("active")); btn.classList.add("active"); selectedMode = btn.dataset.mode;
       if (angleLocked && lockedAnchor && selectedMode !== "auto") {
         lockedAnchor.preset = selectedMode;
+        lockedAnchor.footRatio = selectedMode === "fullbody" ? 0.92 : selectedMode === "portrait" ? 0.74 : 0.86;
         filteredPoses = rankPosesForFrame(lockedAnchor);
         poseIndex = 0; currentPose = filteredPoses[0]; renderPoseLines();
       }
