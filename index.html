@@ -163,6 +163,15 @@
     .action-btn { flex: 1; height: 50px; border-radius: 14px; font-weight: 700; font-size: 14.5px; }
     .action-secondary { background: #2c2c2e; color: #fff; }
     .action-primary { background: var(--ios-yellow); color: #000; }
+    .top-bar .icon-btn { height: 40px; min-width: 40px; font-size: 12px; }
+    .status-pill { margin-left: auto; }
+    .menu { position: absolute; right: 10px; top: calc(100% + 2px); display: none; flex-direction: column; gap: 6px; padding: 8px; border-radius: 16px; background: rgba(18,18,22,.96); }
+    .menu.open { display: flex; }
+    .coach-overlay:not(.open) #poseTitleLine, .coach-overlay:not(.open) #coachSub, .coach-overlay:not(.open) .pose-cycle-btn, .coach-overlay:not(.open) .coach-badge { display: none; }
+    .coach-overlay { cursor: pointer; padding: 8px 12px; }
+    .coach-overlay:not(.open) { flex-direction: row-reverse; align-items: center; justify-content: space-between; }
+    .coach-overlay:not(.open) #coachMessage { flex: 1; }
+    .arrow-down, .arrow-bl, .arrow-br { bottom: 80px; }
   </style>
 </head>
 
@@ -172,18 +181,20 @@
       <div class="top-group">
         <button class="icon-btn active" id="gridBtn" title="Lưới 3x3">3x3</button>
         <button class="icon-btn" id="pinBtn" title="Ghim đế tại góc nhìn hiện tại">+ ĐẾ</button>
-        <button class="icon-btn" id="rescanBtn" title="Xóa neo & quét lại">QUÉT LẠI</button>
-        <button class="icon-btn ai-opt" id="aiOptBtn" title="AI tự cân sáng & chọn neo">AI OPT</button>
-        <button class="icon-btn" id="modelViewBtn" title="Chế độ xem gọn cho mẫu">MẪU</button>
-        <button class="icon-btn" id="autoBtn" title="Tự động chụp" disabled>AUTO</button>
-      </div>
+              </div>
 
       <div class="status-pill">
         <span class="status-dot" id="cameraDot"></span>
         <span id="cameraStatus">Tắt</span>
       </div>
 
-      <button class="icon-btn" id="stopBtn" title="Tắt camera" disabled>✕</button>
+      <button class="icon-btn" id="menuBtn" aria-label="Thêm">⋯</button>
+      <div class="menu" id="menu">
+        <button class="icon-btn" id="rescanBtn">Quét lại</button>
+        <button class="icon-btn" id="aiOptBtn">Cân sáng</button>
+        <button class="icon-btn" id="modelViewBtn">Chế độ mẫu</button>
+        <button class="icon-btn" id="stopBtn" disabled>Tắt camera</button>
+      </div>
     </header>
 
     <section class="camera-view" id="cameraView">
@@ -222,13 +233,12 @@
         <button class="ev-reset" id="evResetBtn" type="button">0</button>
       </div>
 
-      <div class="countdown-overlay" id="countdownOverlay">3</div>
       <div class="flash-overlay" id="flashOverlay"></div>
 
       <div class="camera-placeholder" id="cameraPlaceholder">
         <div class="brand-mark">FRAME <span>AI</span></div>
         <p>
-          Neo 3D khóa theo <strong>góc thế giới (yaw/pitch)</strong> — lia máy đi chỗ khác đế sẽ bị khuất thật, không trượt theo màn hình.
+          Canh người theo khung. Với ảnh toàn thân, đế định hướng ghi nhớ hướng máy, nên hãy đứng yên một chỗ khi lia.
         </p>
         <button class="start-pill-btn" id="startBtn">Bật Camera</button>
       </div>
@@ -236,7 +246,7 @@
       <div class="coach-overlay" id="coachOverlay">
         <div class="coach-top">
           <div style="display:flex;align-items:center;gap:6px;">
-            <span class="coach-badge" id="coachBadge">ĐẾ 3D</span>
+            <span class="coach-badge" id="coachBadge">Đế</span>
             <span class="coach-meta" id="coachMeta">0/3 đế</span>
           </div>
           <button class="pose-cycle-btn" id="changePoseBtn" type="button">Đổi dáng</button>
@@ -325,7 +335,6 @@
     const rescanBtn = document.getElementById("rescanBtn");
     const aiOptBtn = document.getElementById("aiOptBtn");
     const modelViewBtn = document.getElementById("modelViewBtn");
-    const autoBtn = document.getElementById("autoBtn");
     const changePoseBtn = document.getElementById("changePoseBtn");
     const captureBtn = document.getElementById("captureBtn");
     const modeBtns = document.querySelectorAll(".mode-btn");
@@ -351,7 +360,6 @@
     const evValue = document.getElementById("evValue");
     const evResetBtn = document.getElementById("evResetBtn");
 
-    const countdownOverlay = document.getElementById("countdownOverlay");
     const flashOverlay = document.getElementById("flashOverlay");
     const cameraStatus = document.getElementById("cameraStatus");
     const cameraDot = document.getElementById("cameraDot");
@@ -404,7 +412,7 @@
     let hwZoomSupported = false, hwZoomRange = { min: 1, max: 3 };
     let zoomLevel = 1, evBias = 0, lastRawCenterLum = 135;
     let interactPauseUntil = 0, facingMode = "environment";
-    let showGrid = true, modelView = false, autoShutter = false, selectedMode = "auto";
+    let showGrid = true, modelView = false, selectedMode = "auto";
     let poseLandmarker = null, poseReady = false, animationId = null;
     let lastSceneTime = 0, lastPoseTime = 0, lastVideoTime = -1;
     let currentPhoto = null, currentPhotoBlob = null;
@@ -423,7 +431,7 @@
     let feetOnDisc = false;
     let lastVibrateAt = 0;
 
-    let goodSince = null, countdownTimer = null, isCountingDown = false;
+    let latestPoints = null, hwExposure = false, poseLoading = false;
     let ema = { left: 0, right: 0, up: 0, down: 0, tl: 0, tr: 0, bl: 0, br: 0 };
     let lastArrowSwitch = 0, activeArrows = { left: false, right: false, up: false, down: false, tl: false, tr: false, bl: false, br: false };
     let lastMsgChange = 0, displayedMsg = "", poseIndex = 0;
@@ -443,9 +451,24 @@
       return { yaw, pitch };
     }
 
+    // Vùng video thực sự hiện trên màn hình (object-fit: cover + zoom số)
+    function visibleCrop() {
+      const vw = video.videoWidth, vh = video.videoHeight;
+      const W = cameraView.clientWidth, H = cameraView.clientHeight;
+      const k = Math.max(W / vw, H / vh) * (hwZoomSupported ? 1 : zoomLevel);
+      const sw = Math.min(vw, W / k), sh = Math.min(vh, H / k);
+      return { sx: (vw - sw) / 2, sy: (vh - sh) / 2, sw, sh, vw, vh };
+    }
+    const brightness = () => hwExposure ? 1 : Math.max(0.55, Math.min(1.65, 1 + evBias * 0.22));
+    function toScreen(points) {
+      if (!points) return null;
+      const c = visibleCrop();
+      return points.map(p => { const x = (p.x * c.vw - c.sx) / c.sw; return { x: facingMode === "user" ? 1 - x : x, y: (p.y * c.vh - c.sy) / c.sh, visibility: p.visibility }; });
+    }
+
     function applyVisualTransforms() {
       const digiScale = hwZoomSupported ? 1 : zoomLevel;
-      const bright = Math.max(0.55, Math.min(1.65, 1 + evBias * 0.22));
+      const bright = brightness();
       zoomStage.style.transform = `scale(${digiScale})`;
       video.style.filter = `brightness(${bright.toFixed(2)})`;
     }
@@ -471,8 +494,9 @@
       if (videoTrack && typeof videoTrack.getCapabilities === "function") {
         const caps = videoTrack.getCapabilities();
         if (caps.exposureCompensation) {
+          hwExposure = false;
           const target = Math.max(caps.exposureCompensation.min, Math.min(caps.exposureCompensation.max, evBias));
-          try { await videoTrack.applyConstraints({ advanced: [{ exposureCompensation: target }] }); } catch {}
+          try { await videoTrack.applyConstraints({ advanced: [{ exposureCompensation: target }] }); hwExposure = true; } catch {}
         }
       }
       applyVisualTransforms();
@@ -509,6 +533,7 @@
 
     function pinAnchorHere() {
       if (!cameraStream) return;
+      useAnchorMode();
       const { yaw, pitch } = getWorldPose();
       const preset = selectedMode === "auto" ? "thigh" : selectedMode;
       const a = createAnchorAtWorld(yaw, pitch, Math.max(70, latestScan.score), preset, true);
@@ -530,15 +555,7 @@
       aiOptBtn.classList.add("running");
       const diff = (138 - lastRawCenterLum) / 55;
       await setEvBias(Math.round(Math.max(-1.4, Math.min(1.6, diff)) * 5) / 5);
-      if (anchors.length > 0) {
-        const best = [...anchors].sort((a, b) => b.score - a.score)[0];
-        selectedAnchorId = best.id;
-        displayedMsg = `AI OPT cân sáng ${evValue.textContent} & chọn Đế ${best.score}đ.`;
-      } else {
-        const { yaw, pitch } = getWorldPose();
-        const a = createAnchorAtWorld(yaw, pitch, Math.max(75, latestScan.score), "thigh", true);
-        displayedMsg = `AI OPT cân sáng ${evValue.textContent} & ghim Đế ${a.score}đ.`;
-      }
+      displayedMsg = `Đã cân sáng ${evValue.textContent}.`;
       coachMessage.textContent = displayedMsg;
       setTimeout(() => aiOptBtn.classList.remove("running"), 450);
     }
@@ -565,7 +582,7 @@
       if (!sensor.hasCompass && bestErr < 30) {
         const effFovH = FOV_H / zoomLevel;
         const effFovV = FOV_V / zoomLevel;
-        relYaw = normalizeDeg(relYaw - (bestDx / 64) * effFovH * 1.15);
+        relYaw = normalizeDeg(relYaw + (bestDx / 64) * effFovH * 1.15);
         relPitch -= (bestDy / 64) * effFovV * 1.15;
       }
       lastFrameLum = lum;
@@ -588,8 +605,21 @@
       return out;
     }
 
+    const TARGETS = {
+      portrait: { ids: [11, 12], y: 0.62, span: 0.22 },
+      thigh:    { ids: [23, 24], y: 0.66, span: 0.42 },
+      fullbody: { ids: [27, 28], y: 0.88, span: 0.70 },
+      horizon:  { ids: [27, 28], y: 0.78, span: 0.52 }
+    };
+    const isFrame = preset => preset === "portrait" || preset === "thigh";
+    const currentPreset = () => selectedMode === "auto" ? "thigh" : selectedMode;
+    function useAnchorMode() {
+      if (isFrame(currentPreset())) document.querySelector('[data-mode="fullbody"]').click();
+    }
+
     function evaluateScene(points, now) {
-      lightCtx.drawImage(video, 0, 0, 64, 64);
+      const view = visibleCrop();
+      lightCtx.drawImage(video, view.sx, view.sy, view.sw, view.sh, 0, 0, 64, 64);
       const px = lightCtx.getImageData(0, 0, 64, 64).data;
       const lum = new Float32Array(64 * 64);
       let centerLum = 0, centerN = 0, outerLum = 0, outerN = 0;
@@ -601,7 +631,7 @@
       centerLum /= centerN; outerLum /= outerN; lastRawCenterLum = centerLum;
       updateOpticalFlow(lum);
 
-      const compCenter = Math.max(0, Math.min(255, centerLum * (1 + evBias * 0.22)));
+      const compCenter = Math.max(0, Math.min(255, centerLum * brightness()));
       const edgeMap = new Float32Array(64 * 64);
       for (let y = 1; y < 63; y++) for (let x = 1; x < 63; x++) edgeMap[y * 64 + x] = Math.abs(lum[y * 64 + x + 1] - lum[y * 64 + x - 1]) + Math.abs(lum[(y + 1) * 64 + x] - lum[(y - 1) * 64 + x]);
       let edgeSum = 0;
@@ -618,59 +648,53 @@
       const score = Math.max(0, Math.min(100, Math.round(lightFit * 0.5 + cleanFit * 0.5 - lightPenalty - (sensor.levelOk ? 0 : 8))));
       const preset = selectedMode === "auto" ? "thigh" : selectedMode;
       presetChip.textContent = PRESET_LABELS[preset];
-      tryDropAnchor({ score, lightOk, preset }, now);
+      if (!isFrame(preset)) tryDropAnchor({ score, lightOk, preset }, now);
 
       const selected = anchors.find(a => a.id === selectedAnchorId) || null;
       let rawArrows = { left: false, right: false, up: false, down: false, tl: false, tr: false, bl: false, br: false };
       let guideKind = "pan", personAligned = false, msg = "";
       feetOnDisc = false;
 
-      if (selected) {
-        const { yaw, pitch } = getWorldPose();
-        const dYaw = angleDiffDeg(selected.yaw, yaw);
-        const dPitch = selected.pitch - pitch;
-        const effFovH = FOV_H / zoomLevel;
-        const effFovV = FOV_V / zoomLevel;
-        const offScreen = Math.abs(dYaw) > effFovH * 0.52 || Math.abs(dPitch) > effFovV * 0.52;
-
-        if (offScreen) {
-          guideKind = Math.abs(dYaw / effFovH) >= Math.abs(dPitch / effFovV) ? "pan" : "tilt";
-          rawArrows = buildArrowsFromVector(dYaw / effFovH, dPitch / effFovV, 0.25);
-          msg = `Đế đứng đang nằm ngoài khung (${dYaw > 0 ? "bên phải" : "bên trái"}) — lia máy lại để thấy.`;
-          distState = "idle";
-        } else {
-          const hasPerson = points && points.length >= 29 && (points[0]?.visibility ?? 0) > 0.45;
-          let measuredSpan = zoomLevel / Math.max(1, selected.zoomAtCapture);
-          if (hasPerson) {
-            const ankleL = points[27], ankleR = points[28];
-            const ankleX = ((ankleL?.x ?? 0.5) + (ankleR?.x ?? 0.5)) * 0.5;
-            const ankleY = Math.max(ankleL?.y ?? 0.85, ankleR?.y ?? 0.85);
-            feetOnDisc = Math.abs(ankleX - 0.5) < 0.22 && Math.abs(ankleY - selected.footRatio) < 0.16;
-            const topY = points[0].y;
-            measuredSpan = Math.max(0.25, Math.min(1.6, (ankleY - topY) / selected.targetSpan));
-          }
-          if (measuredSpan < 0.82) distState = "near";
-          else if (measuredSpan > 1.24) distState = "far";
-          else {
-            if (distState !== "ok" && navigator.vibrate && now - lastVibrateAt > 1200) { navigator.vibrate(12); lastVibrateAt = now; }
-            distState = "ok";
-          }
-          personAligned = distState === "ok" && (!hasPerson || feetOnDisc);
-          msg = !hasPerson ? "Đặt 2 mũi chân vào đế elip (neo khóa theo nền)."
-            : !feetOnDisc ? "Chân mẫu lệch đế — bước vào tâm đế elip."
-            : distState === "near" ? "Tiến gần thêm để khớp khung."
-            : distState === "far" ? "Lùi xa nhẹ để không cắt khung."
-            : "Đế đã xanh! Giữ dáng & chụp.";
-        }
-      } else {
-        msg = "Chạm vào nền đất hoặc bấm + ĐẾ để ghim vị trí đứng.";
+      const frame = isFrame(preset);
+      const pts = toScreen(latestPoints);
+      const t = TARGETS[preset];
+      const seen = i => (pts?.[i]?.visibility ?? 0) > 0.5;
+      const hasPerson = Boolean(pts && seen(0) && t.ids.every(seen));
+      let inPlace = false;
+      distState = "idle";
+      if (hasPerson) {
+        const x = (pts[t.ids[0]].x + pts[t.ids[1]].x) / 2, y = (pts[t.ids[0]].y + pts[t.ids[1]].y) / 2;
+        const targetY = !frame && selected ? selected.footRatio : t.y;
+        inPlace = Math.abs(x - 0.5) < 0.18 && Math.abs(y - targetY) < 0.1;
+        const size = (y - pts[0].y) / t.span;
+        distState = size < 0.82 ? "near" : size > 1.22 ? "far" : "ok";
       }
+      const advice = !hasPerson ? "Đưa người mẫu vào khung."
+        : distState === "near" ? "Tiến gần thêm." : distState === "far" ? "Lùi ra một chút."
+        : !inPlace ? (frame ? "Chỉnh để người vào đúng khung nét đứt." : "Bảo mẫu bước vào đế.") : "Đẹp rồi, chụp thôi.";
+
+      if (frame) msg = advice;
+      else if (!selected) msg = "Chạm nền hoặc bấm + ĐẾ để đặt chỗ đứng.";
+      else {
+        const { yaw, pitch } = getWorldPose();
+        const dYaw = angleDiffDeg(selected.yaw, yaw), dPitch = pitch - selected.pitch;
+        const fh = FOV_H / zoomLevel, fv = FOV_V / zoomLevel;
+        if (Math.abs(dYaw) > fh * 0.52 || Math.abs(dPitch) > fv * 0.52) {
+          guideKind = Math.abs(dYaw / fh) >= Math.abs(dPitch / fv) ? "pan" : "tilt";
+          rawArrows = buildArrowsFromVector(dYaw / fh, dPitch / fv, 0.25);
+          msg = "Đế đang ngoài khung, lia theo mũi tên.";
+          distState = "idle"; inPlace = false;
+        } else msg = advice;
+      }
+      feetOnDisc = inPlace;
+      personAligned = hasPerson && inPlace && distState === "ok";
+      if (personAligned && !latestScan.personAligned) navigator.vibrate?.(12);
 
       latestScan = { score, lightOk, preset, msg, rawArrows, guideKind, personAligned, selected };
     }
 
     function updateArrowsFastEMA(rawArrows, now) {
-      const hidden = !cameraStream || previewModal.classList.contains("open") || isCountingDown;
+      const hidden = !cameraStream || previewModal.classList.contains("open");
       if (hidden) { edgeArrows.classList.remove("visible"); distPill.classList.remove("visible"); return; }
       const alpha = 0.72;
       for (const k of Object.keys(ema)) ema[k] = alpha * (rawArrows[k] ? 1 : 0) + (1 - alpha) * ema[k];
@@ -685,10 +709,10 @@
       }
       edgeArrows.classList.toggle("visible", Object.values(activeArrows).some(Boolean));
 
-      if (latestScan.selected && distState !== "idle") {
+      if (distState !== "idle") {
         distPill.classList.add("visible");
         distPill.classList.toggle("ok", distState === "ok" && feetOnDisc);
-        distPill.textContent = distState === "near" ? "+TIẾN" : distState === "far" ? "-LÙI" : (feetOnDisc ? "CHÂN KHỚP" : "VÀO ĐẾ");
+        distPill.textContent = distState === "near" ? "+TIẾN" : distState === "far" ? "-LÙI" : (feetOnDisc ? "KHỚP" : "CHỈNH VỊ TRÍ");
       } else {
         distPill.classList.remove("visible");
       }
@@ -698,7 +722,7 @@
     function projectWorldToScreen(a, w, h) {
       const { yaw, pitch } = getWorldPose();
       const dYaw = angleDiffDeg(a.yaw, yaw);
-      const dPitch = a.pitch - pitch;
+      const dPitch = pitch - a.pitch; // ngửa máy thì đế trôi xuống
       const effFovH = FOV_H / zoomLevel;
       const effFovV = FOV_V / zoomLevel;
 
@@ -777,6 +801,17 @@
         ctx.restore();
       }
 
+      const preset = currentPreset();
+      if (isFrame(preset)) {
+        if (modelView) return;
+        const t = TARGETS[preset], headY = (t.y - t.span) * h;
+        ctx.save(); ctx.setLineDash([8, 6]); ctx.lineWidth = 2;
+        ctx.strokeStyle = latestScan.personAligned ? "#b7f36b" : "#ffd60a";
+        ctx.beginPath(); ctx.ellipse(w / 2, headY, h * t.span * 0.22, h * t.span * 0.28, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(w * 0.25, t.y * h); ctx.lineTo(w * 0.75, t.y * h); ctx.stroke();
+        ctx.restore();
+        return;
+      }
       for (const a of anchors) draw3DAnchorDisc(a, a.id === selectedAnchorId, w, h);
     }
 
@@ -792,46 +827,30 @@
       coachOverlay.classList.toggle("good", allGood);
       captureBtn.classList.toggle("ready", allGood);
       const visCount = anchors.filter(a => a.visible).length;
-      coachBadge.textContent = latestScan.selected ? `ĐẾ ${latestScan.selected.score}đ` : "ĐẾ 3D";
-      coachMeta.textContent = `Hiện ${visCount}/${anchors.length} • ${zoomLevel.toFixed(1)}x`;
+      coachBadge.textContent = latestScan.selected ? `ĐẾ ${latestScan.selected.score}đ` : "Canh khung";
+      coachMeta.textContent = isFrame(latestScan.preset) ? `${zoomLevel.toFixed(1)}x` : `Đế ${visCount}/${anchors.length} • ${zoomLevel.toFixed(1)}x`;
       if (latestScan.msg !== displayedMsg && now - lastMsgChange > 200) { displayedMsg = latestScan.msg; lastMsgChange = now; coachMessage.textContent = displayedMsg; }
       renderPoseLines();
     }
 
     function startLoop() {
       if (animationId) cancelAnimationFrame(animationId);
-      let latestPoints = null;
       const tick = () => {
         if (!cameraStream || video.readyState < 2) { animationId = requestAnimationFrame(tick); return; }
         const now = performance.now();
-        if (poseReady && poseLandmarker && latestScan.selected && now - lastPoseTime >= 120 && video.currentTime !== lastVideoTime) {
+        if (poseReady && poseLandmarker && now - lastPoseTime >= 120 && video.currentTime !== lastVideoTime) {
           lastPoseTime = now; lastVideoTime = video.currentTime;
-          latestPoints = poseLandmarker.detectForVideo(video, now).landmarks?.[0] || null;
+          try { latestPoints = poseLandmarker.detectForVideo(video, now).landmarks?.[0] || null; } catch { latestPoints = null; }
         }
         if (now - lastSceneTime >= 110) { lastSceneTime = now; evaluateScene(latestPoints, now); }
         drawOverlay();
         updateArrowsFastEMA(latestScan.rawArrows || {}, now);
-        const allGood = Boolean(latestScan.selected && latestScan.selected.visible && latestScan.lightOk && sensor.levelOk && latestScan.personAligned);
+        const allGood = Boolean((isFrame(latestScan.preset) || latestScan.selected?.visible) && latestScan.lightOk && sensor.levelOk && latestScan.personAligned);
         updateCoachUI(allGood, now);
-        handleAutoShutter(allGood, now);
         animationId = requestAnimationFrame(tick);
       };
       animationId = requestAnimationFrame(tick);
     }
-
-    function handleAutoShutter(allGood, now) {
-      if (!autoShutter || previewModal.classList.contains("open") || now < interactPauseUntil) { cancelCountdown(); goodSince = null; return; }
-      if (allGood) { if (!goodSince) goodSince = now; if (!isCountingDown && now - goodSince >= 1500) startCountdown(); }
-      else { goodSince = null; cancelCountdown(); }
-    }
-
-    function startCountdown() {
-      isCountingDown = true; edgeArrows.classList.remove("visible"); distPill.classList.remove("visible");
-      let c = 3; countdownOverlay.textContent = c; countdownOverlay.classList.add("visible");
-      countdownTimer = setInterval(() => { c--; if (c > 0) countdownOverlay.textContent = c; else { cancelCountdown(); capturePhoto(); } }, 900);
-    }
-
-    function cancelCountdown() { if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; } isCountingDown = false; countdownOverlay.classList.remove("visible"); }
 
     async function enableOrientationSensor() {
       if (orientationListening) return;
@@ -848,7 +867,7 @@
     function handleOrientation(e) {
       if (!cameraStream) return;
       const rawRoll = Number(e.gamma || 0), rawPitch = Number(e.beta ?? 90);
-      const rawYaw = typeof e.webkitCompassHeading === "number" && e.webkitCompassHeading >= 0 ? normalizeDeg(e.webkitCompassHeading) : (typeof e.alpha === "number" ? normalizeDeg(e.alpha) : null);
+      const rawYaw = typeof e.webkitCompassHeading === "number" && e.webkitCompassHeading >= 0 ? normalizeDeg(e.webkitCompassHeading) : (typeof e.alpha === "number" ? normalizeDeg(360 - e.alpha) : null);
       if (!smoothedSensor.initialized) { smoothedSensor.yaw = rawYaw ?? 0; smoothedSensor.pitch = rawPitch; smoothedSensor.roll = rawRoll; smoothedSensor.initialized = true; }
       else {
         if (rawYaw !== null) { const d = Math.abs(angleDiffDeg(rawYaw, smoothedSensor.yaw)); smoothedSensor.yaw = lerpAngleDeg(smoothedSensor.yaw, rawYaw, d > 25 ? 0.55 : 0.28); }
@@ -862,7 +881,9 @@
     }
 
     async function loadPoseAI() {
-      if (poseReady) return;
+      if (poseReady) { updateCameraStatus("AI", "active"); return; }
+      if (poseLoading) return;
+      poseLoading = true; updateCameraStatus("Tải AI…");
       try {
         const vision = await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.32/+esm");
         const { FilesetResolver, PoseLandmarker } = vision;
@@ -870,8 +891,9 @@
         const modelAssetPath = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
         try { poseLandmarker = await PoseLandmarker.createFromOptions(fileset, { baseOptions: { modelAssetPath, delegate: "GPU" }, runningMode: "VIDEO", numPoses: 1 }); }
         catch { poseLandmarker = await PoseLandmarker.createFromOptions(fileset, { baseOptions: { modelAssetPath, delegate: "CPU" }, runningMode: "VIDEO", numPoses: 1 }); }
-        poseReady = true; updateCameraStatus("AI");
-      } catch { updateCameraStatus("ON"); }
+        poseReady = true; if (cameraStream) updateCameraStatus("AI", "active");
+      } catch { updateCameraStatus("Lỗi AI", "error"); }
+      poseLoading = false;
     }
 
     function updateCameraStatus(msg, state = "normal") {
@@ -885,7 +907,7 @@
       try {
         startBtn.disabled = true; smoothedSensor.initialized = false; relYaw = 0; relPitch = 0; lastFrameLum = null;
         await enableOrientationSensor();
-        cameraStream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: facingMode }, width: { ideal: 1280 }, height: { ideal: 960 } } });
+        cameraStream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: facingMode }, width: { ideal: 4032 }, height: { ideal: 3024 } } });
         videoTrack = cameraStream.getVideoTracks()[0] || null; hwZoomSupported = false;
         if (videoTrack && typeof videoTrack.getCapabilities === "function") {
           const caps = videoTrack.getCapabilities();
@@ -894,21 +916,21 @@
         video.srcObject = cameraStream; video.classList.toggle("mirrored", facingMode === "user");
         applyVisualTransforms(); await video.play();
         video.style.display = "block"; cameraPlaceholder.style.display = "none"; leveler.classList.add("visible");
-        [captureBtn, switchBtn, stopBtn, autoBtn].forEach(b => b.disabled = false);
+        [captureBtn, switchBtn, stopBtn].forEach(b => b.disabled = false);
         resizeCanvas();
-        await loadPoseAI(); startLoop();
+        startLoop(); loadPoseAI();
       } catch { updateCameraStatus("Lỗi", "error"); startBtn.disabled = false; }
     }
 
     function stopCamera() {
-      cancelCountdown(); anchors = []; selectedAnchorId = null; anchorCountChip.textContent = "Đế 0/3";
+      latestPoints = null; hwExposure = false; anchors = []; selectedAnchorId = null; anchorCountChip.textContent = "Đế 0/3";
       evDrawer.classList.remove("open"); edgeArrows.classList.remove("visible"); distPill.classList.remove("visible");
       if (animationId) { cancelAnimationFrame(animationId); animationId = null; }
       if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; }
       videoTrack = null; video.srcObject = null; video.style.display = "none";
       ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
       cameraPlaceholder.style.display = "flex"; coachOverlay.classList.remove("visible", "good"); leveler.classList.remove("visible");
-      [captureBtn, switchBtn, stopBtn, autoBtn].forEach(b => b.disabled = true);
+      [captureBtn, switchBtn, stopBtn].forEach(b => b.disabled = true);
       startBtn.disabled = false; updateCameraStatus("Tắt");
     }
 
@@ -922,16 +944,19 @@
 
     function capturePhoto() {
       if (!cameraStream || !video.videoWidth) return;
-      cancelCountdown(); flashOverlay.classList.remove("flash"); void flashOverlay.offsetWidth; flashOverlay.classList.add("flash");
-      const c = document.createElement("canvas"); c.width = video.videoWidth; c.height = video.videoHeight;
+      flashOverlay.classList.remove("flash"); void flashOverlay.offsetWidth; flashOverlay.classList.add("flash");
+      const v = visibleCrop(), bright = brightness();
+      const c = document.createElement("canvas"); c.width = Math.round(v.sw); c.height = Math.round(v.sh);
       const pCtx = c.getContext("2d");
-      const digiScale = hwZoomSupported ? 1 : zoomLevel;
-      const sw = c.width / digiScale, sh = c.height / digiScale;
-      const sx = (c.width - sw) / 2, sy = (c.height - sh) / 2;
-      const bright = Math.max(0.55, Math.min(1.65, 1 + evBias * 0.22));
-      pCtx.save(); pCtx.filter = `brightness(${bright.toFixed(2)})`;
+      const canFilter = "filter" in CanvasRenderingContext2D.prototype;
+      pCtx.save(); if (canFilter) pCtx.filter = `brightness(${bright})`;
       if (facingMode === "user") { pCtx.translate(c.width, 0); pCtx.scale(-1, 1); }
-      pCtx.drawImage(video, sx, sy, sw, sh, 0, 0, c.width, c.height); pCtx.restore();
+      pCtx.drawImage(video, v.sx, v.sy, v.sw, v.sh, 0, 0, c.width, c.height); pCtx.restore();
+      if (!canFilter && bright !== 1) { // Safari: chỉnh sáng từng điểm ảnh
+        const img = pCtx.getImageData(0, 0, c.width, c.height), d = img.data;
+        for (let i = 0; i < d.length; i += 4) { d[i] *= bright; d[i+1] *= bright; d[i+2] *= bright; }
+        pCtx.putImageData(img, 0, 0);
+      }
       currentPhoto = c.toDataURL("image/jpeg", 0.95);
       c.toBlob(blob => { currentPhotoBlob = blob; }, "image/jpeg", 0.95);
       previewImage.src = currentPhoto; thumbImg.src = currentPhoto; thumbImg.style.display = "block"; thumbPlaceholder.style.display = "none"; thumbBtn.disabled = false;
@@ -952,6 +977,7 @@
     canvas.style.pointerEvents = "auto";
     canvas.addEventListener("click", (e) => {
       if (!cameraStream) return;
+      useAnchorMode();
       const r = canvas.getBoundingClientRect();
       const x = e.clientX - r.left, y = e.clientY - r.top;
       const hit = hitBoxes.find(b => x >= b.x - 16 && x <= b.x + b.w + 16 && y >= b.y - 24 && y <= b.y + b.h + 16);
@@ -967,8 +993,7 @@
       const normX = (x / r.width) - 0.5;
       const preset = selectedMode === "auto" ? "thigh" : selectedMode;
       const footRatio = PRESET_FOOT_OFFSET[preset] ?? 0.82;
-      const normY = (y / r.height) - footRatio;
-      const a = createAnchorAtWorld(yaw + normX * effFovH, pitch + normY * effFovV, Math.max(68, latestScan.score), preset, true);
+      const a = createAnchorAtWorld(yaw + normX * effFovH, pitch, Math.max(68, latestScan.score), preset, true);
       a.footRatio = Math.max(0.45, Math.min(0.94, y / r.height));
       displayedMsg = `Đã ghim đế tại điểm chạm — lia ra khỏi đây sẽ khuất.`;
       coachMessage.textContent = displayedMsg;
@@ -996,7 +1021,6 @@
     aiOptBtn.addEventListener("click", runAiAutoTune);
     modelViewBtn.addEventListener("click", () => { modelView = !modelView; appRoot.classList.toggle("model-view", modelView); modelViewBtn.classList.toggle("active", modelView); });
     changePoseBtn.addEventListener("click", () => { poseIndex++; renderPoseLines(); });
-    autoBtn.addEventListener("click", () => { autoShutter = !autoShutter; autoBtn.classList.toggle("active", autoShutter); if (!autoShutter) cancelCountdown(); });
     modeBtns.forEach(btn => btn.addEventListener("click", () => {
       modeBtns.forEach(b => b.classList.remove("active")); btn.classList.add("active"); selectedMode = btn.dataset.mode;
       const sel = anchors.find(a => a.id === selectedAnchorId);
@@ -1007,11 +1031,14 @@
       }
     }));
 
+    const menu = document.getElementById("menu"), menuBtn = document.getElementById("menuBtn");
+    document.addEventListener("click", e => { if (menuBtn.contains(e.target)) menu.classList.toggle("open"); else menu.classList.remove("open"); });
+    coachOverlay.addEventListener("click", e => { if (e.target !== changePoseBtn) coachOverlay.classList.toggle("open"); });
     startBtn.addEventListener("click", startCamera); stopBtn.addEventListener("click", stopCamera); switchBtn.addEventListener("click", switchCamera);
     captureBtn.addEventListener("click", capturePhoto); saveBtn.addEventListener("click", savePhotoToiPhone);
     thumbBtn.addEventListener("click", () => { if (currentPhoto) previewModal.classList.add("open"); });
     closePreviewBtn.addEventListener("click", () => previewModal.classList.remove("open"));
-    retakeBtn.addEventListener("click", () => { previewModal.classList.remove("open"); goodSince = null; });
+    retakeBtn.addEventListener("click", () => { previewModal.classList.remove("open"); });
     window.addEventListener("resize", resizeCanvas); window.addEventListener("pagehide", stopCamera);
   </script>
 </body>
