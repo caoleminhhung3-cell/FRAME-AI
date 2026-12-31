@@ -14,7 +14,7 @@
       --ios-yellow: #ffd60a;
       --accent: #b7f36b;
       --danger: #ff453a;
-      --glass: rgba(22, 22, 26, 0.76);
+      --glass: rgba(22, 22, 26, 0.78);
       --glass-border: rgba(255, 255, 255, 0.16);
     }
 
@@ -175,10 +175,10 @@
     }
     .edge-arrow.on { display: flex; }
 
-    .arrow-left { left: 10px; top: calc(50% - 22px); animation: pulseLeft 1.05s ease-in-out infinite; }
-    .arrow-right { right: 10px; top: calc(50% - 22px); animation: pulseRight 1.05s ease-in-out infinite; }
-    .arrow-up { top: 48px; left: calc(50% - 22px); animation: pulseUp 1.05s ease-in-out infinite; }
-    .arrow-down { bottom: 112px; left: calc(50% - 22px); animation: pulseDown 1.05s ease-in-out infinite; }
+    .arrow-left { left: 10px; top: calc(50% - 22px); animation: pulseLeft 0.9s ease-in-out infinite; }
+    .arrow-right { right: 10px; top: calc(50% - 22px); animation: pulseRight 0.9s ease-in-out infinite; }
+    .arrow-up { top: 48px; left: calc(50% - 22px); animation: pulseUp 0.9s ease-in-out infinite; }
+    .arrow-down { bottom: 138px; left: calc(50% - 22px); animation: pulseDown 0.9s ease-in-out infinite; }
 
     @keyframes pulseLeft { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-7px); } }
     @keyframes pulseRight { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(7px); } }
@@ -269,6 +269,7 @@
     .camera-placeholder p { color: var(--muted); font-size: 14px; line-height: 1.5; margin: 0 0 22px; max-width: 310px; }
     .start-pill-btn { background: var(--ios-yellow); color: #000; font-weight: 700; font-size: 15px; padding: 13px 30px; border-radius: 999px; }
 
+    /* Coach Card + Pose Switcher */
     .coach-overlay {
       position: absolute;
       left: 12px;
@@ -277,23 +278,38 @@
       z-index: 12;
       display: none;
       flex-direction: column;
-      gap: 4px;
-      padding: 10px 14px;
+      gap: 5px;
+      padding: 10px 13px;
       border-radius: 16px;
       background: var(--glass);
       border: 1px solid var(--glass-border);
       backdrop-filter: blur(18px);
     }
     .coach-overlay.visible { display: flex; }
-    .coach-overlay.good { border-color: rgba(183, 243, 107, 0.78); background: rgba(20, 34, 14, 0.82); }
+    .coach-overlay.good { border-color: rgba(183, 243, 107, 0.82); background: rgba(20, 34, 14, 0.84); }
     .coach-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .coach-badge { font-size: 10px; font-weight: 800; color: #000; background: var(--ios-yellow); padding: 3px 8px; border-radius: 7px; }
     .coach-overlay.good .coach-badge { background: var(--accent); }
     .coach-meta { font-size: 11px; font-weight: 700; color: var(--ios-yellow); }
     .coach-overlay.good .coach-meta { color: var(--accent); }
-    #coachMessage { margin: 0; font-size: 12.8px; line-height: 1.35; color: #fff; font-weight: 600; }
-    #coachSub { margin: 0; font-size: 11.2px; line-height: 1.32; color: var(--muted); }
 
+    .coach-actions { display: flex; align-items: center; gap: 6px; }
+    .pose-cycle-btn {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--ios-yellow);
+    }
+    .pose-cycle-btn:active { transform: scale(0.94); }
+
+    #coachMessage { margin: 0; font-size: 12.6px; line-height: 1.34; color: #fff; font-weight: 600; }
+    #poseTitleLine { margin: 0; font-size: 11.4px; line-height: 1.32; color: var(--accent); font-weight: 700; }
+    #coachSub { margin: 0; font-size: 11px; line-height: 1.32; color: var(--muted); }
+
+    /* BOTTOM CONTROLS */
     .bottom-panel {
       position: relative;
       z-index: 25;
@@ -304,8 +320,8 @@
       align-items: center;
       gap: 10px;
     }
-    .mode-strip { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
-    .mode-btn { font-size: 10.5px; font-weight: 700; letter-spacing: 0.6px; color: var(--muted); padding: 4px 8px; border-radius: 999px; }
+    .mode-strip { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; }
+    .mode-btn { font-size: 10.5px; font-weight: 700; letter-spacing: 0.5px; color: var(--muted); padding: 4px 8px; border-radius: 999px; }
     .mode-btn.active { color: #000; background: var(--ios-yellow); }
 
     .shutter-row { width: 100%; max-width: 360px; display: flex; align-items: center; justify-content: space-between; }
@@ -322,6 +338,7 @@
     .flip-btn { width: 50px; height: 50px; border-radius: 50%; background: rgba(255, 255, 255, 0.14); display: flex; align-items: center; justify-content: center; }
     .flip-btn:disabled { opacity: 0.35; pointer-events: none; }
 
+    /* PREVIEW MODAL */
     .preview-modal { position: fixed; inset: 0; z-index: 100; background: #000; display: none; flex-direction: column; }
     .preview-modal.open { display: flex; }
     .preview-top { padding: max(env(safe-area-inset-top), 14px) 16px 12px; display: flex; align-items: center; justify-content: space-between; font-size: 16px; font-weight: 600; }
@@ -339,7 +356,7 @@
     <header class="top-bar">
       <div class="top-group">
         <button class="icon-btn active" id="gridBtn" title="Lưới 3x3">3x3</button>
-        <button class="icon-btn standby" id="lockBtn" title="Khóa góc đang chọn">LOCK</button>
+        <button class="icon-btn standby" id="lockBtn" title="Khóa / Mở khóa góc">LOCK</button>
         <button class="icon-btn" id="autoBtn" title="Tự động chụp" disabled>AUTO</button>
       </div>
 
@@ -381,18 +398,24 @@
       <div class="camera-placeholder" id="cameraPlaceholder">
         <div class="brand-mark">FRAME <span>AI</span></div>
         <p>
-          Bật Camera để dùng <strong>LOCK</strong> khóa góc và 4 mũi tên <strong>← → ↑ ↓</strong> dẫn lia tìm bố cục đẹp nhất.
+          Lia camera để 4 mũi tên dẫn tới góc <strong>90+</strong>, tự khóa khung (ưu tiên từ đùi trở lên), chỉ dẫn canh người và gợi ý 40 dáng chụp.
         </p>
         <button class="start-pill-btn" id="startBtn">Bật Camera</button>
       </div>
 
       <div class="coach-overlay" id="coachOverlay">
         <div class="coach-top">
-          <span class="coach-badge" id="coachBadge">SCENE COACH</span>
-          <span class="coach-meta" id="coachMeta">--/100</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="coach-badge" id="coachBadge">SCENE COACH</span>
+            <span class="coach-meta" id="coachMeta">--/100</span>
+          </div>
+          <div class="coach-actions">
+            <button class="pose-cycle-btn" id="changePoseBtn" type="button">Đổi dáng</button>
+          </div>
         </div>
         <p id="coachMessage">Đang phân tích không gian...</p>
-        <p id="coachSub">Gợi ý vật thể tĩnh & dáng chụp sẽ hiện tại đây.</p>
+        <p id="poseTitleLine"></p>
+        <p id="coachSub"></p>
       </div>
     </section>
 
@@ -461,6 +484,7 @@
     const gridBtn = document.getElementById("gridBtn");
     const lockBtn = document.getElementById("lockBtn");
     const autoBtn = document.getElementById("autoBtn");
+    const changePoseBtn = document.getElementById("changePoseBtn");
     const captureBtn = document.getElementById("captureBtn");
     const modeBtns = document.querySelectorAll(".mode-btn");
 
@@ -486,6 +510,7 @@
     const coachBadge = document.getElementById("coachBadge");
     const coachMeta = document.getElementById("coachMeta");
     const coachMessage = document.getElementById("coachMessage");
+    const poseTitleLine = document.getElementById("poseTitleLine");
     const coachSub = document.getElementById("coachSub");
 
     const thumbBtn = document.getElementById("thumbBtn");
@@ -497,11 +522,68 @@
     const saveBtn = document.getElementById("saveBtn");
     const retakeBtn = document.getElementById("retakeBtn");
 
+    // Kho 40 tư thế (10 tư thế / preset)
+    const POSE_LIBRARY = {
+      thigh: [
+        { id: "t1", name: "Lệch vai chạm tóc", tags: ["offcenter", "clean"], face: "Nghiêng 25° đón sáng", hands: "1 tay chạm hờ tóc mai", legs: "Xoay vai 30°, trụ chân sau" },
+        { id: "t2", name: "Tựa mép bàn / lan can", tags: ["prop", "seated"], face: "Nhìn nhẹ, cằm hạ 5°", hands: "Chống khuỷu/cổ tay nhẹ lên mép", legs: "Đùi trước nhấc nhẹ, không đè gối" },
+        { id: "t3", name: "Đút túi hờ", tags: ["offcenter", "clean"], face: "Cười mỉm tự nhiên", hands: "1 tay đút hờ túi, tay kia buông", legs: "Đứng chéo 40°, mũi chân xoay" },
+        { id: "t4", name: "Ngoái đầu candid", tags: ["framed", "offcenter"], face: "Quay đầu nhìn lại qua vai", hands: "Giữ quai túi/dây đeo", legs: "Lưng hơi xoay, giữ trục cổ" },
+        { id: "t5", name: "Chống hông gọn", tags: ["offcenter", "clean"], face: "Mặt hướng sáng xiên", hands: "Chống 1 tay nhẹ ở eo", legs: "Dồn lực 1 bên tạo đường cong" },
+        { id: "t6", name: "Chạm cằm / quai nón", tags: ["framed", "clean"], face: "Nghiêng nhẹ, thư giãn", hands: "Chạm nhẹ vành nón/cổ áo", legs: "Vai hạ đều, tránh rụt cổ" },
+        { id: "t7", name: "Khung cửa / cột neo", tags: ["framed"], face: "Đứng sát biên, nhìn ngang", hands: "Vịn nhẹ mép khung/cột", legs: "Thân nghiêng về khoảng trống" },
+        { id: "t8", name: "Ánh chiều / ven nhẹ", tags: ["clean", "center"], face: "Nhìn xa theo hướng sáng", hands: "Đan hờ trước bụng hoặc buông", legs: "Thẳng lưng, cằm hơi nâng" },
+        { id: "t9", name: "Ngồi bục / ghế thấp", tags: ["prop", "seated"], face: "Nghiêng đầu nhẹ, dịu dàng", hands: "1 tay đặt lên đùi, tay kia cầm đồ", legs: "Khép gối chéo nhẹ" },
+        { id: "t10", name: "Tối giản 1/3", tags: ["clean", "offcenter"], face: "Nhìn thẳng, thần thái", hands: "Yên vị dọc thân hoặc sau lưng", legs: "Vai mở nhẹ, lực đều 2 đùi" }
+      ],
+      portrait: [
+        { id: "p1", name: "Đón sáng cửa sổ", tags: ["offcenter", "clean"], face: "Xoay mặt 20° đón sáng", hands: "Chạm hờ gò má/xương quai xanh", legs: "Cổ vươn nhẹ, mắt 1/3 trên" },
+        { id: "p2", name: "Che nắng nhẹ", tags: ["clean", "center"], face: "Cười nhẹ hoặc nhìn xuống", hands: "Che hờ trán/mí mắt", legs: "Nghiêng đầu 10° về vai thả lỏng" },
+        { id: "p3", name: "Quay vai liếc ống kính", tags: ["offcenter", "framed"], face: "Đầu xoay nhẹ hơn vai", hands: "Thả lỏng 2 tay ngoài khung", legs: "Cằm thu nhẹ tránh bóng cổ" },
+        { id: "p4", name: "Chạm vành tai / tóc", tags: ["clean", "offcenter"], face: "Thư giãn, môi khép", hands: "Vén lọn tóc sau tai", legs: "Vai bên tay giơ hạ thấp" },
+        { id: "p5", name: "Tựa tay lên bàn", tags: ["prop", "seated"], face: "Nghiêng nhẹ, nhìn thẳng", hands: "Chống cằm hờ bằng mu bàn tay", legs: "Không tì nặng làm biến dạng má" },
+        { id: "p6", name: "Cười nghiêng candid", tags: ["offcenter"], face: "Vừa cười vừa quay đầu", hands: "Chỉnh nhẹ dây áo/khăn", legs: "Giữ khoảng thở đỉnh đầu" },
+        { id: "p7", name: "Đầu hơi cúi editorial", tags: ["framed", "center"], face: "Nhìn lên qua hàng mi", hands: "Giữ hờ cổ áo/vest", legs: "Tạo độ sâu trán & sống mũi" },
+        { id: "p8", name: "Bóng đổ nghệ thuật", tags: ["framed", "prop"], face: "1 nửa mặt vào vùng sáng dịu", hands: "1 tay hờ trước ngực", legs: "Giữ yên để nét rõ" },
+        { id: "p9", name: "Gương / phản chiếu", tags: ["framed"], face: "Nhìn vào ảnh phản chiếu", hands: "Chạm viền khung nhẹ", legs: "Mắt trùng đường 1/3 trên" },
+        { id: "p10", name: "Cận biểu cảm tối giản", tags: ["clean", "center"], face: "Tập trung ánh mắt", hands: "Không đưa tay che mặt", legs: "Vai ngang, không nghiêng gắt" }
+      ],
+      fullbody: [
+        { id: "f1", name: "Bước chéo hack dáng", tags: ["offcenter", "clean"], face: "Nhìn thẳng, tự tin", hands: "1 tay cầm túi nhỏ, tay kia thả", legs: "Chân trước bước chéo, mũi duỗi" },
+        { id: "f2", name: "Sải bước tự nhiên", tags: ["clean", "offcenter"], face: "Nhìn ngang hoặc liếc nhẹ", hands: "Đánh tay nhẹ theo nhịp bước", legs: "Gót sau nhấc nhẹ, dáng thẳng" },
+        { id: "f3", name: "Chéo chân trụ", tags: ["offcenter", "clean"], face: "Nghiêng đầu, thân xoay", hands: "Chống hông/đút túi", legs: "Bắt chéo nhẹ 1 chân" },
+        { id: "f4", name: "Bậc thang / lối đi", tags: ["prop", "framed"], face: "Nhìn về phía trước", hands: "Vịn nhẹ tay vịn hoặc buông", legs: "Chân trên trụ, chân dưới thả" },
+        { id: "f5", name: "Đứng dựa tường/cột", tags: ["framed", "prop"], face: "Hướng ra khoảng thoáng", hands: "1 tay đút túi, tay chạm nhẹ", legs: "Vai chạm hờ, không ưỡn lưng" },
+        { id: "f6", name: "Xoay lưng ngoái lại", tags: ["offcenter", "clean"], face: "Quay đầu qua vai", hands: "Buông dọc hoặc cầm áo khoác", legs: "Mở rộng nhẹ 1 chân tạo khung" },
+        { id: "f7", name: "Váy/áo bay nhẹ", tags: ["clean", "center"], face: "Cười rạng rỡ, nhìn sang", hands: "Nâng nhẹ vạt váy/áo", legs: "Mở hông vừa, mũi chân gọn" },
+        { id: "f8", name: "Ngồi bệt / bậc rộng", tags: ["prop", "seated"], face: "Nghiêng nhẹ nhìn máy", hands: "Chống nhẹ sau hoặc đặt gối", legs: "Duỗi chéo 2 chân về 1 góc" },
+        { id: "f9", name: "Tỷ lệ 1/3 cảnh rộng", tags: ["offcenter"], face: "Đứng sát biên cột neo", hands: "Vẫy/chạm nhẹ mũ", legs: "Chừa khoảng trống lớn cho cảnh" },
+        { id: "f10", name: "Dáng đứng editorial", tags: ["clean", "center"], face: "Thần thái trầm tĩnh", hands: "Thả lỏng sát đùi", legs: "Song song lệch 15°, đầu ngẩng" }
+      ],
+      horizon: [
+        { id: "h1", name: "Ngắm đường chân trời", tags: ["offcenter", "clean"], face: "Quay lưng/3/4 ra cảnh", hands: "Chắp sau lưng hoặc đút túi", legs: "Đứng lệch 1/3 đối diện sáng" },
+        { id: "h2", name: "Dang tay đón gió", tags: ["center", "clean"], face: "Nghiêng mặt đón gió", hands: "Mở 2 tay ngang hoặc vươn nhẹ", legs: "Trụ vững, không che chân trời" },
+        { id: "h3", name: "Mép đường dẫn", tags: ["offcenter", "prop"], face: "Nhìn theo đường/biển", hands: "Giữ mũ/tóc nhẹ", legs: "Giao điểm 1/3 dưới" },
+        { id: "h4", name: "Ngồi mỏm đá / bờ kè", tags: ["prop", "seated"], face: "Nhìn ra xa", hands: "Chống 2 tay nhẹ hai bên", legs: "Đầu dưới đường chân trời" },
+        { id: "h5", name: "Đi bộ dọc bờ", tags: ["clean", "offcenter"], face: "Bước đều theo ngang", hands: "Tay vung tự nhiên", legs: "Giữ máy thẳng, tránh cắt cổ" },
+        { id: "h6", name: "Silhouette hoàng hôn", tags: ["framed", "center"], face: "Nghiêng rõ nét mặt/thân", hands: "Giơ 1 tay tạo khối", legs: "Tách khỏi nền sáng" },
+        { id: "h7", name: "Cặp đôi / hai người", tags: ["offcenter", "prop"], face: "Nhìn nhau hoặc nhìn xa", hands: "Khoác vai/nắm tay nhẹ", legs: "Căn cả cụm vào 1 cột 1/3" },
+        { id: "h8", name: "Nhìn ngược về máy", tags: ["clean", "center"], face: "Đi xa rồi ngoái lại", hands: "Vẫy nhẹ hoặc giữ túi", legs: "Khoảng thở cân đối 2 bên" },
+        { id: "h9", name: "Tối giản bầu trời rộng", tags: ["clean", "center"], face: "Cúi nhẹ hoặc ngẩng nhẹ", hands: "Thả lỏng dọc thân", legs: "Hạ chân trời về 1/3 dưới" },
+        { id: "h10", name: "Phản chiếu mặt nước", tags: ["framed", "prop"], face: "Nhìn xuống/ngang", hands: "Chạm nhẹ", legs: "Khung ngang phẳng tuyệt đối" }
+      ]
+    };
+
+    const PRESET_LABELS = { thigh: "Đùi trở lên", portrait: "Chân dung", fullbody: "Toàn thân", horizon: "Chân trời" };
+
     let cameraStream = null;
     let facingMode = "environment";
     let showGrid = true;
     let angleLocked = false;
-    let lockedAngle = null;
+    let lockedAngle = null; // { bestSlot, bestX, preset, score, hasPropLower, hasFrameBorder }
+    let unlockCooldownUntil = 0;
+    let highScoreSince = 0;
+
     let autoShutter = false;
     let selectedMode = "auto";
 
@@ -523,11 +605,18 @@
     let countdownTimer = null;
     let isCountingDown = false;
 
-    let arrowCandidate = { left: false, right: false, up: false, down: false };
-    let arrowCandidateSince = 0;
+    // EMA & nhạy hơn cho mũi tên
+    let emaLeft = 0, emaRight = 0, emaUp = 0, emaDown = 0;
     let activeArrows = { left: false, right: false, up: false, down: false };
+    let lastArrowSwitch = 0;
+
     let lastMsgChange = 0;
     let displayedMsg = "";
+
+    // Pose cycling per locked frame
+    let filteredPoses = [];
+    let poseIndex = 0;
+    let currentPose = POSE_LIBRARY.thigh[0];
 
     let sceneEval = {
       score: 0,
@@ -541,10 +630,75 @@
       mainMsg: "Đang phân tích không gian...",
       subMsg: "",
       severeError: false,
-      arrows: { left: false, right: false, up: false, down: false }
+      personAlignMsg: "",
+      personAligned: false,
+      rawArrows: { left: false, right: false, up: false, down: false }
     };
 
-    const PRESET_LABELS = { thigh: "Đùi trở lên", portrait: "Chân dung", fullbody: "Toàn thân", horizon: "Chân trời" };
+    function rankPosesForFrame(frame) {
+      const list = POSE_LIBRARY[frame.preset] || POSE_LIBRARY.thigh;
+      return [...list].sort((a, b) => {
+        const scorePose = (p) => {
+          let s = 0;
+          if (frame.hasPropLower && (p.tags.includes("prop") || p.tags.includes("seated"))) s += 3;
+          if (frame.hasFrameBorder && p.tags.includes("framed")) s += 3;
+          if (frame.bestSlot !== "center" && p.tags.includes("offcenter")) s += 2;
+          if (frame.bestSlot === "center" && p.tags.includes("center")) s += 2;
+          if (!frame.hasPropLower && !frame.hasFrameBorder && p.tags.includes("clean")) s += 2;
+          return s;
+        };
+        return scorePose(b) - scorePose(a);
+      });
+    }
+
+    function applyLockFrame(frame, autoTriggered = false) {
+      angleLocked = true;
+      lockedAngle = { ...frame };
+      filteredPoses = rankPosesForFrame(lockedAngle);
+      poseIndex = 0;
+      currentPose = filteredPoses[0] || POSE_LIBRARY.thigh[0];
+
+      lockBtn.classList.add("locked");
+      lockBtn.textContent = "UNLOCK";
+      edgeArrows.classList.remove("visible");
+      activeArrows = { left: false, right: false, up: false, down: false };
+      highScoreSince = 0;
+
+      if (autoTriggered) {
+        displayedMsg = `Đã tự khóa khung ${frame.score}đ (${PRESET_LABELS[frame.preset]})!`;
+        coachMessage.textContent = displayedMsg;
+      }
+    }
+
+    function unlockFrame() {
+      angleLocked = false;
+      lockedAngle = null;
+      highScoreSince = 0;
+      unlockCooldownUntil = performance.now() + 2600;
+      lockBtn.classList.remove("locked");
+      lockBtn.textContent = "LOCK";
+    }
+
+    function cyclePose() {
+      const frame = lockedAngle || {
+        preset: sceneEval.preset,
+        bestSlot: sceneEval.bestSlot,
+        hasPropLower: sceneEval.hasPropLower,
+        hasFrameBorder: sceneEval.hasFrameBorder
+      };
+      if (!filteredPoses.length || (lockedAngle && filteredPoses[0]?.id?.[0] !== frame.preset[0])) {
+        filteredPoses = rankPosesForFrame(frame);
+      }
+      poseIndex = (poseIndex + 1) % filteredPoses.length;
+      currentPose = filteredPoses[poseIndex];
+      renderPoseLines();
+    }
+
+    function renderPoseLines() {
+      if (!currentPose) return;
+      poseTitleLine.textContent = `Dáng (${poseIndex + 1}/${Math.max(1, filteredPoses.length)}): ${currentPose.name}`;
+      coachSub.textContent = `Mặt: ${currentPose.face} • Tay: ${currentPose.hands} • Chân: ${currentPose.legs}`;
+    }
 
     async function enableOrientationSensor() {
       if (orientationListening) return;
@@ -598,7 +752,7 @@
       if (state === "error") cameraDot.classList.add("error");
     }
 
-    function evaluateSceneRealtime(points) {
+    function evaluateSceneRealtime(points, now) {
       lightCtx.drawImage(video, 0, 0, 64, 64);
       const px = lightCtx.getImageData(0, 0, 64, 64).data;
       const lum = new Float32Array(64 * 64);
@@ -634,8 +788,8 @@
       for (let y = 6; y < 24; y++) for (let x = 8; x < 56; x++) upperEdge += edgeMap[y * 64 + x];
       upperEdge /= 864;
 
-      const hasFrameBorder = (leftEdge + rightEdge) * 0.5 > midEdge * 1.45;
-      const hasPropLower = lowerEdge > 22;
+      const hasFrameBorder = (leftEdge + rightEdge) * 0.5 > midEdge * 1.4;
+      const hasPropLower = lowerEdge > 20;
 
       const zones = [
         { key: "left", normX: 0.33, x0: 12, x1: 26, label: "lệch trái 1/3" },
@@ -657,10 +811,10 @@
           }
         }
         const avg = sum / n, edgeAvg = edge / n, headEdgeAvg = headEdge / (12 * (z.x1 - z.x0));
-        const lightFit = avg < 55 ? 25 : avg > 220 ? 45 : 100 - Math.abs(avg - 140) * 0.42;
-        const cleanFit = Math.max(0, 100 - edgeAvg * 1.8);
-        const tangentPenalty = headEdgeAvg > 32 ? 18 : 0;
-        const ruleBonus = z.key !== "center" ? 100 : (hasFrameBorder ? 96 : 82);
+        const lightFit = avg < 55 ? 25 : avg > 220 ? 45 : 100 - Math.abs(avg - 142) * 0.35;
+        const cleanFit = Math.max(0, 100 - edgeAvg * 1.55);
+        const tangentPenalty = headEdgeAvg > 34 ? 14 : 0;
+        const ruleBonus = z.key !== "center" ? 100 : (hasFrameBorder ? 98 : 86);
         const zScore = Math.max(0, lightFit * 0.42 + cleanFit * 0.34 + ruleBonus * 0.24 - tangentPenalty);
         zoneScores[z.key] = zScore;
         if (zScore > bestScore) { bestScore = zScore; bestZone = z; }
@@ -676,12 +830,12 @@
       const hasPerson = points && points.length >= 29 && (points[0]?.visibility ?? 0) > 0.45;
       let autoPreset = "thigh";
       if (!hasPerson) {
-        autoPreset = (totalLum > 170 && lowerEdge < 10 && upperEdge < 10) ? "horizon" : "thigh";
+        autoPreset = (totalLum > 172 && lowerEdge < 9 && upperEdge < 9) ? "horizon" : "thigh";
       } else {
         const shoulderW = Math.abs((points[11]?.x ?? 0.5) - (points[12]?.x ?? 0.5));
         const ankleVis = ((points[27]?.visibility ?? 0) + (points[28]?.visibility ?? 0)) / 2;
         if (shoulderW > 0.36) autoPreset = "portrait";
-        else if (ankleVis > 0.65 && bestScore > 76 && !hasPropLower) autoPreset = "fullbody";
+        else if (ankleVis > 0.65 && bestScore > 78 && !hasPropLower) autoPreset = "fullbody";
         else autoPreset = "thigh";
       }
 
@@ -693,60 +847,118 @@
       presetChip.textContent = PRESET_LABELS[activePreset];
       presetChip.className = "hud-chip " + (angleLocked ? "ok" : "warn");
 
-      const arrows = { left: false, right: false, up: false, down: false };
-      let severeError = false, mainMsg = "", subMsg = "";
+      const score = Math.max(0, Math.min(100, Math.round(bestScore - lightPenalty - (stateAngle.ok ? 0 : 16))));
+
+      // Auto-lock khi đạt 90+ ổn định ~700ms & hết cooldown
+      if (!angleLocked && lightOk && stateAngle.ok && score >= 90 && now >= unlockCooldownUntil) {
+        if (!highScoreSince) highScoreSince = now;
+        if (now - highScoreSince >= 700) {
+          applyLockFrame({
+            bestSlot: bestZone.key,
+            bestX: displayX,
+            preset: activePreset,
+            score,
+            hasPropLower,
+            hasFrameBorder
+          }, true);
+        }
+      } else if (score < 86) {
+        highScoreSince = 0;
+      }
+
+      // Chỉ dẫn 4 mũi tên (khi chưa khóa) & chỉ dẫn canh người (khi đã khóa)
+      const rawArrows = { left: false, right: false, up: false, down: false };
+      let severeError = false;
+      let mainMsg = "";
+      let personAlignMsg = "";
+      let personAligned = false;
 
       if (!lightOk) {
         severeError = true;
         mainMsg = `${lightLabel} — lia sang hướng sáng dịu hơn.`;
-        if ((zoneScores.left ?? 0) - (zoneScores.right ?? 0) > 8) arrows.left = true;
-        else if ((zoneScores.right ?? 0) - (zoneScores.left ?? 0) > 8) arrows.right = true;
+        if ((zoneScores.left ?? 0) > (zoneScores.right ?? 0) + 4) rawArrows.left = true;
+        else if ((zoneScores.right ?? 0) > (zoneScores.left ?? 0) + 4) rawArrows.right = true;
       } else if (!stateAngle.ok) {
         severeError = true;
         mainMsg = "Máy đang nghiêng — xoay nhẹ cho thước vàng thẳng.";
+      } else if (angleLocked) {
+        if (!hasPerson) {
+          mainMsg = `Đã khóa khung ${lockedAngle.score}đ — gọi bạn gái bước vào vùng neo.`;
+          personAlignMsg = "Đang chờ chủ thể vào khung";
+        } else {
+          const nose = points[0];
+          const hipY = ((points[23]?.y ?? 0.65) + (points[24]?.y ?? 0.65)) / 2;
+          const kneeY = ((points[25]?.y ?? 0.8) + (points[26]?.y ?? 0.8)) / 2;
+          const feetY = Math.max(points[27]?.y ?? 1, points[28]?.y ?? 1);
+          const rawCx = ((points[11]?.x ?? 0.5) + (points[12]?.x ?? 0.5)) / 2;
+          const cx = facingMode === "user" ? 1 - rawCx : rawCx;
+          const dx = cx - displayX;
+
+          if (Math.abs(dx) > 0.13) {
+            personAlignMsg = dx < 0 ? "Canh người: bước sang trái 1 nhịp" : "Canh người: bước sang phải 1 nhịp";
+            mainMsg = personAlignMsg;
+          } else if (nose.y < 0.10) {
+            personAlignMsg = "Canh người: lùi nhẹ hoặc hạ cằm";
+            mainMsg = personAlignMsg;
+          } else if (activePreset === "fullbody" && feetY > 0.96) {
+            personAlignMsg = "Canh người: lùi nhẹ để lấy mũi chân";
+            mainMsg = personAlignMsg;
+          } else if (activePreset === "thigh" && kneeY > 0.97 && hipY > 0.8) {
+            personAlignMsg = "Canh người: hơi nhích ra sau cho gọn đùi";
+            mainMsg = personAlignMsg;
+          } else {
+            personAligned = true;
+            personAlignMsg = "Đã khớp khung khóa! Giữ dáng & chụp.";
+            mainMsg = personAlignMsg;
+          }
+        }
       } else if (activePreset === "horizon") {
-        mainMsg = "Khung cảnh thoáng — giữ đường chân trời cân bằng.";
-        subMsg = "Tận dụng không gian rộng, bấm chụp khi sẵn sàng.";
+        mainMsg = "Khung cảnh thoáng — giữ đường chân trời thẳng.";
       } else if (!hasPerson) {
-        if (targetSlot === "left" && (zoneScores.left ?? 0) > (zoneScores.center ?? 0) + 6) arrows.left = true;
-        else if (targetSlot === "right" && (zoneScores.right ?? 0) > (zoneScores.center ?? 0) + 6) arrows.right = true;
-        mainMsg = `Đặt bạn gái ở ${bestZone.label} (${PRESET_LABELS[activePreset]}).`;
-        subMsg = hasPropLower ? "Có vật thể ở nửa dưới — hợp dáng ngồi/tựa nhẹ." : hasFrameBorder ? "Khung tự nhiên 2 bên — canh vào giữa." : "Tách đầu khỏi cạnh đậm phía sau.";
+        if (targetSlot === "left" && (zoneScores.left ?? 0) > (zoneScores.center ?? 0) + 3) rawArrows.left = true;
+        else if (targetSlot === "right" && (zoneScores.right ?? 0) > (zoneScores.center ?? 0) + 3) rawArrows.right = true;
+        mainMsg = `Lia tìm góc 90+ (${PRESET_LABELS[activePreset]}) • Ưu tiên ${bestZone.label}.`;
       } else {
         const nose = points[0];
-        const hipY = ((points[23]?.y ?? 0.65) + (points[24]?.y ?? 0.65)) / 2;
         const kneeY = ((points[25]?.y ?? 0.8) + (points[26]?.y ?? 0.8)) / 2;
         const feetY = Math.max(points[27]?.y ?? 1, points[28]?.y ?? 1);
         const rawCx = ((points[11]?.x ?? 0.5) + (points[12]?.x ?? 0.5)) / 2;
         const cx = facingMode === "user" ? 1 - rawCx : rawCx;
         const dx = cx - displayX;
 
-        if (Math.abs(dx) > 0.14) {
+        if (Math.abs(dx) > 0.12) {
           severeError = true;
-          if (dx < 0) { arrows.left = true; mainMsg = "Lia nhẹ sang trái để vào vùng 1/3."; }
-          else { arrows.right = true; mainMsg = "Lia nhẹ sang phải để vào vùng 1/3."; }
+          if (dx < 0) { rawArrows.left = true; mainMsg = "Lia trái để đưa vào cột 1/3."; }
+          else { rawArrows.right = true; mainMsg = "Lia phải để đưa vào cột 1/3."; }
         } else if (nose.y < 0.10) {
-          severeError = true; arrows.down = true; mainMsg = "Hạ nhẹ máy hoặc lùi 1 bước — đầu sát mép trên.";
+          severeError = true; rawArrows.down = true; mainMsg = "Hạ nhẹ máy — đầu hơi sát mép trên.";
         } else if (activePreset === "fullbody" && feetY > 0.96) {
-          severeError = true; arrows.down = true; mainMsg = "Hạ thấp máy thêm để lấy trọn mũi chân.";
-        } else if (activePreset === "thigh" && kneeY > 0.96 && hipY > 0.78) {
-          arrows.up = true; mainMsg = "Nâng nhẹ máy để cắt gọn phần đùi.";
+          severeError = true; rawArrows.down = true; mainMsg = "Hạ thấp máy thêm để thấy mũi chân.";
+        } else if (activePreset === "thigh" && kneeY > 0.96) {
+          rawArrows.up = true; mainMsg = "Nâng nhẹ máy để cắt gọn đùi.";
         } else {
-          mainMsg = `Chuẩn đẹp (${PRESET_LABELS[activePreset]})! Giữ yên hoặc bấm chụp.`;
+          mainMsg = score >= 85 ? `Gần chạm 90+ (${score}đ) — giữ yên!` : `Đang canh ${PRESET_LABELS[activePreset]} (${score}đ).`;
         }
-
-        subMsg = activePreset === "thigh"
-          ? "Dáng đùi trở lên: xoay vai 30°, 1 tay chạm nhẹ tóc/túi."
-          : activePreset === "portrait"
-            ? "Dáng chân dung: hướng mặt về phía sáng, mắt ở 1/3 trên."
-            : "Dáng toàn thân: chân trước bước nửa bước chéo.";
       }
 
-      const score = Math.max(0, Math.min(100, Math.round(bestScore - lightPenalty - (stateAngle.ok ? 0 : 16))));
-      sceneEval = { score, lightOk, lightLabel, bestSlot: targetSlot, bestX: displayX, preset: activePreset, hasPropLower, hasFrameBorder, mainMsg, subMsg, severeError, arrows };
+      if (!angleLocked) {
+        const nextList = rankPosesForFrame({ preset: activePreset, bestSlot: targetSlot, hasPropLower, hasFrameBorder });
+        if (nextList[0]?.id !== currentPose?.id) {
+          filteredPoses = nextList;
+          poseIndex = 0;
+          currentPose = filteredPoses[0];
+        }
+      }
+
+      sceneEval = {
+        score, lightOk, lightLabel, bestSlot: targetSlot, bestX: displayX,
+        preset: activePreset, hasPropLower, hasFrameBorder, mainMsg,
+        subMsg: personAlignMsg, severeError, personAlignMsg, personAligned, rawArrows
+      };
     }
 
-    function updateArrowsDebounced(nextArrows, now) {
+    // EMA nhạy hơn (~180ms cooldown)
+    function updateArrowsEMA(rawArrows, now) {
       const hidden = !cameraStream || previewModal.classList.contains("open") || isCountingDown || angleLocked;
       if (hidden) {
         edgeArrows.classList.remove("visible");
@@ -754,9 +966,21 @@
         return;
       }
 
-      const same = nextArrows.left === arrowCandidate.left && nextArrows.right === arrowCandidate.right && nextArrows.up === arrowCandidate.up && nextArrows.down === arrowCandidate.down;
-      if (!same) { arrowCandidate = { ...nextArrows }; arrowCandidateSince = now; }
-      else if (now - arrowCandidateSince >= 450) { activeArrows = { ...arrowCandidate }; }
+      const alpha = 0.55;
+      emaLeft = alpha * (rawArrows.left ? 1 : 0) + (1 - alpha) * emaLeft;
+      emaRight = alpha * (rawArrows.right ? 1 : 0) + (1 - alpha) * emaRight;
+      emaUp = alpha * (rawArrows.up ? 1 : 0) + (1 - alpha) * emaUp;
+      emaDown = alpha * (rawArrows.down ? 1 : 0) + (1 - alpha) * emaDown;
+
+      if (now - lastArrowSwitch >= 180) {
+        activeArrows = {
+          left: emaLeft > 0.48,
+          right: emaRight > 0.48,
+          up: emaUp > 0.48,
+          down: emaDown > 0.48
+        };
+        lastArrowSwitch = now;
+      }
 
       const anyOn = activeArrows.left || activeArrows.right || activeArrows.up || activeArrows.down;
       edgeArrows.classList.toggle("visible", anyOn);
@@ -794,9 +1018,10 @@
         const topRatio = sceneEval.preset === "portrait" ? 0.18 : 0.12;
         const heightRatio = sceneEval.preset === "fullbody" ? 0.82 : 0.76;
         ctx.save();
-        ctx.fillStyle = angleLocked ? "rgba(183, 243, 107, 0.12)" : "rgba(255, 214, 10, 0.09)";
-        ctx.strokeStyle = angleLocked ? "rgba(183, 243, 107, 0.85)" : "rgba(255, 214, 10, 0.65)";
-        ctx.setLineDash([6, 5]); ctx.lineWidth = 1.6;
+        ctx.fillStyle = angleLocked ? "rgba(183, 243, 107, 0.14)" : "rgba(255, 214, 10, 0.09)";
+        ctx.strokeStyle = angleLocked ? "rgba(183, 243, 107, 0.92)" : "rgba(255, 214, 10, 0.65)";
+        ctx.setLineDash(angleLocked ? [] : [6, 5]);
+        ctx.lineWidth = angleLocked ? 2.2 : 1.6;
         ctx.fillRect(colIdx * colW + 2, h * topRatio, colW - 4, h * heightRatio);
         ctx.strokeRect(colIdx * colW + 2, h * topRatio, colW - 4, h * heightRatio);
         ctx.restore();
@@ -819,14 +1044,16 @@
 
     function updateCoachUI(allGood, now) {
       coachOverlay.classList.add("visible");
-      coachOverlay.classList.toggle("good", allGood);
-      captureBtn.classList.toggle("ready", allGood);
-      coachBadge.textContent = angleLocked ? "LOCKED" : "SCENE COACH";
-      coachMeta.textContent = `${sceneEval.score}/100 • ${PRESET_LABELS[sceneEval.preset]}`;
-      if (sceneEval.mainMsg !== displayedMsg && now - lastMsgChange > 400) {
+      coachOverlay.classList.toggle("good", allGood || (angleLocked && sceneEval.personAligned));
+      captureBtn.classList.toggle("ready", allGood || (angleLocked && sceneEval.personAligned));
+      coachBadge.textContent = angleLocked ? "LOCKED 90+" : "SCENE COACH";
+      const scoreText = angleLocked && lockedAngle ? `${lockedAngle.score}/100` : `${sceneEval.score}/100`;
+      coachMeta.textContent = `${scoreText} • ${PRESET_LABELS[sceneEval.preset]}`;
+
+      if (sceneEval.mainMsg !== displayedMsg && now - lastMsgChange > 260) {
         displayedMsg = sceneEval.mainMsg; lastMsgChange = now; coachMessage.textContent = displayedMsg;
       }
-      coachSub.textContent = sceneEval.subMsg;
+      renderPoseLines();
     }
 
     function startLoop() {
@@ -835,15 +1062,15 @@
       const tick = () => {
         if (!cameraStream || video.readyState < 2) { animationId = requestAnimationFrame(tick); return; }
         const now = performance.now();
-        if (poseReady && poseLandmarker && now - lastPoseTime >= 130 && video.currentTime !== lastVideoTime) {
+        if (poseReady && poseLandmarker && now - lastPoseTime >= 120 && video.currentTime !== lastVideoTime) {
           lastPoseTime = now; lastVideoTime = video.currentTime;
           const res = poseLandmarker.detectForVideo(video, now);
           latestPoints = res.landmarks?.[0] || null;
         }
-        if (now - lastSceneTime >= 260) { lastSceneTime = now; evaluateSceneRealtime(latestPoints); }
+        if (now - lastSceneTime >= 180) { lastSceneTime = now; evaluateSceneRealtime(latestPoints, now); }
         drawOverlay(latestPoints);
-        updateArrowsDebounced(sceneEval.arrows, now);
-        const allGood = !sceneEval.severeError && sceneEval.lightOk && stateAngle.ok && sceneEval.score >= 70;
+        updateArrowsEMA(sceneEval.rawArrows, now);
+        const allGood = !sceneEval.severeError && sceneEval.lightOk && stateAngle.ok && (angleLocked ? sceneEval.personAligned : sceneEval.score >= 72);
         updateCoachUI(allGood, now);
         handleAutoShutter(allGood, now);
         animationId = requestAnimationFrame(tick);
@@ -892,8 +1119,7 @@
     }
 
     function stopCamera() {
-      cancelCountdown(); angleLocked = false; lockedAngle = null;
-      lockBtn.classList.remove("locked"); lockBtn.classList.add("standby"); lockBtn.textContent = "LOCK";
+      cancelCountdown(); unlockFrame(); lockBtn.classList.add("standby");
       edgeArrows.classList.remove("visible");
       if (animationId) { cancelAnimationFrame(animationId); animationId = null; }
       if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; }
@@ -940,19 +1166,29 @@
 
     lockBtn.addEventListener("click", async () => {
       if (!cameraStream) { await startCamera(); if (!cameraStream) return; }
-      angleLocked = !angleLocked;
-      if (angleLocked) {
-        lockedAngle = { bestSlot: sceneEval.bestSlot, bestX: sceneEval.bestX, preset: sceneEval.preset, score: sceneEval.score };
-        lockBtn.classList.add("locked"); lockBtn.textContent = "UNLOCK"; edgeArrows.classList.remove("visible");
-      } else {
-        lockedAngle = null; lockBtn.classList.remove("locked"); lockBtn.textContent = "LOCK";
-      }
+      if (angleLocked) unlockFrame();
+      else applyLockFrame({
+        bestSlot: sceneEval.bestSlot,
+        bestX: sceneEval.bestX,
+        preset: sceneEval.preset,
+        score: sceneEval.score,
+        hasPropLower: sceneEval.hasPropLower,
+        hasFrameBorder: sceneEval.hasFrameBorder
+      }, false);
     });
 
+    changePoseBtn.addEventListener("click", cyclePose);
     autoBtn.addEventListener("click", () => { autoShutter = !autoShutter; autoBtn.classList.toggle("active", autoShutter); if (!autoShutter) cancelCountdown(); });
+
     modeBtns.forEach(btn => btn.addEventListener("click", () => {
       modeBtns.forEach(b => b.classList.remove("active")); btn.classList.add("active"); selectedMode = btn.dataset.mode;
-      if (angleLocked && lockedAngle && selectedMode !== "auto") lockedAngle.preset = selectedMode;
+      if (angleLocked && lockedAngle && selectedMode !== "auto") {
+        lockedAngle.preset = selectedMode;
+        filteredPoses = rankPosesForFrame(lockedAngle);
+        poseIndex = 0;
+        currentPose = filteredPoses[0];
+        renderPoseLines();
+      }
     }));
 
     startBtn.addEventListener("click", startCamera); stopBtn.addEventListener("click", stopCamera); switchBtn.addEventListener("click", switchCamera);
