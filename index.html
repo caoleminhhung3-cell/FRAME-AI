@@ -171,6 +171,7 @@
     <header class="top-bar">
       <div class="top-group">
         <button class="icon-btn active" id="gridBtn" title="Lưới 3x3">3x3</button>
+        <button class="icon-btn" id="pinBtn" title="Thả 1 đế đứng ngay đây">+ ĐẾ</button>
         <button class="icon-btn" id="rescanBtn" title="Xóa neo & quét lại">QUÉT LẠI</button>
         <button class="icon-btn ai-opt" id="aiOptBtn" title="AI tự cân sáng & chọn neo">AI OPT</button>
         <button class="icon-btn" id="modelViewBtn" title="Chế độ xem gọn cho mẫu">MẪU</button>
@@ -209,7 +210,7 @@
 
       <div class="hud-badges" id="hudBadges">
         <div class="hud-chip interactive" id="lightChip" title="Chạm để kéo sáng">☀ 0.0</div>
-        <div class="hud-chip" id="anchorCountChip">Neo 0/3</div>
+        <div class="hud-chip" id="anchorCountChip">Đế 0/3</div>
         <div class="hud-chip" id="presetChip">Đùi+</div>
       </div>
 
@@ -227,7 +228,7 @@
       <div class="camera-placeholder" id="cameraPlaceholder">
         <div class="brand-mark">FRAME <span>AI</span></div>
         <p>
-          Đế chân elip 3D bám địa hình + 2 vạch mũi chân. Bấm <strong>MẪU</strong> để ẩn chỉ số khi đưa màn hình cho mẫu.
+          Bật camera là có ngay <strong>đế chân elip 3D</strong> dưới đất (tối đa 3 đế). Bấm <strong>+ ĐẾ</strong> để thả đế tại điểm bạn đang ngắm.
         </p>
         <button class="start-pill-btn" id="startBtn">Bật Camera</button>
       </div>
@@ -235,12 +236,12 @@
       <div class="coach-overlay" id="coachOverlay">
         <div class="coach-top">
           <div style="display:flex;align-items:center;gap:6px;">
-            <span class="coach-badge" id="coachBadge">QUÉT ĐA NEO</span>
-            <span class="coach-meta" id="coachMeta">0/3 neo</span>
+            <span class="coach-badge" id="coachBadge">ĐẾ 3D</span>
+            <span class="coach-meta" id="coachMeta">0/3 đế</span>
           </div>
           <button class="pose-cycle-btn" id="changePoseBtn" type="button">Đổi dáng</button>
         </div>
-        <p id="coachMessage">Lia chậm quanh khung cảnh để AI thả đế chân 3D...</p>
+        <p id="coachMessage">Đặt 2 mũi chân vào đế elip vàng trên mặt đất...</p>
         <p id="poseTitleLine"></p>
         <p id="coachSub"></p>
       </div>
@@ -320,6 +321,7 @@
     const switchBtn = document.getElementById("switchBtn");
     const stopBtn = document.getElementById("stopBtn");
     const gridBtn = document.getElementById("gridBtn");
+    const pinBtn = document.getElementById("pinBtn");
     const rescanBtn = document.getElementById("rescanBtn");
     const aiOptBtn = document.getElementById("aiOptBtn");
     const modelViewBtn = document.getElementById("modelViewBtn");
@@ -417,7 +419,7 @@
     let lastMsgChange = 0, displayedMsg = "", poseIndex = 0;
     let hitBoxes = [];
 
-    let latestScan = { score: 0, lightOk: true, preset: "thigh", bestNormX: 0.5, footRatio: 0.86, msg: "Lia bao quát để thả đế chân 3D..." };
+    let latestScan = { score: 65, lightOk: true, preset: "thigh", bestNormX: 0.5, footRatio: 0.84, msg: "Đặt 2 mũi chân vào đế elip vàng trên mặt đất..." };
 
     const normalizeDeg = (deg) => ((deg % 360) + 360) % 360;
     const angleDiffDeg = (target, current) => ((normalizeDeg(target) - normalizeDeg(current) + 540) % 360) - 180;
@@ -466,12 +468,55 @@
       applyVisualTransforms();
     }
 
+    function createAnchor(score, preset, forceSelect = false) {
+      const footRatio = preset === "fullbody" ? 0.90 : preset === "portrait" ? 0.74 : 0.84;
+      const targetSpan = preset === "fullbody" ? 0.76 : preset === "portrait" ? 0.56 : 0.66;
+      const a = {
+        id: "a_" + performance.now().toFixed(0) + "_" + Math.random().toString(36).slice(2, 5),
+        yaw: getEffectiveYaw(),
+        pitch: getEffectivePitch(),
+        roll: smoothedSensor.roll,
+        preset,
+        score,
+        zoomAtCapture: zoomLevel,
+        targetSpan,
+        footRatio,
+        renderX: null,
+        renderY: null,
+        renderScale: 1
+      };
+      if (anchors.length < MAX_ANCHORS) {
+        anchors.push(a);
+      } else {
+        let minIdx = -1, minScore = Infinity;
+        anchors.forEach((item, i) => { if (item.id !== selectedAnchorId && item.score < minScore) { minScore = item.score; minIdx = i; } });
+        if (minIdx >= 0) anchors[minIdx] = a;
+        else anchors[anchors.length - 1] = a;
+      }
+      if (forceSelect || !selectedAnchorId) selectedAnchorId = a.id;
+      anchorCountChip.textContent = `Đế ${anchors.length}/3`;
+      return a;
+    }
+
+    function pinAnchorHere() {
+      if (!cameraStream) return;
+      const preset = selectedMode === "auto" ? "thigh" : selectedMode;
+      const a = createAnchor(Math.max(70, latestScan.score), preset, true);
+      displayedMsg = `Đã ghim đế ${a.score}đ (${PRESET_LABELS[preset]}) tại điểm đang ngắm.`;
+      coachMessage.textContent = displayedMsg;
+    }
+
     function resetAnchors() {
       anchors = []; selectedAnchorId = null; flowYawOffset = 0; flowPitchOffset = 0;
       distState = "idle"; feetOnDisc = false;
       distPill.classList.remove("visible", "ok"); edgeArrows.classList.remove("visible");
-      anchorCountChip.textContent = "Neo 0/3";
-      displayedMsg = "Đã xóa neo — lia bao quát để thả đế chân 3D mới.";
+      if (cameraStream) {
+        const preset = selectedMode === "auto" ? "thigh" : selectedMode;
+        createAnchor(65, preset, true);
+      } else {
+        anchorCountChip.textContent = "Đế 0/3";
+      }
+      displayedMsg = "Đã đặt lại đế đứng trên mặt đất — lia để thêm tối đa 3 đế.";
       coachMessage.textContent = displayedMsg;
     }
 
@@ -483,9 +528,10 @@
       if (anchors.length > 0) {
         const best = [...anchors].sort((a, b) => b.score - a.score)[0];
         selectedAnchorId = best.id;
-        displayedMsg = `AI OPT cân sáng ${evValue.textContent} & chọn Neo ${best.score}đ.`;
+        displayedMsg = `AI OPT cân sáng ${evValue.textContent} & chọn Đế ${best.score}đ.`;
       } else {
-        displayedMsg = `AI OPT cân sáng ${evValue.textContent} — lia nhẹ để thả neo.`;
+        const a = createAnchor(Math.max(75, latestScan.score), "thigh", true);
+        displayedMsg = `AI OPT cân sáng ${evValue.textContent} & thả Đế ${a.score}đ.`;
       }
       coachMessage.textContent = displayedMsg;
       setTimeout(() => aiOptBtn.classList.remove("running"), 450);
@@ -510,29 +556,20 @@
     }
 
     function tryDropAnchor(candidate, now) {
-      if (candidate.score < 74 || !candidate.lightOk || now - lastDropTime < 950) return;
-      const yaw = getEffectiveYaw(), pitch = getEffectivePitch();
+      if (anchors.length === 0) {
+        createAnchor(Math.max(60, candidate.score), candidate.preset, true);
+        lastDropTime = now;
+        return;
+      }
+      if (candidate.score < 58 || now - lastDropTime < 1200) return;
+      const yaw = getEffectiveYaw();
       const tooClose = anchors.find(a => Math.abs(angleDiffDeg(a.yaw, yaw)) < 18);
       if (tooClose) {
         if (candidate.score > tooClose.score + 5) { tooClose.score = candidate.score; tooClose.preset = candidate.preset; tooClose.zoomAtCapture = zoomLevel; lastDropTime = now; }
         return;
       }
-      const footRatio = candidate.preset === "fullbody" ? 0.90 : candidate.preset === "portrait" ? 0.74 : 0.84;
-      const targetSpan = candidate.preset === "fullbody" ? 0.76 : candidate.preset === "portrait" ? 0.56 : 0.66;
-      const newAnchor = {
-        id: "a_" + now.toFixed(0) + "_" + Math.random().toString(36).slice(2, 5),
-        yaw, pitch, roll: smoothedSensor.roll, preset: candidate.preset, score: candidate.score,
-        zoomAtCapture: zoomLevel, targetSpan, footRatio, renderX: null, renderY: null, renderScale: 1
-      };
-      if (anchors.length < MAX_ANCHORS) anchors.push(newAnchor);
-      else {
-        let minIdx = -1, minScore = Infinity;
-        anchors.forEach((a, i) => { if (a.id !== selectedAnchorId && a.score < minScore) { minScore = a.score; minIdx = i; } });
-        if (minIdx >= 0 && candidate.score > minScore + 6) anchors[minIdx] = newAnchor;
-      }
-      if (!selectedAnchorId && anchors.length > 0) selectedAnchorId = anchors[0].id;
+      createAnchor(candidate.score, candidate.preset, false);
       lastDropTime = now;
-      anchorCountChip.textContent = `Neo ${anchors.length}/3`;
     }
 
     function buildArrowsFromVector(dx, dy, threshold = 0.22) {
@@ -577,7 +614,9 @@
       presetChip.textContent = PRESET_LABELS[preset];
       tryDropAnchor({ score, lightOk, preset }, now);
 
-      const selected = anchors.find(a => a.id === selectedAnchorId) || null;
+      const selected = anchors.find(a => a.id === selectedAnchorId) || anchors[0] || null;
+      if (selected && !selectedAnchorId) selectedAnchorId = selected.id;
+
       let rawArrows = { left: false, right: false, up: false, down: false, tl: false, tr: false, bl: false, br: false };
       let guideKind = "pan", personAligned = false, msg = "";
       feetOnDisc = false;
@@ -585,13 +624,13 @@
       if (selected) {
         const dYaw = angleDiffDeg(selected.yaw, getEffectiveYaw());
         const dPitch = selected.pitch - getEffectivePitch();
-        const yawAligned = Math.abs(dYaw) <= 10;
-        const pitchAligned = Math.abs(dPitch) <= 12;
+        const yawAligned = Math.abs(dYaw) <= 12;
+        const pitchAligned = Math.abs(dPitch) <= 14;
 
         if (!yawAligned || !pitchAligned) {
           guideKind = Math.abs(dYaw) >= Math.abs(dPitch) ? "pan" : "tilt";
           rawArrows = buildArrowsFromVector(dYaw / 26, dPitch / 22, 0.22);
-          msg = guideKind === "pan" ? `Dịch khung ${dYaw > 0 ? "phải" : "trái"} về đế Neo ${selected.score}đ.` : `${dPitch > 0 ? "Ngửa" : "Cúi"} máy khớp đế Neo.`;
+          msg = guideKind === "pan" ? `Dịch khung ${dYaw > 0 ? "phải" : "trái"} về đế ${selected.score}đ.` : `${dPitch > 0 ? "Ngửa" : "Cúi"} máy khớp đế.`;
           distState = "idle";
         } else {
           const hasPerson = points && points.length >= 29 && (points[0]?.visibility ?? 0) > 0.45;
@@ -617,8 +656,6 @@
             : distState === "far" ? "Lùi xa nhẹ để không cắt khung."
             : "Đế đã xanh! Giữ dáng & chụp.";
         }
-      } else {
-        msg = anchors.length === 0 ? "Lia bao quát để thả đế chân 3D (tối đa 3)..." : `Đã có ${anchors.length}/3 neo — chạm đế để dẫn hướng.`;
       }
 
       latestScan = { score, lightOk, preset, bestNormX: 0.5, footRatio, msg, rawArrows, guideKind, personAligned, selected };
@@ -652,9 +689,11 @@
     function draw3DAnchorDisc(a, isSelected, w, h) {
       const dYaw = angleDiffDeg(a.yaw, getEffectiveYaw());
       const dPitch = a.pitch - getEffectivePitch();
-      const targetX = w * 0.5 + (dYaw / 46) * w;
-      const targetY = h * a.footRatio + (dPitch / 38) * h;
-      const targetScale = Math.max(0.62, Math.min(1.35, zoomLevel / Math.max(1, a.zoomAtCapture)));
+      const rawX = w * 0.5 + (dYaw / 46) * w;
+      const rawY = h * a.footRatio + (dPitch / 45) * (h * 0.25);
+      const targetX = Math.max(w * 0.16, Math.min(w * 0.84, rawX));
+      const targetY = Math.max(h * 0.46, Math.min(h - 128, rawY));
+      const targetScale = Math.max(0.68, Math.min(1.32, zoomLevel / Math.max(1, a.zoomAtCapture)));
 
       if (a.renderX === null) { a.renderX = targetX; a.renderY = targetY; a.renderScale = targetScale; }
       else {
@@ -665,34 +704,22 @@
       }
 
       const px = a.renderX, py = a.renderY;
-      if (px < 16 || px > w - 16 || py < 30 || py > h - 110) {
-        const clampedX = Math.max(24, Math.min(w - 24, px));
-        const clampedY = Math.max(66, Math.min(h - 155, py));
-        ctx.save();
-        ctx.fillStyle = isSelected ? "#b7f36b" : "rgba(255,214,10,0.82)";
-        ctx.beginPath(); ctx.arc(clampedX, clampedY, isSelected ? 15 : 11, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#000"; ctx.font = "800 10px -apple-system, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.fillText(`${a.score}`, clampedX, clampedY);
-        ctx.restore();
-        return;
-      }
-
-      const rx = Math.min(w * 0.24, w * 0.16 * a.renderScale);
-      const ry = Math.max(14, rx * 0.34);
-      const bodyH = Math.min(h * 0.56, h * (a.preset === "portrait" ? 0.38 : 0.52) * a.renderScale);
-      const discColor = isSelected && feetOnDisc && distState === "ok" ? "#b7f36b" : (isSelected ? "#ffd60a" : "rgba(255,214,10,0.72)");
+      const rx = Math.min(w * 0.28, w * 0.19 * a.renderScale);
+      const ry = Math.max(16, rx * 0.36);
+      const bodyH = Math.min(h * 0.48, h * (a.preset === "portrait" ? 0.32 : 0.44) * a.renderScale);
+      const discColor = isSelected && feetOnDisc && distState === "ok" ? "#b7f36b" : (isSelected ? "#ffd60a" : "rgba(255,214,10,0.75)");
 
       ctx.save();
       ctx.translate(px, py);
       ctx.rotate((-smoothedSensor.roll * Math.PI) / 180);
 
-      // Layer 1: Ground footprint ellipse + toe markers + toe-pivot cross
-      ctx.fillStyle = isSelected && feetOnDisc ? "rgba(183, 243, 107, 0.22)" : "rgba(255, 214, 10, 0.12)";
+      // Ground footprint ellipse + glow
+      ctx.fillStyle = isSelected && feetOnDisc ? "rgba(183, 243, 107, 0.26)" : "rgba(255, 214, 10, 0.18)";
       ctx.strokeStyle = discColor;
-      ctx.lineWidth = isSelected ? 2.8 : 1.6;
+      ctx.lineWidth = isSelected ? 3.2 : 1.8;
       ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-      // 2 toe-direction ticks pointing forward
+      // 2 toe-direction ticks
       ctx.beginPath();
       ctx.moveTo(-rx * 0.38, ry * 0.25); ctx.lineTo(-rx * 0.38, -ry * 0.72);
       ctx.moveTo(rx * 0.38, ry * 0.25);  ctx.lineTo(rx * 0.38, -ry * 0.72);
@@ -700,39 +727,38 @@
 
       // Toe-pivot marker
       ctx.beginPath();
-      ctx.moveTo(-7, 0); ctx.lineTo(7, 0); ctx.moveTo(0, -5); ctx.lineTo(0, 5);
+      ctx.moveTo(-8, 0); ctx.lineTo(8, 0); ctx.moveTo(0, -6); ctx.lineTo(0, 6);
       ctx.stroke();
 
-      // Layer 2: Slim vertical height guides (non-intrusive)
+      // Slim vertical guides
       ctx.save();
       ctx.setLineDash([5, 5]);
-      ctx.globalAlpha = isSelected ? 0.75 : 0.35;
+      ctx.globalAlpha = isSelected ? 0.72 : 0.32;
       ctx.beginPath();
       ctx.moveTo(-rx * 0.72, 0); ctx.lineTo(-rx * 0.72, -bodyH);
       ctx.moveTo(rx * 0.72, 0);  ctx.lineTo(rx * 0.72, -bodyH);
       ctx.stroke();
       ctx.restore();
 
-      // Layer 3: Ghost distance ring when selected
+      // Ghost distance ring
       if (isSelected && distState !== "idle") {
         const gScale = distState === "near" ? 1.22 : distState === "far" ? 0.78 : 1.0;
         ctx.save();
         ctx.setLineDash([6, 4]);
         ctx.strokeStyle = distState === "ok" && feetOnDisc ? "#b7f36b" : "#ffd60a";
-        ctx.lineWidth = 1.8;
+        ctx.lineWidth = 2;
         ctx.beginPath(); ctx.ellipse(0, 0, rx * gScale, ry * gScale, 0, 0, Math.PI * 2); ctx.stroke();
         ctx.restore();
       }
 
-      if (!modelView) {
-        ctx.fillStyle = discColor;
-        ctx.fillRect(-rx * 0.72, -bodyH - 18, 76, 17);
-        ctx.fillStyle = "#000"; ctx.font = "800 10px -apple-system, sans-serif";
-        ctx.fillText(`${a.score}đ • ${PRESET_LABELS[a.preset]}`, -rx * 0.72 + 5, -bodyH - 6);
-      }
+      // Label on disc
+      ctx.fillStyle = discColor;
+      ctx.fillRect(-44, ry + 4, 88, 17);
+      ctx.fillStyle = "#000"; ctx.font = "800 10px -apple-system, sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(modelView ? "ĐỨNG TẠI ĐÂY" : `ĐẾ ${a.score}đ • ${PRESET_LABELS[a.preset]}`, 0, ry + 16);
 
       ctx.restore();
-      hitBoxes.push({ id: a.id, x: px - rx, y: py - bodyH, w: rx * 2, h: bodyH + ry });
+      hitBoxes.push({ id: a.id, x: px - rx, y: py - bodyH, w: rx * 2, h: bodyH + ry + 24 });
     }
 
     function drawOverlay() {
@@ -763,8 +789,8 @@
       coachOverlay.classList.add("visible");
       coachOverlay.classList.toggle("good", allGood);
       captureBtn.classList.toggle("ready", allGood);
-      coachBadge.textContent = latestScan.selected ? `NEO ${latestScan.selected.score}đ` : "QUÉT ĐA NEO";
-      coachMeta.textContent = `${anchors.length}/3 neo • ${zoomLevel.toFixed(1)}x`;
+      coachBadge.textContent = latestScan.selected ? `ĐẾ ${latestScan.selected.score}đ` : "ĐẾ 3D";
+      coachMeta.textContent = `${anchors.length}/3 đế • ${zoomLevel.toFixed(1)}x`;
       if (latestScan.msg !== displayedMsg && now - lastMsgChange > 200) { displayedMsg = latestScan.msg; lastMsgChange = now; coachMessage.textContent = displayedMsg; }
       renderPoseLines();
     }
@@ -866,12 +892,15 @@
         applyVisualTransforms(); await video.play();
         video.style.display = "block"; cameraPlaceholder.style.display = "none"; leveler.classList.add("visible");
         [captureBtn, switchBtn, stopBtn, autoBtn].forEach(b => b.disabled = false);
-        resizeCanvas(); await loadPoseAI(); startLoop();
+        resizeCanvas();
+        if (anchors.length === 0) createAnchor(65, selectedMode === "auto" ? "thigh" : selectedMode, true);
+        await loadPoseAI(); startLoop();
       } catch { updateCameraStatus("Lỗi", "error"); startBtn.disabled = false; }
     }
 
     function stopCamera() {
-      cancelCountdown(); resetAnchors(); evDrawer.classList.remove("open"); edgeArrows.classList.remove("visible");
+      cancelCountdown(); anchors = []; selectedAnchorId = null; anchorCountChip.textContent = "Đế 0/3";
+      evDrawer.classList.remove("open"); edgeArrows.classList.remove("visible"); distPill.classList.remove("visible");
       if (animationId) { cancelAnimationFrame(animationId); animationId = null; }
       if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; }
       videoTrack = null; video.srcObject = null; video.style.display = "none";
@@ -941,6 +970,7 @@
 
     zoomBtns.forEach(btn => btn.addEventListener("click", () => setZoom(btn.dataset.zoom)));
     gridBtn.addEventListener("click", () => { showGrid = !showGrid; gridBtn.classList.toggle("active", showGrid); });
+    pinBtn.addEventListener("click", pinAnchorHere);
     rescanBtn.addEventListener("click", resetAnchors);
     aiOptBtn.addEventListener("click", runAiAutoTune);
     modelViewBtn.addEventListener("click", () => { modelView = !modelView; appRoot.classList.toggle("model-view", modelView); modelViewBtn.classList.toggle("active", modelView); });
