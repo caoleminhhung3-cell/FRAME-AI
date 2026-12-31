@@ -26,41 +26,41 @@
 
     /* TOP BAR */
     .top-bar { position: relative; z-index: 25; display: flex; align-items: center; justify-content: space-between; padding: max(env(safe-area-inset-top), 10px) 12px 8px; background: linear-gradient(to bottom, rgba(0,0,0,0.9), rgba(0,0,0,0)); min-height: 54px; gap: 6px; }
-    .top-group { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .icon-btn { height: 34px; min-width: 34px; padding: 0 9px; border-radius: 999px; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.16); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); font-size: 10.5px; font-weight: 800; transition: transform 0.12s ease, background 0.18s ease, color 0.18s ease; }
+    .top-group { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .icon-btn { height: 34px; min-width: 34px; padding: 0 8px; border-radius: 999px; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.16); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); font-size: 10px; font-weight: 800; transition: transform 0.12s ease, background 0.18s ease, color 0.18s ease; }
     .icon-btn:active { transform: scale(0.92); }
     .icon-btn.active { background: var(--ios-yellow); color: #000; }
     .icon-btn.locked { background: var(--accent); color: #000; }
     .icon-btn.standby { opacity: 0.65; border: 1px dashed rgba(255,255,255,0.35); }
     .icon-btn:disabled { opacity: 0.35; pointer-events: none; }
 
-    .status-pill { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; background: rgba(20, 20, 22, 0.84); border: 1px solid var(--glass-border); font-size: 11px; font-weight: 600; min-width: 0; }
+    .status-pill { display: flex; align-items: center; gap: 6px; padding: 6px 9px; border-radius: 999px; background: rgba(20, 20, 22, 0.84); border: 1px solid var(--glass-border); font-size: 10.5px; font-weight: 600; min-width: 0; }
     .status-pill span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #8e8e93; flex-shrink: 0; }
     .status-dot.active { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
     .status-dot.error { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
 
     /* VIEWFINDER */
-    .camera-view { position: relative; flex: 1; width: 100%; overflow: hidden; background: #000; }
-    #camera { width: 100%; height: 100%; object-fit: cover; display: none; background: #000; }
+    .camera-view { position: relative; flex: 1; width: 100%; overflow: hidden; background: #000; touch-action: none; }
+    #camera { width: 100%; height: 100%; object-fit: cover; display: none; background: #000; transform-origin: center center; }
     #camera.mirrored { transform: scaleX(-1); }
     #aiCanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
 
-    /* 8-directional guidance arrows (Pan prioritized vs Tilt/Roll) */
+    /* 8-directional guidance arrows */
     .edge-arrows { position: absolute; inset: 0; z-index: 15; pointer-events: none; display: none; }
     .edge-arrows.visible { display: block; }
-    .edge-arrow { position: absolute; width: 40px; height: 40px; border-radius: 50%; display: none; align-items: center; justify-content: center; font-size: 19px; font-weight: 900; color: #000; background: var(--ios-yellow); border: 2px solid rgba(0,0,0,0.28); box-shadow: 0 4px 16px rgba(0,0,0,0.65); }
+    .edge-arrow { position: absolute; width: 40px; height: 40px; border-radius: 50%; display: none; align-items: center; justify-content: center; font-size: 19px; font-weight: 900; color: #000; background: var(--ios-yellow); border: 2px solid rgba(0,0,0,0.28); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65); }
     .edge-arrow.tilt-mode { background: #fff; border: 2.5px dashed var(--ios-yellow); color: #111; }
     .edge-arrow.on { display: flex; }
 
     .arrow-left  { left: 8px;  top: calc(50% - 20px); animation: pL 0.85s ease-in-out infinite; }
     .arrow-right { right: 8px; top: calc(50% - 20px); animation: pR 0.85s ease-in-out infinite; }
     .arrow-up    { top: 44px; left: calc(50% - 20px); animation: pU 0.85s ease-in-out infinite; }
-    .arrow-down  { bottom: 138px; left: calc(50% - 20px); animation: pD 0.85s ease-in-out infinite; }
+    .arrow-down  { bottom: 144px; left: calc(50% - 20px); animation: pD 0.85s ease-in-out infinite; }
     .arrow-tl    { top: 44px; left: 8px; animation: pTL 0.85s ease-in-out infinite; }
     .arrow-tr    { top: 44px; right: 8px; animation: pTR 0.85s ease-in-out infinite; }
-    .arrow-bl    { bottom: 138px; left: 8px; animation: pBL 0.85s ease-in-out infinite; }
-    .arrow-br    { bottom: 138px; right: 8px; animation: pBR 0.85s ease-in-out infinite; }
+    .arrow-bl    { bottom: 144px; left: 8px; animation: pBL 0.85s ease-in-out infinite; }
+    .arrow-br    { bottom: 144px; right: 8px; animation: pBR 0.85s ease-in-out infinite; }
 
     @keyframes pL  { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-6px,0)} }
     @keyframes pR  { 0%,100%{transform:translate(0,0)} 50%{transform:translate(6px,0)} }
@@ -81,10 +81,39 @@
     /* HUD */
     .hud-badges { position: absolute; top: 10px; left: 12px; right: 12px; z-index: 12; display: none; justify-content: space-between; gap: 6px; pointer-events: none; }
     .hud-badges.visible { display: flex; }
-    .hud-chip { padding: 5px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 700; background: rgba(15, 15, 18, 0.74); border: 1px solid rgba(255, 255, 255, 0.15); backdrop-filter: blur(10px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hud-chip { padding: 5px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 700; background: rgba(15, 15, 18, 0.78); border: 1px solid rgba(255, 255, 255, 0.16); backdrop-filter: blur(10px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hud-chip.interactive { pointer-events: auto; cursor: pointer; }
     .hud-chip.ok { border-color: rgba(183, 243, 107, 0.65); color: var(--accent); }
     .hud-chip.warn { border-color: rgba(255, 214, 10, 0.75); color: var(--ios-yellow); }
     .hud-chip.bad { border-color: rgba(255, 69, 58, 0.75); color: var(--danger); }
+
+    /* Exposure Slider Drawer (opens on tapping lightChip) */
+    .ev-drawer {
+      position: absolute;
+      right: 12px;
+      top: 52px;
+      z-index: 22;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 8px;
+      border-radius: 16px;
+      background: rgba(18, 18, 22, 0.88);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(16px);
+    }
+    .ev-drawer.open { display: flex; }
+    .ev-value { font-size: 10.5px; font-weight: 800; color: var(--ios-yellow); }
+    .ev-slider {
+      writing-mode: vertical-lr;
+      direction: rtl;
+      width: 24px;
+      height: 120px;
+      accent-color: var(--ios-yellow);
+      cursor: pointer;
+    }
+    .ev-reset { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: rgba(255,255,255,0.16); color: #fff; }
 
     .countdown-overlay { position: absolute; inset: 0; z-index: 17; display: none; align-items: center; justify-content: center; font-size: 96px; font-weight: 800; color: var(--ios-yellow); text-shadow: 0 4px 24px rgba(0,0,0,0.7); pointer-events: none; }
     .countdown-overlay.visible { display: flex; }
@@ -113,7 +142,11 @@
     #coachSub { margin: 0; font-size: 11px; line-height: 1.32; color: var(--muted); }
 
     /* BOTTOM CONTROLS */
-    .bottom-panel { position: relative; z-index: 25; background: #000; padding: 8px 16px max(env(safe-area-inset-bottom), 14px); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .bottom-panel { position: relative; z-index: 25; background: #000; padding: 8px 16px max(env(safe-area-inset-bottom), 14px); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .zoom-strip { display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .zoom-btn { font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,0.12); color: var(--muted); }
+    .zoom-btn.active { background: var(--accent); color: #000; }
+
     .mode-strip { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; }
     .mode-btn { font-size: 10.5px; font-weight: 700; letter-spacing: 0.5px; color: var(--muted); padding: 4px 8px; border-radius: 999px; }
     .mode-btn.active { color: #000; background: var(--ios-yellow); }
@@ -149,6 +182,7 @@
       <div class="top-group">
         <button class="icon-btn active" id="gridBtn" title="Lưới 3x3">3x3</button>
         <button class="icon-btn standby" id="lockBtn" title="Khóa / Mở khóa góc">LOCK</button>
+        <button class="icon-btn" id="aiOptBtn" title="AI tự tối ưu sáng & khung" disabled>AI OPT</button>
         <button class="icon-btn" id="autoBtn" title="Tự động chụp" disabled>AUTO</button>
       </div>
 
@@ -183,9 +217,15 @@
       </div>
 
       <div class="hud-badges" id="hudBadges">
-        <div class="hud-chip" id="lightChip">☀ Đang đo sáng</div>
+        <div class="hud-chip interactive" id="lightChip" title="Chạm để kéo sáng">☀ 0.0</div>
         <div class="hud-chip" id="angleChip">0° Thẳng</div>
         <div class="hud-chip" id="presetChip">Đùi trở lên</div>
+      </div>
+
+      <div class="ev-drawer" id="evDrawer">
+        <span class="ev-value" id="evValue">0.0</span>
+        <input class="ev-slider" id="evSlider" type="range" min="-2" max="2" step="0.2" value="0">
+        <button class="ev-reset" id="evResetBtn" type="button">0</button>
       </div>
 
       <div class="countdown-overlay" id="countdownOverlay">3</div>
@@ -194,7 +234,7 @@
       <div class="camera-placeholder" id="cameraPlaceholder">
         <div class="brand-mark">FRAME <span>AI</span></div>
         <p>
-          Pha 1: Quét chiều sâu & vật thể, ưu tiên Dịch khung tìm góc <strong>80+</strong> & tự khóa neo. Pha 2: đưa bạn gái đứng đúng đường chân neo.
+          Pha 1: 8 mũi tên ưu tiên Dịch khung tìm góc <strong>80+</strong> & neo đường chân. Pha 2: đưa bạn gái vào khung, zoom nhanh/pinch, kéo sáng & <strong>AI OPT</strong>.
         </p>
         <button class="start-pill-btn" id="startBtn">Bật Camera</button>
       </div>
@@ -214,6 +254,13 @@
     </section>
 
     <footer class="bottom-panel">
+      <div class="zoom-strip" id="zoomStrip">
+        <button class="zoom-btn active" data-zoom="1">1x</button>
+        <button class="zoom-btn" data-zoom="1.5">1.5x</button>
+        <button class="zoom-btn" data-zoom="2">2x</button>
+        <button class="zoom-btn" data-zoom="3">3x</button>
+      </div>
+
       <div class="mode-strip" id="modeStrip">
         <button class="mode-btn active" data-mode="auto">TỰ ĐỘNG</button>
         <button class="mode-btn" data-mode="thigh">ĐÙI TRỞ LÊN</button>
@@ -267,6 +314,7 @@
 
   <script type="module">
     const video = document.getElementById("camera");
+    const cameraView = document.getElementById("cameraView");
     const canvas = document.getElementById("aiCanvas");
     const ctx = canvas.getContext("2d");
     const lightCanvas = document.getElementById("lightCanvas");
@@ -277,10 +325,12 @@
     const stopBtn = document.getElementById("stopBtn");
     const gridBtn = document.getElementById("gridBtn");
     const lockBtn = document.getElementById("lockBtn");
+    const aiOptBtn = document.getElementById("aiOptBtn");
     const autoBtn = document.getElementById("autoBtn");
     const changePoseBtn = document.getElementById("changePoseBtn");
     const captureBtn = document.getElementById("captureBtn");
     const modeBtns = document.querySelectorAll(".mode-btn");
+    const zoomBtns = document.querySelectorAll(".zoom-btn");
 
     const edgeArrows = document.getElementById("edgeArrows");
     const arrowEls = {
@@ -300,6 +350,11 @@
     const lightChip = document.getElementById("lightChip");
     const angleChip = document.getElementById("angleChip");
     const presetChip = document.getElementById("presetChip");
+
+    const evDrawer = document.getElementById("evDrawer");
+    const evSlider = document.getElementById("evSlider");
+    const evValue = document.getElementById("evValue");
+    const evResetBtn = document.getElementById("evResetBtn");
 
     const countdownOverlay = document.getElementById("countdownOverlay");
     const flashOverlay = document.getElementById("flashOverlay");
@@ -378,6 +433,14 @@
     const AUTO_LOCK_SCORE = 80;
 
     let cameraStream = null;
+    let videoTrack = null;
+    let hwZoomSupported = false;
+    let hwZoomRange = { min: 1, max: 3 };
+    let zoomLevel = 1; // 1.0 - 3.0
+    let evBias = 0; // -2.0 - +2.0
+    let lastRawCenterLum = 135;
+    let interactPauseUntil = 0;
+
     let facingMode = "environment";
     let showGrid = true;
     let angleLocked = false;
@@ -419,26 +482,82 @@
     let currentPose = POSE_LIBRARY.thigh[0];
 
     let sceneEval = {
-      score: 0,
-      lightOk: true,
-      lightLabel: "☀ Đẹp",
-      bestSlot: "center",
-      preset: "thigh",
-      footRatio: 0.88,
-      depthCue: "Trung bình",
-      hasPropLower: false,
-      hasFrameBorder: false,
-      mainMsg: "Đang quét không gian...",
-      severeError: false,
-      personAligned: false,
-      anchorOffsetX: 0,
-      anchorOffsetY: 0,
-      guideKind: "pan", // "pan" | "tilt"
+      score: 0, lightOk: true, lightLabel: "☀ Đẹp", bestSlot: "center", preset: "thigh",
+      footRatio: 0.86, depthCue: "Trung bình", hasPropLower: false, hasFrameBorder: false,
+      mainMsg: "Đang quét không gian...", severeError: false, personAligned: false,
+      anchorOffsetX: 0, anchorOffsetY: 0, guideKind: "pan",
       rawArrows: { left: false, right: false, up: false, down: false, tl: false, tr: false, bl: false, br: false }
     };
 
-    function angleDiffDeg(a, b) {
-      return ((a - b + 540) % 360) - 180;
+    function angleDiffDeg(a, b) { return ((a - b + 540) % 360) - 180; }
+
+    function applyVisualTransforms() {
+      const mirror = facingMode === "user" ? -1 : 1;
+      const digiScale = hwZoomSupported ? 1 : zoomLevel;
+      const bright = Math.max(0.55, Math.min(1.65, 1 + evBias * 0.22));
+      video.style.transform = `scale(${mirror * digiScale}, ${digiScale})`;
+      video.style.filter = `brightness(${bright.toFixed(2)})`;
+    }
+
+    async function setZoom(level) {
+      zoomLevel = Math.max(1, Math.min(3, Number(level)));
+      zoomBtns.forEach(b => b.classList.toggle("active", Math.abs(Number(b.dataset.zoom) - zoomLevel) < 0.15));
+      interactPauseUntil = performance.now() + 1000;
+
+      if (videoTrack && hwZoomSupported) {
+        const clamped = Math.max(hwZoomRange.min, Math.min(hwZoomRange.max, zoomLevel));
+        try { await videoTrack.applyConstraints({ advanced: [{ zoom: clamped }] }); } catch {}
+      }
+      applyVisualTransforms();
+    }
+
+    async function setEvBias(val) {
+      evBias = Math.max(-2, Math.min(2, Number(val)));
+      evSlider.value = evBias.toFixed(1);
+      evValue.textContent = (evBias > 0 ? "+" : "") + evBias.toFixed(1);
+      lightChip.textContent = `☀ ${(evBias > 0 ? "+" : "") + evBias.toFixed(1)}`;
+      interactPauseUntil = performance.now() + 1000;
+
+      if (videoTrack && typeof videoTrack.getCapabilities === "function") {
+        const caps = videoTrack.getCapabilities();
+        if (caps.exposureCompensation) {
+          const target = Math.max(caps.exposureCompensation.min, Math.min(caps.exposureCompensation.max, evBias));
+          try { await videoTrack.applyConstraints({ advanced: [{ exposureCompensation: target }] }); } catch {}
+        }
+      }
+      applyVisualTransforms();
+    }
+
+    async function runAiAutoTune() {
+      if (!cameraStream) return;
+      aiOptBtn.disabled = true;
+      // 1. Tự cân sáng dựa trên độ sáng trung tâm thực tế
+      const targetLum = 138;
+      const diff = (targetLum - lastRawCenterLum) / 55;
+      await setEvBias(Math.round(Math.max(-1.4, Math.min(1.6, diff)) * 5) / 5);
+
+      // 2. Ưu tiên preset Đùi trở lên / cập nhật khung & đường chân
+      selectedMode = "auto";
+      modeBtns.forEach(b => b.classList.toggle("active", b.dataset.mode === "auto"));
+      const nextPreset = sceneEval.preset || "thigh";
+      const nextFoot = nextPreset === "fullbody" ? 0.92 : nextPreset === "portrait" ? 0.74 : 0.86;
+
+      // 3. Khóa nếu đạt >= 80, ngược lại bật dẫn hướng tới đỉnh điểm
+      if (sceneEval.score >= AUTO_LOCK_SCORE && sceneEval.lightOk && sensor.levelOk) {
+        applyLockFrame({
+          bestSlot: sceneEval.bestSlot,
+          preset: nextPreset,
+          footRatio: nextFoot,
+          score: sceneEval.score,
+          hasPropLower: sceneEval.hasPropLower,
+          hasFrameBorder: sceneEval.hasFrameBorder
+        }, true);
+      } else {
+        unlockCooldownUntil = 0;
+        displayedMsg = `AI OPT đã cân sáng ${evValue.textContent} — tiếp tục lia tìm 80+.`;
+        coachMessage.textContent = displayedMsg;
+      }
+      aiOptBtn.disabled = false;
     }
 
     function rankPosesForFrame(frame) {
@@ -459,21 +578,11 @@
 
     function applyLockFrame(frame, autoTriggered = false) {
       angleLocked = true;
-      lockedAnchor = {
-        ...frame,
-        yaw: sensor.yaw,
-        pitch: sensor.pitch,
-        roll: sensor.roll
-      };
+      lockedAnchor = { ...frame, yaw: sensor.yaw, pitch: sensor.pitch, roll: sensor.roll };
       filteredPoses = rankPosesForFrame(lockedAnchor);
-      poseIndex = 0;
-      currentPose = filteredPoses[0] || POSE_LIBRARY.thigh[0];
-
-      lockBtn.classList.add("locked");
-      lockBtn.textContent = "UNLOCK";
-      edgeArrows.classList.remove("visible");
-      highScoreSince = 0;
-
+      poseIndex = 0; currentPose = filteredPoses[0] || POSE_LIBRARY.thigh[0];
+      lockBtn.classList.add("locked"); lockBtn.textContent = "UNLOCK";
+      edgeArrows.classList.remove("visible"); highScoreSince = 0;
       if (autoTriggered) {
         displayedMsg = `Khóa khung ${frame.score}đ (${PRESET_LABELS[frame.preset]}) — gọi bạn gái đứng vào đường chân!`;
         coachMessage.textContent = displayedMsg;
@@ -481,25 +590,16 @@
     }
 
     function unlockFrame() {
-      angleLocked = false;
-      lockedAnchor = null;
-      highScoreSince = 0;
+      angleLocked = false; lockedAnchor = null; highScoreSince = 0;
       unlockCooldownUntil = performance.now() + 2400;
-      lockBtn.classList.remove("locked");
-      lockBtn.textContent = "LOCK";
+      lockBtn.classList.remove("locked"); lockBtn.textContent = "LOCK";
     }
 
     function cyclePose() {
-      const frame = lockedAnchor || {
-        preset: sceneEval.preset,
-        bestSlot: sceneEval.bestSlot,
-        hasPropLower: sceneEval.hasPropLower,
-        hasFrameBorder: sceneEval.hasFrameBorder
-      };
+      const frame = lockedAnchor || { preset: sceneEval.preset, bestSlot: sceneEval.bestSlot, hasPropLower: sceneEval.hasPropLower, hasFrameBorder: sceneEval.hasFrameBorder };
       filteredPoses = rankPosesForFrame(frame);
       poseIndex = (poseIndex + 1) % filteredPoses.length;
-      currentPose = filteredPoses[poseIndex];
-      renderPoseLines();
+      currentPose = filteredPoses[poseIndex]; renderPoseLines();
     }
 
     function renderPoseLines() {
@@ -517,20 +617,16 @@
         }
         window.addEventListener("deviceorientation", handleOrientation);
         orientationListening = true;
-      } catch (e) { console.warn(e); }
+      } catch {}
     }
 
     function handleOrientation(e) {
       if (!cameraStream) return;
       const roll = Math.round(e.gamma || 0);
       const pitch = Math.round(e.beta ?? 90);
-      const yaw = typeof e.webkitCompassHeading === "number" && e.webkitCompassHeading >= 0
-        ? e.webkitCompassHeading
-        : (typeof e.alpha === "number" ? e.alpha : null);
-
+      const yaw = typeof e.webkitCompassHeading === "number" && e.webkitCompassHeading >= 0 ? e.webkitCompassHeading : (typeof e.alpha === "number" ? e.alpha : null);
       const levelOk = Math.abs(roll) <= 4;
       sensor = { yaw, pitch, roll, levelOk, hasCompass: yaw !== null };
-
       levelerBar.style.transform = `rotate(${-Math.max(-45, Math.min(45, roll))}deg)`;
       leveler.classList.toggle("level", levelOk);
       angleChip.textContent = levelOk ? "0° Thẳng" : `${roll > 0 ? "+" : ""}${roll}°`;
@@ -545,16 +641,10 @@
         const { FilesetResolver, PoseLandmarker } = vision;
         const fileset = await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.32/wasm");
         const modelAssetPath = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
-        try {
-          poseLandmarker = await PoseLandmarker.createFromOptions(fileset, { baseOptions: { modelAssetPath, delegate: "GPU" }, runningMode: "VIDEO", numPoses: 1 });
-        } catch {
-          poseLandmarker = await PoseLandmarker.createFromOptions(fileset, { baseOptions: { modelAssetPath, delegate: "CPU" }, runningMode: "VIDEO", numPoses: 1 });
-        }
-        poseReady = true;
-        updateCameraStatus("AI sẵn sàng", "active");
-      } catch (e) {
-        updateCameraStatus("Camera thường", "active");
-      }
+        try { poseLandmarker = await PoseLandmarker.createFromOptions(fileset, { baseOptions: { modelAssetPath, delegate: "GPU" }, runningMode: "VIDEO", numPoses: 1 }); }
+        catch { poseLandmarker = await PoseLandmarker.createFromOptions(fileset, { baseOptions: { modelAssetPath, delegate: "CPU" }, runningMode: "VIDEO", numPoses: 1 }); }
+        poseReady = true; updateCameraStatus("AI sẵn sàng", "active");
+      } catch { updateCameraStatus("Camera thường", "active"); }
     }
 
     function updateCameraStatus(msg, state = "normal") {
@@ -566,18 +656,10 @@
 
     function buildArrowsFromVector(dx, dy, threshold = 0.22) {
       const out = { left: false, right: false, up: false, down: false, tl: false, tr: false, bl: false, br: false };
-      const ax = Math.abs(dx) > threshold;
-      const ay = Math.abs(dy) > threshold;
-      if (ax && ay) {
-        if (dx < 0 && dy < 0) out.tl = true;
-        else if (dx > 0 && dy < 0) out.tr = true;
-        else if (dx < 0 && dy > 0) out.bl = true;
-        else out.br = true;
-      } else if (ax) {
-        if (dx < 0) out.left = true; else out.right = true;
-      } else if (ay) {
-        if (dy < 0) out.up = true; else out.down = true;
-      }
+      const ax = Math.abs(dx) > threshold, ay = Math.abs(dy) > threshold;
+      if (ax && ay) { if (dx < 0 && dy < 0) out.tl = true; else if (dx > 0 && dy < 0) out.tr = true; else if (dx < 0 && dy > 0) out.bl = true; else out.br = true; }
+      else if (ax) { if (dx < 0) out.left = true; else out.right = true; }
+      else if (ay) { if (dy < 0) out.up = true; else out.down = true; }
       return out;
     }
 
@@ -590,22 +672,19 @@
       for (let y = 0; y < 64; y++) {
         for (let x = 0; x < 64; x++) {
           const v = 0.299 * px[(y * 64 + x) * 4] + 0.587 * px[(y * 64 + x) * 4 + 1] + 0.114 * px[(y * 64 + x) * 4 + 2];
-          lum[y * 64 + x] = v;
-          totalLum += v;
-          if (x >= 18 && x <= 46 && y >= 14 && y <= 48) { centerLum += v; centerN++; }
-          else { outerLum += v; outerN++; }
+          lum[y * 64 + x] = v; totalLum += v;
+          if (x >= 18 && x <= 46 && y >= 14 && y <= 48) { centerLum += v; centerN++; } else { outerLum += v; outerN++; }
         }
       }
       centerLum /= centerN; outerLum /= outerN; totalLum /= (64 * 64);
+      lastRawCenterLum = centerLum;
+      const compensatedCenter = Math.max(0, Math.min(255, centerLum * (1 + evBias * 0.22)));
 
       const edgeMap = new Float32Array(64 * 64);
-      for (let y = 1; y < 63; y++) {
-        for (let x = 1; x < 63; x++) {
-          edgeMap[y * 64 + x] = Math.abs(lum[y * 64 + x + 1] - lum[y * 64 + x - 1]) + Math.abs(lum[(y + 1) * 64 + x] - lum[(y - 1) * 64 + x]);
-        }
+      for (let y = 1; y < 63; y++) for (let x = 1; x < 63; x++) {
+        edgeMap[y * 64 + x] = Math.abs(lum[y * 64 + x + 1] - lum[y * 64 + x - 1]) + Math.abs(lum[(y + 1) * 64 + x] - lum[(y - 1) * 64 + x]);
       }
 
-      // Depth proxy & static objects
       let leftEdge = 0, rightEdge = 0, midEdge = 0, lowerEdge = 0, upperEdge = 0, bgEdge = 0;
       for (let y = 8; y < 56; y++) {
         for (let x = 2; x < 12; x++) leftEdge += edgeMap[y * 64 + x];
@@ -618,32 +697,30 @@
       for (let y = 6; y < 24; y++) for (let x = 8; x < 56; x++) upperEdge += edgeMap[y * 64 + x];
       upperEdge /= 864;
       for (let y = 12; y < 38; y++) for (let x = 12; x < 52; x++) bgEdge += edgeMap[y * 64 + x];
-      bgEdge /= (26 * 40);
+      bgEdge /= 1040;
 
       const hasFrameBorder = (leftEdge + rightEdge) * 0.5 > midEdge * 1.4;
       const hasPropLower = lowerEdge > 20;
       const depthCue = bgEdge < 18 ? "Sâu thoáng" : bgEdge < 34 ? "Trung bình" : "Dày đặc";
 
       const zones = [
-        { key: "left", normX: 0.33, x0: 12, x1: 26, label: "lệch trái 1/3" },
-        { key: "center", normX: 0.50, x0: 26, x1: 38, label: "chính giữa" },
-        { key: "right", normX: 0.67, x0: 38, x1: 52, label: "lệch phải 1/3" }
+        { key: "left", normX: 0.33, x0: 12, x1: 26 },
+        { key: "center", normX: 0.50, x0: 26, x1: 38 },
+        { key: "right", normX: 0.67, x0: 38, x1: 52 }
       ];
 
       let bestZone = zones[1], bestScore = -1;
       const zoneScores = {};
       for (const z of zones) {
         let sum = 0, edge = 0, headEdge = 0, floorEdge = 0, n = 0;
-        for (let y = 18; y < 58; y++) {
-          for (let x = z.x0; x < z.x1; x++) {
-            sum += lum[y * 64 + x];
-            edge += edgeMap[y * 64 + x];
-            if (y < 30) headEdge += edgeMap[y * 64 + x];
-            if (y >= 46) floorEdge += edgeMap[y * 64 + x];
-            n++;
-          }
+        for (let y = 18; y < 58; y++) for (let x = z.x0; x < z.x1; x++) {
+          sum += lum[y * 64 + x]; edge += edgeMap[y * 64 + x];
+          if (y < 30) headEdge += edgeMap[y * 64 + x];
+          if (y >= 46) floorEdge += edgeMap[y * 64 + x];
+          n++;
         }
-        const avg = sum / n, edgeAvg = edge / n;
+        const avg = Math.min(255, (sum / n) * (1 + evBias * 0.22));
+        const edgeAvg = edge / n;
         const headEdgeAvg = headEdge / (12 * (z.x1 - z.x0));
         const floorClearBonus = (floorEdge / (12 * (z.x1 - z.x0))) < 28 ? 8 : 0;
         const lightFit = avg < 52 ? 28 : avg > 224 ? 48 : 100 - Math.abs(avg - 142) * 0.28;
@@ -656,58 +733,35 @@
       }
 
       let lightOk = true, lightLabel = "☀ Đẹp", lightPenalty = 0;
-      if (centerLum < 52) { lightOk = false; lightLabel = "☾ Thiếu sáng"; lightPenalty = 22; lightChip.className = "hud-chip bad"; }
-      else if (outerLum - centerLum > 58) { lightOk = false; lightLabel = "◐ Ngược sáng"; lightPenalty = 16; lightChip.className = "hud-chip warn"; }
-      else if (centerLum > 224) { lightOk = false; lightLabel = "☀ Cháy sáng"; lightPenalty = 14; lightChip.className = "hud-chip warn"; }
-      else { lightChip.className = "hud-chip ok"; }
-      lightChip.textContent = lightLabel;
+      if (compensatedCenter < 52) { lightOk = false; lightLabel = "☾ Thiếu sáng"; lightPenalty = 22; lightChip.className = "hud-chip interactive bad"; }
+      else if (outerLum - compensatedCenter > 58) { lightOk = false; lightLabel = "◐ Ngược sáng"; lightPenalty = 16; lightChip.className = "hud-chip interactive warn"; }
+      else if (compensatedCenter > 224) { lightOk = false; lightLabel = "☀ Cháy sáng"; lightPenalty = 14; lightChip.className = "hud-chip interactive warn"; }
+      else { lightChip.className = "hud-chip interactive ok"; }
 
       const score = Math.max(0, Math.min(100, Math.round(bestScore - lightPenalty - (sensor.levelOk ? 0 : 8))));
-
-      // Preset ưu tiên Đùi trở lên
-      let autoPreset = "thigh";
-      if (totalLum > 175 && lowerEdge < 9 && upperEdge < 9) autoPreset = "horizon";
-      else autoPreset = "thigh";
-
+      const autoPreset = (totalLum > 175 && lowerEdge < 9 && upperEdge < 9) ? "horizon" : "thigh";
       const activePreset = angleLocked && lockedAnchor ? lockedAnchor.preset : (selectedMode === "auto" ? autoPreset : selectedMode);
       const activeSlot = angleLocked && lockedAnchor ? lockedAnchor.bestSlot : bestZone.key;
-
-      // Đường chân trong không gian theo preset
       const footRatio = activePreset === "fullbody" ? 0.92 : activePreset === "portrait" ? 0.74 : 0.86;
 
       presetChip.textContent = PRESET_LABELS[activePreset];
       presetChip.className = "hud-chip " + (angleLocked ? "ok" : "warn");
 
-      // Tự khóa ở 80+
       if (!angleLocked && lightOk && sensor.levelOk && score >= AUTO_LOCK_SCORE && now >= unlockCooldownUntil) {
         if (!highScoreSince) highScoreSince = now;
         if (now - highScoreSince >= 420) {
-          applyLockFrame({
-            bestSlot: bestZone.key,
-            preset: activePreset,
-            footRatio,
-            score,
-            hasPropLower,
-            hasFrameBorder
-          }, true);
+          applyLockFrame({ bestSlot: bestZone.key, preset: activePreset, footRatio, score, hasPropLower, hasFrameBorder }, true);
         }
-      } else if (score < AUTO_LOCK_SCORE - 4) {
-        highScoreSince = 0;
-      }
+      } else if (score < AUTO_LOCK_SCORE - 4) highScoreSince = 0;
 
-      // World-anchored offset when locked
       let anchorOffsetX = 0, anchorOffsetY = 0;
       if (angleLocked && lockedAnchor) {
-        if (sensor.hasCompass && lockedAnchor.yaw !== null) {
-          anchorOffsetX = Math.max(-1.2, Math.min(1.2, angleDiffDeg(lockedAnchor.yaw, sensor.yaw) / 28));
-        }
+        if (sensor.hasCompass && lockedAnchor.yaw !== null) anchorOffsetX = Math.max(-1.2, Math.min(1.2, angleDiffDeg(lockedAnchor.yaw, sensor.yaw) / 28));
         anchorOffsetY = Math.max(-1.2, Math.min(1.2, ((lockedAnchor.pitch ?? 90) - (sensor.pitch ?? 90)) / 22));
       }
 
       const hasPerson = points && points.length >= 29 && (points[0]?.visibility ?? 0) > 0.45;
-      let personAligned = false;
-      let mainMsg = "";
-      let guideKind = "pan";
+      let personAligned = false, mainMsg = "", guideKind = "pan";
       let rawArrows = { left: false, right: false, up: false, down: false, tl: false, tr: false, bl: false, br: false };
 
       if (angleLocked) {
@@ -715,45 +769,33 @@
         if (drifted) {
           guideKind = Math.abs(anchorOffsetX) >= Math.abs(anchorOffsetY) ? "pan" : "tilt";
           rawArrows = buildArrowsFromVector(anchorOffsetX, anchorOffsetY, 0.23);
-          mainMsg = guideKind === "pan"
-            ? "Dịch khung quay lại đúng vị trí neo."
-            : "Cúi/ngửa máy chỉnh lại đường chân neo.";
+          mainMsg = guideKind === "pan" ? "Dịch khung quay lại đúng vị trí neo." : "Cúi/ngửa máy chỉnh lại đường chân neo.";
         } else if (!hasPerson) {
-          mainMsg = `Đã neo khung ${lockedAnchor.score}đ (${depthCue}) — gọi bạn gái đứng vào đường chân.`;
+          mainMsg = `Đã neo khung ${lockedAnchor.score}đ (${zoomLevel.toFixed(1)}x • ${depthCue}) — gọi bạn gái vào đường chân.`;
         } else {
-          const nose = points[0];
-          const ankleY = Math.max(points[27]?.y ?? 1, points[28]?.y ?? 1);
+          const nose = points[0], ankleY = Math.max(points[27]?.y ?? 1, points[28]?.y ?? 1);
           const rawCx = ((points[11]?.x ?? 0.5) + (points[12]?.x ?? 0.5)) / 2;
           const cx = facingMode === "user" ? 1 - rawCx : rawCx;
           const targetX = activeSlot === "left" ? 0.33 : activeSlot === "right" ? 0.67 : 0.5;
           const dx = cx - targetX;
-
           if (Math.abs(dx) > 0.14) mainMsg = dx < 0 ? "Canh người: bước sang trái 1 nhịp." : "Canh người: bước sang phải 1 nhịp.";
           else if (nose.y < 0.09) mainMsg = "Canh người: lùi nhẹ hoặc hạ cằm.";
           else if (activePreset === "fullbody" && ankleY > 0.96) mainMsg = "Canh người: lùi nhẹ để chạm đường chân.";
           else { personAligned = true; mainMsg = "Đã khớp đường chân neo! Giữ dáng & chụp."; }
         }
       } else {
-        // Ưu tiên DỊCH KHUNG trước, sau đó mới CÚI/NGHIÊNG
-        let dirX = 0, dirY = 0;
+        let dirX = 0;
         const leftS = zoneScores.left ?? 0, midS = zoneScores.center ?? 0, rightS = zoneScores.right ?? 0;
         if (leftS > rightS + 2 && leftS >= midS - 2) dirX = -0.75;
         else if (rightS > leftS + 2 && rightS >= midS - 2) dirX = 0.75;
-
-        if (score > peakMemory.score || now > peakMemory.expiresAt) {
-          peakMemory = { score, dirX, dirY, expiresAt: now + 2200 };
-        }
-        if (Math.abs(dirX) < 0.2 && score < AUTO_LOCK_SCORE && now < peakMemory.expiresAt) {
-          dirX = peakMemory.dirX;
-        }
+        if (score > peakMemory.score || now > peakMemory.expiresAt) peakMemory = { score, dirX, dirY: 0, expiresAt: now + 2200 };
+        if (Math.abs(dirX) < 0.2 && score < AUTO_LOCK_SCORE && now < peakMemory.expiresAt) dirX = peakMemory.dirX;
 
         if (Math.abs(dirX) >= 0.25 || !lightOk) {
           guideKind = "pan";
           rawArrows = buildArrowsFromVector(dirX, 0, 0.22);
           if (!Object.values(rawArrows).some(Boolean)) rawArrows.right = rightS >= leftS;
-          mainMsg = !lightOk
-            ? `${lightLabel} — dịch khung sang vùng sáng đẹp.`
-            : `Dịch khung tìm góc 80+ (${score}đ • ${depthCue}).`;
+          mainMsg = !lightOk ? `${lightLabel} — kéo sáng hoặc dịch khung.` : `Dịch khung tìm góc 80+ (${score}đ • ${zoomLevel.toFixed(1)}x).`;
         } else if (!sensor.levelOk) {
           guideKind = "tilt";
           rawArrows = buildArrowsFromVector(0, sensor.roll > 0 ? -0.55 : 0.55, 0.22);
@@ -767,27 +809,22 @@
 
       if (!angleLocked) {
         const nextList = rankPosesForFrame({ preset: activePreset, bestSlot: activeSlot, hasPropLower, hasFrameBorder });
-        if (nextList[0]?.id !== currentPose?.id) {
-          filteredPoses = nextList; poseIndex = 0; currentPose = filteredPoses[0];
-        }
+        if (nextList[0]?.id !== currentPose?.id) { filteredPoses = nextList; poseIndex = 0; currentPose = filteredPoses[0]; }
       }
 
       sceneEval = {
         score, lightOk, lightLabel, bestSlot: activeSlot, preset: activePreset,
         footRatio: angleLocked && lockedAnchor ? lockedAnchor.footRatio : footRatio,
         depthCue, hasPropLower, hasFrameBorder, mainMsg,
-        severeError: !lightOk || !sensor.levelOk, personAligned,
-        anchorOffsetX, anchorOffsetY, guideKind, rawArrows
+        severeError: !lightOk || !sensor.levelOk, personAligned, anchorOffsetX, anchorOffsetY, guideKind, rawArrows
       };
     }
 
     function updateArrowsFastEMA(rawArrows, now) {
       const hidden = !cameraStream || previewModal.classList.contains("open") || isCountingDown;
       if (hidden) { edgeArrows.classList.remove("visible"); return; }
-
       const alpha = 0.78;
       for (const k of Object.keys(ema)) ema[k] = alpha * (rawArrows[k] ? 1 : 0) + (1 - alpha) * ema[k];
-
       if (now - lastArrowSwitch >= 85) {
         const isTilt = sceneEval.guideKind === "tilt";
         for (const k of Object.keys(activeArrows)) {
@@ -836,25 +873,15 @@
         ctx.translate(shiftX, shiftY);
         ctx.fillStyle = angleLocked ? "rgba(183, 243, 107, 0.13)" : "rgba(255, 214, 10, 0.08)";
         ctx.strokeStyle = angleLocked ? "rgba(183, 243, 107, 0.94)" : "rgba(255, 214, 10, 0.65)";
-        ctx.setLineDash(angleLocked ? [] : [6, 5]);
-        ctx.lineWidth = angleLocked ? 2.4 : 1.6;
+        ctx.setLineDash(angleLocked ? [] : [6, 5]); ctx.lineWidth = angleLocked ? 2.4 : 1.6;
         ctx.fillRect(colIdx * colW + 2, h * topRatio, colW - 4, boxH);
         ctx.strokeRect(colIdx * colW + 2, h * topRatio, colW - 4, boxH);
 
-        // Đường chân (ground/foot line) trong không gian
         ctx.setLineDash([]);
-        ctx.strokeStyle = angleLocked ? "#b7f36b" : "#ffd60a";
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(colIdx * colW + 10, footY);
-        ctx.lineTo((colIdx + 1) * colW - 10, footY);
-        ctx.stroke();
-
+        ctx.strokeStyle = angleLocked ? "#b7f36b" : "#ffd60a"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(colIdx * colW + 10, footY); ctx.lineTo((colIdx + 1) * colW - 10, footY); ctx.stroke();
         ctx.fillStyle = angleLocked ? "#b7f36b" : "#ffd60a";
-        ctx.beginPath();
-        ctx.arc(colCenterX, footY, 5.5, 0, Math.PI * 2);
-        ctx.fill();
-
+        ctx.beginPath(); ctx.arc(colCenterX, footY, 5.5, 0, Math.PI * 2); ctx.fill();
         ctx.font = "700 10px -apple-system, sans-serif";
         ctx.fillText(angleLocked ? "ĐƯỜNG CHÂN NEO" : "ĐƯỜNG CHÂN", colIdx * colW + 12, footY - 6);
         ctx.restore();
@@ -882,10 +909,7 @@
       coachBadge.textContent = angleLocked ? "PHA 2 • NEO 80+" : `PHA 1 • ${sceneEval.guideKind === "tilt" ? "CÚI·NGHIÊNG" : "DỊCH KHUNG"}`;
       const scoreText = angleLocked && lockedAnchor ? `${lockedAnchor.score}/100` : `${sceneEval.score}/100`;
       coachMeta.textContent = `${scoreText} • ${PRESET_LABELS[sceneEval.preset]}`;
-
-      if (sceneEval.mainMsg !== displayedMsg && now - lastMsgChange > 200) {
-        displayedMsg = sceneEval.mainMsg; lastMsgChange = now; coachMessage.textContent = displayedMsg;
-      }
+      if (sceneEval.mainMsg !== displayedMsg && now - lastMsgChange > 200) { displayedMsg = sceneEval.mainMsg; lastMsgChange = now; coachMessage.textContent = displayedMsg; }
       renderPoseLines();
     }
 
@@ -897,8 +921,7 @@
         const now = performance.now();
         if (poseReady && poseLandmarker && angleLocked && now - lastPoseTime >= 120 && video.currentTime !== lastVideoTime) {
           lastPoseTime = now; lastVideoTime = video.currentTime;
-          const res = poseLandmarker.detectForVideo(video, now);
-          latestPoints = res.landmarks?.[0] || null;
+          latestPoints = poseLandmarker.detectForVideo(video, now).landmarks?.[0] || null;
         }
         if (now - lastSceneTime >= 110) { lastSceneTime = now; evaluateSceneRealtime(latestPoints, now); }
         drawOverlay(latestPoints);
@@ -912,7 +935,7 @@
     }
 
     function handleAutoShutter(allGood, now) {
-      if (!autoShutter || previewModal.classList.contains("open")) { cancelCountdown(); goodSince = null; return; }
+      if (!autoShutter || previewModal.classList.contains("open") || now < interactPauseUntil) { cancelCountdown(); goodSince = null; return; }
       if (allGood) { if (!goodSince) goodSince = now; if (!isCountingDown && now - goodSince >= 1500) startCountdown(); }
       else { goodSince = null; cancelCountdown(); }
     }
@@ -923,10 +946,7 @@
       countdownTimer = setInterval(() => { c--; if (c > 0) countdownOverlay.textContent = c; else { cancelCountdown(); capturePhoto(); } }, 900);
     }
 
-    function cancelCountdown() {
-      if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
-      isCountingDown = false; countdownOverlay.classList.remove("visible");
-    }
+    function cancelCountdown() { if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; } isCountingDown = false; countdownOverlay.classList.remove("visible"); }
 
     async function startCamera() {
       if (!navigator.mediaDevices?.getUserMedia) { updateCameraStatus("Cần HTTPS", "error"); return; }
@@ -934,33 +954,39 @@
         startBtn.disabled = true;
         await enableOrientationSensor();
         cameraStream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: facingMode }, width: { ideal: 1280 }, height: { ideal: 960 } } });
+        videoTrack = cameraStream.getVideoTracks()[0] || null;
+        hwZoomSupported = false;
+        if (videoTrack && typeof videoTrack.getCapabilities === "function") {
+          const caps = videoTrack.getCapabilities();
+          if (caps.zoom && caps.zoom.max > caps.zoom.min) {
+            hwZoomSupported = true;
+            hwZoomRange = { min: caps.zoom.min, max: caps.zoom.max };
+          }
+        }
         video.srcObject = cameraStream;
         video.classList.toggle("mirrored", facingMode === "user");
+        applyVisualTransforms();
         await video.play();
 
-        video.style.display = "block";
-        cameraPlaceholder.style.display = "none";
-        hudBadges.classList.add("visible");
-        leveler.classList.add("visible");
+        video.style.display = "block"; cameraPlaceholder.style.display = "none";
+        hudBadges.classList.add("visible"); leveler.classList.add("visible");
         lockBtn.classList.remove("standby");
-        [captureBtn, switchBtn, stopBtn, autoBtn].forEach(b => b.disabled = false);
+        [captureBtn, switchBtn, stopBtn, aiOptBtn, autoBtn].forEach(b => b.disabled = false);
 
-        resizeCanvas();
-        await loadPoseAI();
-        startLoop();
-      } catch (e) { updateCameraStatus("Lỗi camera", "error"); startBtn.disabled = false; }
+        resizeCanvas(); await loadPoseAI(); startLoop();
+      } catch { updateCameraStatus("Lỗi camera", "error"); startBtn.disabled = false; }
     }
 
     function stopCamera() {
-      cancelCountdown(); unlockFrame(); lockBtn.classList.add("standby");
+      cancelCountdown(); unlockFrame(); lockBtn.classList.add("standby"); evDrawer.classList.remove("open");
       edgeArrows.classList.remove("visible");
       if (animationId) { cancelAnimationFrame(animationId); animationId = null; }
       if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; }
-      video.srcObject = null; video.style.display = "none";
+      videoTrack = null; video.srcObject = null; video.style.display = "none";
       ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
       cameraPlaceholder.style.display = "flex";
       coachOverlay.classList.remove("visible", "good"); hudBadges.classList.remove("visible"); leveler.classList.remove("visible");
-      [captureBtn, switchBtn, stopBtn, autoBtn].forEach(b => b.disabled = true);
+      [captureBtn, switchBtn, stopBtn, aiOptBtn, autoBtn].forEach(b => b.disabled = true);
       startBtn.disabled = false; updateCameraStatus("Camera tắt");
     }
 
@@ -975,10 +1001,20 @@
     function capturePhoto() {
       if (!cameraStream || !video.videoWidth) return;
       cancelCountdown(); flashOverlay.classList.remove("flash"); void flashOverlay.offsetWidth; flashOverlay.classList.add("flash");
+
       const c = document.createElement("canvas"); c.width = video.videoWidth; c.height = video.videoHeight;
       const pCtx = c.getContext("2d");
+      const digiScale = hwZoomSupported ? 1 : zoomLevel;
+      const sw = c.width / digiScale, sh = c.height / digiScale;
+      const sx = (c.width - sw) / 2, sy = (c.height - sh) / 2;
+      const bright = Math.max(0.55, Math.min(1.65, 1 + evBias * 0.22));
+
+      pCtx.save();
+      pCtx.filter = `brightness(${bright.toFixed(2)})`;
       if (facingMode === "user") { pCtx.translate(c.width, 0); pCtx.scale(-1, 1); }
-      pCtx.drawImage(video, 0, 0, c.width, c.height);
+      pCtx.drawImage(video, sx, sy, sw, sh, 0, 0, c.width, c.height);
+      pCtx.restore();
+
       currentPhoto = c.toDataURL("image/jpeg", 0.95);
       c.toBlob(blob => { currentPhotoBlob = blob; }, "image/jpeg", 0.95);
       previewImage.src = currentPhoto; thumbImg.src = currentPhoto; thumbImg.style.display = "block"; thumbPlaceholder.style.display = "none"; thumbBtn.disabled = false;
@@ -995,21 +1031,41 @@
       const a = document.createElement("a"); a.href = currentPhoto; a.download = `FRAME-AI-${Date.now()}.jpg`; document.body.appendChild(a); a.click(); a.remove();
     }
 
-    gridBtn.addEventListener("click", () => { showGrid = !showGrid; gridBtn.classList.toggle("active", showGrid); });
+    // Pinch-to-zoom on viewfinder
+    let pinchStartDist = 0, pinchStartZoom = 1;
+    cameraView.addEventListener("touchstart", (e) => {
+      if (e.touches.length === 2) {
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        pinchStartDist = Math.hypot(dx, dy);
+        pinchStartZoom = zoomLevel;
+      }
+    }, { passive: true });
+    cameraView.addEventListener("touchmove", (e) => {
+      if (e.touches.length === 2 && pinchStartDist > 0) {
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        const ratio = Math.hypot(dx, dy) / pinchStartDist;
+        let next = pinchStartZoom * ratio;
+        for (const snap of [1, 1.5, 2, 3]) if (Math.abs(next - snap) < 0.08) next = snap;
+        setZoom(next);
+      }
+    }, { passive: true });
 
+    // Exposure drawer toggle
+    lightChip.addEventListener("click", (e) => { e.stopPropagation(); evDrawer.classList.toggle("open"); });
+    evSlider.addEventListener("input", () => setEvBias(evSlider.value));
+    evResetBtn.addEventListener("click", () => setEvBias(0));
+    document.addEventListener("click", (e) => { if (!evDrawer.contains(e.target) && e.target !== lightChip) evDrawer.classList.remove("open"); });
+
+    zoomBtns.forEach(btn => btn.addEventListener("click", () => setZoom(btn.dataset.zoom)));
+    gridBtn.addEventListener("click", () => { showGrid = !showGrid; gridBtn.classList.toggle("active", showGrid); });
     lockBtn.addEventListener("click", async () => {
       if (!cameraStream) { await startCamera(); if (!cameraStream) return; }
       if (angleLocked) unlockFrame();
-      else applyLockFrame({
-        bestSlot: sceneEval.bestSlot,
-        preset: sceneEval.preset,
-        footRatio: sceneEval.footRatio,
-        score: sceneEval.score,
-        hasPropLower: sceneEval.hasPropLower,
-        hasFrameBorder: sceneEval.hasFrameBorder
-      }, false);
+      else applyLockFrame({ bestSlot: sceneEval.bestSlot, preset: sceneEval.preset, footRatio: sceneEval.footRatio, score: sceneEval.score, hasPropLower: sceneEval.hasPropLower, hasFrameBorder: sceneEval.hasFrameBorder }, false);
     });
-
+    aiOptBtn.addEventListener("click", runAiAutoTune);
     changePoseBtn.addEventListener("click", cyclePose);
     autoBtn.addEventListener("click", () => { autoShutter = !autoShutter; autoBtn.classList.toggle("active", autoShutter); if (!autoShutter) cancelCountdown(); });
 
@@ -1018,8 +1074,7 @@
       if (angleLocked && lockedAnchor && selectedMode !== "auto") {
         lockedAnchor.preset = selectedMode;
         lockedAnchor.footRatio = selectedMode === "fullbody" ? 0.92 : selectedMode === "portrait" ? 0.74 : 0.86;
-        filteredPoses = rankPosesForFrame(lockedAnchor);
-        poseIndex = 0; currentPose = filteredPoses[0]; renderPoseLines();
+        filteredPoses = rankPosesForFrame(lockedAnchor); poseIndex = 0; currentPose = filteredPoses[0]; renderPoseLines();
       }
     }));
 
