@@ -14,7 +14,7 @@
       --ios-yellow: #ffd60a;
       --accent: #b7f36b;
       --danger: #ff453a;
-      --glass: rgba(22, 22, 26, 0.8);
+      --glass: rgba(22, 22, 26, 0.82);
       --glass-border: rgba(255, 255, 255, 0.16);
     }
 
@@ -24,17 +24,36 @@
 
     .app { position: relative; width: 100%; height: 100dvh; display: flex; flex-direction: column; background: #000; }
 
-    /* TOP BAR */
-    .top-bar { position: relative; z-index: 25; display: flex; align-items: center; justify-content: space-between; padding: max(env(safe-area-inset-top), 10px) 12px 8px; background: linear-gradient(to bottom, rgba(0,0,0,0.92), rgba(0,0,0,0)); min-height: 54px; gap: 6px; }
-    .top-group { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
-    .icon-btn { height: 34px; min-width: 34px; padding: 0 8px; border-radius: 999px; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.16); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); font-size: 10px; font-weight: 800; transition: transform 0.12s ease, background 0.18s ease, color 0.18s ease; }
+    /* TOP BAR - gọn để không tràn trên iPhone */
+    .top-bar {
+      position: relative; z-index: 25;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: max(env(safe-area-inset-top), 8px) 10px 6px;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.92), rgba(0,0,0,0));
+      gap: 6px;
+    }
+    .top-group { display: flex; align-items: center; gap: 5px; }
+    .icon-btn {
+      height: 32px; padding: 0 9px; border-radius: 999px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: rgba(255, 255, 255, 0.16); backdrop-filter: blur(12px);
+      font-size: 10px; font-weight: 800; white-space: nowrap;
+      transition: transform 0.12s ease, background 0.18s ease, color 0.18s ease;
+    }
     .icon-btn:active { transform: scale(0.92); }
     .icon-btn.active { background: var(--ios-yellow); color: #000; }
     .icon-btn.locked { background: var(--accent); color: #000; }
-    .icon-btn.standby { opacity: 0.72; border: 1px dashed rgba(255,255,255,0.35); }
+    .icon-btn.standby { opacity: 0.78; border: 1px dashed rgba(255,255,255,0.35); }
+    .icon-btn.ai-opt { background: rgba(183, 243, 107, 0.22); color: var(--accent); border: 1px solid rgba(183, 243, 107, 0.55); }
+    .icon-btn.ai-opt.running { background: var(--accent); color: #000; }
     .icon-btn:disabled { opacity: 0.35; pointer-events: none; }
 
-    .status-pill { display: flex; align-items: center; gap: 6px; padding: 6px 9px; border-radius: 999px; background: rgba(20, 20, 22, 0.85); border: 1px solid var(--glass-border); font-size: 10.5px; font-weight: 600; min-width: 0; }
+    .status-pill {
+      display: flex; align-items: center; gap: 5px; padding: 5px 8px;
+      border-radius: 999px; background: rgba(20, 20, 22, 0.85);
+      border: 1px solid var(--glass-border); font-size: 10px; font-weight: 600;
+      min-width: 0; overflow: hidden;
+    }
     .status-pill span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #8e8e93; flex-shrink: 0; }
     .status-dot.active { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
@@ -50,16 +69,16 @@
     /* 8-directional guidance arrows */
     .edge-arrows { position: absolute; inset: 0; z-index: 15; pointer-events: none; display: none; }
     .edge-arrows.visible { display: block; }
-    .edge-arrow { position: absolute; width: 40px; height: 40px; border-radius: 50%; display: none; align-items: center; justify-content: center; font-size: 19px; font-weight: 900; color: #000; background: var(--ios-yellow); border: 2px solid rgba(0,0,0,0.28); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65); }
+    .edge-arrow { position: absolute; width: 38px; height: 38px; border-radius: 50%; display: none; align-items: center; justify-content: center; font-size: 18px; font-weight: 900; color: #000; background: var(--ios-yellow); border: 2px solid rgba(0,0,0,0.28); box-shadow: 0 4px 16px rgba(0,0,0,0.65); }
     .edge-arrow.tilt-mode { background: #fff; border: 2.5px dashed var(--ios-yellow); color: #111; }
     .edge-arrow.on { display: flex; }
 
-    .arrow-left  { left: 8px;  top: calc(50% - 20px); animation: pL 0.85s ease-in-out infinite; }
-    .arrow-right { right: 8px; top: calc(50% - 20px); animation: pR 0.85s ease-in-out infinite; }
-    .arrow-up    { top: 48px; left: calc(50% - 20px); animation: pU 0.85s ease-in-out infinite; }
-    .arrow-down  { bottom: 146px; left: calc(50% - 20px); animation: pD 0.85s ease-in-out infinite; }
-    .arrow-tl    { top: 48px; left: 8px; animation: pTL 0.85s ease-in-out infinite; }
-    .arrow-tr    { top: 48px; right: 8px; animation: pTR 0.85s ease-in-out infinite; }
+    .arrow-left  { left: 8px;  top: calc(50% - 19px); animation: pL 0.85s ease-in-out infinite; }
+    .arrow-right { right: 8px; top: calc(50% - 19px); animation: pR 0.85s ease-in-out infinite; }
+    .arrow-up    { top: 46px; left: calc(50% - 19px); animation: pU 0.85s ease-in-out infinite; }
+    .arrow-down  { bottom: 146px; left: calc(50% - 19px); animation: pD 0.85s ease-in-out infinite; }
+    .arrow-tl    { top: 46px; left: 8px; animation: pTL 0.85s ease-in-out infinite; }
+    .arrow-tr    { top: 46px; right: 8px; animation: pTR 0.85s ease-in-out infinite; }
     .arrow-bl    { bottom: 146px; left: 8px; animation: pBL 0.85s ease-in-out infinite; }
     .arrow-br    { bottom: 146px; right: 8px; animation: pBR 0.85s ease-in-out infinite; }
 
@@ -80,19 +99,19 @@
     .leveler.level .leveler-bar { background: var(--ios-yellow); }
 
     /* HUD */
-    .hud-badges { position: absolute; top: 10px; left: 12px; right: 12px; z-index: 16; display: flex; justify-content: space-between; gap: 6px; pointer-events: none; }
-    .hud-chip { padding: 5px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 700; background: rgba(15, 15, 18, 0.82); border: 1px solid rgba(255, 255, 255, 0.16); backdrop-filter: blur(10px); white-space: nowrap; }
-    .hud-chip.interactive { pointer-events: auto; cursor: pointer; }
-    .hud-chip.ok { border-color: rgba(183, 243, 107, 0.65); color: var(--accent); }
+    .hud-badges { position: absolute; top: 8px; left: 10px; right: 10px; z-index: 16; display: flex; justify-content: space-between; gap: 6px; pointer-events: none; }
+    .hud-chip { padding: 5px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 700; background: rgba(15, 15, 18, 0.84); border: 1px solid rgba(255, 255, 255, 0.18); backdrop-filter: blur(10px); white-space: nowrap; }
+    .hud-chip.interactive { pointer-events: auto; cursor: pointer; border-color: var(--ios-yellow); color: var(--ios-yellow); }
+    .hud-chip.ok { border-color: rgba(183, 243, 107, 0.7); color: var(--accent); }
     .hud-chip.warn { border-color: rgba(255, 214, 10, 0.75); color: var(--ios-yellow); }
     .hud-chip.bad { border-color: rgba(255, 69, 58, 0.75); color: var(--danger); }
 
     /* Exposure Slider Drawer */
-    .ev-drawer { position: absolute; right: 12px; top: 48px; z-index: 24; display: none; flex-direction: column; align-items: center; gap: 8px; padding: 10px 8px; border-radius: 16px; background: rgba(18, 18, 22, 0.92); border: 1px solid var(--glass-border); backdrop-filter: blur(16px); }
+    .ev-drawer { position: absolute; right: 10px; top: 46px; z-index: 24; display: none; flex-direction: column; align-items: center; gap: 8px; padding: 10px 8px; border-radius: 16px; background: rgba(18, 18, 22, 0.94); border: 1px solid var(--glass-border); backdrop-filter: blur(16px); }
     .ev-drawer.open { display: flex; }
     .ev-value { font-size: 10.5px; font-weight: 800; color: var(--ios-yellow); }
     .ev-slider { writing-mode: vertical-lr; direction: rtl; width: 24px; height: 120px; accent-color: var(--ios-yellow); cursor: pointer; }
-    .ev-reset { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: rgba(255,255,255,0.16); color: #fff; }
+    .ev-reset { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: rgba(255,255,255,0.18); color: #fff; }
 
     .countdown-overlay { position: absolute; inset: 0; z-index: 17; display: none; align-items: center; justify-content: center; font-size: 96px; font-weight: 800; color: var(--ios-yellow); text-shadow: 0 4px 24px rgba(0,0,0,0.7); pointer-events: none; }
     .countdown-overlay.visible { display: flex; }
@@ -107,7 +126,7 @@
     .start-pill-btn { background: var(--ios-yellow); color: #000; font-weight: 700; font-size: 15px; padding: 13px 30px; border-radius: 999px; }
 
     /* Coach Card */
-    .coach-overlay { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 12; display: none; flex-direction: column; gap: 4px; padding: 10px 13px; border-radius: 16px; background: var(--glass); border: 1px solid var(--glass-border); backdrop-filter: blur(18px); }
+    .coach-overlay { position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 12; display: none; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 16px; background: var(--glass); border: 1px solid var(--glass-border); backdrop-filter: blur(18px); }
     .coach-overlay.visible { display: flex; }
     .coach-overlay.good { border-color: rgba(183, 243, 107, 0.82); background: rgba(20, 34, 14, 0.84); }
     .coach-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -116,18 +135,18 @@
     .coach-meta { font-size: 11px; font-weight: 700; color: var(--ios-yellow); }
     .coach-overlay.good .coach-meta { color: var(--accent); }
     .pose-cycle-btn { padding: 3px 9px; border-radius: 999px; background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.22); font-size: 10.5px; font-weight: 700; color: var(--ios-yellow); }
-    #coachMessage { margin: 0; font-size: 12.6px; line-height: 1.34; color: #fff; font-weight: 600; }
-    #poseTitleLine { margin: 0; font-size: 11.4px; line-height: 1.32; color: var(--accent); font-weight: 700; }
+    #coachMessage { margin: 0; font-size: 12.5px; line-height: 1.34; color: #fff; font-weight: 600; }
+    #poseTitleLine { margin: 0; font-size: 11.3px; line-height: 1.32; color: var(--accent); font-weight: 700; }
     #coachSub { margin: 0; font-size: 11px; line-height: 1.32; color: var(--muted); }
 
     /* BOTTOM CONTROLS */
-    .bottom-panel { position: relative; z-index: 25; background: #000; padding: 8px 16px max(env(safe-area-inset-bottom), 14px); display: flex; flex-direction: column; align-items: center; gap: 8px; }
-    .zoom-strip { display: flex; align-items: center; justify-content: center; gap: 6px; }
-    .zoom-btn { font-size: 10.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,0.14); color: var(--muted); }
+    .bottom-panel { position: relative; z-index: 25; background: #000; padding: 8px 14px max(env(safe-area-inset-bottom), 14px); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .zoom-strip { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; }
+    .zoom-btn { font-size: 11px; font-weight: 800; padding: 4px 12px; border-radius: 999px; background: rgba(255,255,255,0.16); color: #fff; }
     .zoom-btn.active { background: var(--accent); color: #000; }
 
-    .mode-strip { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; }
-    .mode-btn { font-size: 10.5px; font-weight: 700; letter-spacing: 0.5px; color: var(--muted); padding: 4px 8px; border-radius: 999px; }
+    .mode-strip { display: flex; align-items: center; justify-content: center; gap: 5px; flex-wrap: wrap; }
+    .mode-btn { font-size: 10.5px; font-weight: 700; letter-spacing: 0.4px; color: var(--muted); padding: 4px 8px; border-radius: 999px; }
     .mode-btn.active { color: #000; background: var(--ios-yellow); }
 
     .shutter-row { width: 100%; max-width: 360px; display: flex; align-items: center; justify-content: space-between; }
@@ -161,18 +180,16 @@
       <div class="top-group">
         <button class="icon-btn active" id="gridBtn" title="Lưới 3x3">3x3</button>
         <button class="icon-btn standby" id="lockBtn" title="Khóa / Mở khóa góc">LOCK</button>
-        <button class="icon-btn" id="aiOptBtn" title="AI tự cân sáng & khung">AI OPT</button>
+        <button class="icon-btn ai-opt" id="aiOptBtn" title="AI tự cân sáng & khung">AI OPT</button>
         <button class="icon-btn" id="autoBtn" title="Tự động chụp" disabled>AUTO</button>
       </div>
 
       <div class="status-pill">
         <span class="status-dot" id="cameraDot"></span>
-        <span id="cameraStatus">Camera tắt</span>
+        <span id="cameraStatus">Tắt</span>
       </div>
 
-      <div class="top-group">
-        <button class="icon-btn" id="stopBtn" title="Tắt camera" disabled>✕</button>
-      </div>
+      <button class="icon-btn" id="stopBtn" title="Tắt camera" disabled>✕</button>
     </header>
 
     <section class="camera-view" id="cameraView">
@@ -198,7 +215,7 @@
       </div>
 
       <div class="hud-badges" id="hudBadges">
-        <div class="hud-chip interactive warn" id="lightChip" title="Chạm để kéo sáng">☀ 0.0</div>
+        <div class="hud-chip interactive" id="lightChip" title="Chạm để kéo sáng">☀ 0.0</div>
         <div class="hud-chip" id="angleChip">0° Thẳng</div>
         <div class="hud-chip" id="presetChip">Đùi trở lên</div>
       </div>
@@ -215,7 +232,7 @@
       <div class="camera-placeholder" id="cameraPlaceholder">
         <div class="brand-mark">FRAME <span>AI</span></div>
         <p>
-          Zoom <strong>1x–3x</strong> (hoặc pinch 2 ngón), chạm <strong>☀ 0.0</strong> để kéo sáng, bấm <strong>AI OPT</strong> để tự cân sáng &amp; khung.
+          Bấm <strong>AI OPT</strong> để tự cân sáng &amp; khung, zoom <strong>1x–3x</strong> hoặc pinch 2 ngón, chạm <strong>☀ 0.0</strong> để kéo sáng.
         </p>
         <button class="start-pill-btn" id="startBtn">Bật Camera</button>
       </div>
@@ -316,14 +333,10 @@
 
     const edgeArrows = document.getElementById("edgeArrows");
     const arrowEls = {
-      left: document.getElementById("arrowLeft"),
-      right: document.getElementById("arrowRight"),
-      up: document.getElementById("arrowUp"),
-      down: document.getElementById("arrowDown"),
-      tl: document.getElementById("arrowTL"),
-      tr: document.getElementById("arrowTR"),
-      bl: document.getElementById("arrowBL"),
-      br: document.getElementById("arrowBR")
+      left: document.getElementById("arrowLeft"), right: document.getElementById("arrowRight"),
+      up: document.getElementById("arrowUp"), down: document.getElementById("arrowDown"),
+      tl: document.getElementById("arrowTL"), tr: document.getElementById("arrowTR"),
+      bl: document.getElementById("arrowBL"), br: document.getElementById("arrowBR")
     };
 
     const leveler = document.getElementById("leveler");
@@ -444,6 +457,7 @@
 
     async function runAiAutoTune() {
       if (!cameraStream) { await startCamera(); if (!cameraStream) return; }
+      aiOptBtn.classList.add("running");
       const diff = (138 - lastRawCenterLum) / 55;
       await setEvBias(Math.round(Math.max(-1.4, Math.min(1.6, diff)) * 5) / 5);
       selectedMode = "auto";
@@ -457,6 +471,7 @@
         displayedMsg = `AI OPT đã cân sáng ${evValue.textContent} — lia tìm góc 80+.`;
         coachMessage.textContent = displayedMsg;
       }
+      setTimeout(() => aiOptBtn.classList.remove("running"), 450);
     }
 
     function applyLockFrame(frame, autoTriggered = false) {
@@ -521,8 +536,8 @@
         const modelAssetPath = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
         try { poseLandmarker = await PoseLandmarker.createFromOptions(fileset, { baseOptions: { modelAssetPath, delegate: "GPU" }, runningMode: "VIDEO", numPoses: 1 }); }
         catch { poseLandmarker = await PoseLandmarker.createFromOptions(fileset, { baseOptions: { modelAssetPath, delegate: "CPU" }, runningMode: "VIDEO", numPoses: 1 }); }
-        poseReady = true; updateCameraStatus("AI sẵn sàng", "active");
-      } catch { updateCameraStatus("Camera thường", "active"); }
+        poseReady = true; updateCameraStatus("AI");
+      } catch { updateCameraStatus("ON"); }
     }
 
     function updateCameraStatus(msg, state = "normal") {
@@ -705,7 +720,7 @@
     function cancelCountdown() { if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; } isCountingDown = false; countdownOverlay.classList.remove("visible"); }
 
     async function startCamera() {
-      if (!navigator.mediaDevices?.getUserMedia) { updateCameraStatus("Cần HTTPS", "error"); return; }
+      if (!navigator.mediaDevices?.getUserMedia) { updateCameraStatus("HTTPS", "error"); return; }
       try {
         startBtn.disabled = true;
         await enableOrientationSensor();
@@ -724,7 +739,7 @@
         leveler.classList.add("visible"); lockBtn.classList.remove("standby");
         [captureBtn, switchBtn, stopBtn, autoBtn].forEach(b => b.disabled = false);
         resizeCanvas(); await loadPoseAI(); startLoop();
-      } catch { updateCameraStatus("Lỗi camera", "error"); startBtn.disabled = false; }
+      } catch { updateCameraStatus("Lỗi", "error"); startBtn.disabled = false; }
     }
 
     function stopCamera() {
@@ -735,7 +750,7 @@
       ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
       cameraPlaceholder.style.display = "flex"; coachOverlay.classList.remove("visible", "good"); leveler.classList.remove("visible");
       [captureBtn, switchBtn, stopBtn, autoBtn].forEach(b => b.disabled = true);
-      startBtn.disabled = false; updateCameraStatus("Camera tắt");
+      startBtn.disabled = false; updateCameraStatus("Tắt");
     }
 
     async function switchCamera() { facingMode = facingMode === "environment" ? "user" : "environment"; stopCamera(); await startCamera(); }
