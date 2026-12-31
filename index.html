@@ -393,30 +393,36 @@
     let lastSceneTime = 0, lastPoseTime = 0, lastVideoTime = -1;
     let currentPhoto = null, currentPhotoBlob = null;
     let sensor = { yaw: null, pitch: 90, roll: 0, levelOk: true, hasCompass: false }, orientationListening = false;
+    let smoothedSensor = { yaw: 0, pitch: 90, roll: 0, initialized: false };
     let virtualYaw = 0, lastFrameLum = null, flowYawOffset = 0, flowPitchOffset = 0;
 
-    // Multi-anchor 3D state (max 3)
-    let anchors = []; // { id, yaw, pitch, roll, preset, score, zoomAtCapture, targetSpan, footRatio, createdAt }
+    let anchors = [];
     let selectedAnchorId = null;
     let lastDropTime = 0;
-    let distState = "idle"; // "near" | "far" | "ok" | "idle"
+    let distState = "idle";
     let lastVibrateAt = 0;
 
     let goodSince = null, countdownTimer = null, isCountingDown = false;
     let ema = { left: 0, right: 0, up: 0, down: 0, tl: 0, tr: 0, bl: 0, br: 0 };
     let lastArrowSwitch = 0, activeArrows = { left: false, right: false, up: false, down: false, tl: false, tr: false, bl: false, br: false };
     let lastMsgChange = 0, displayedMsg = "", poseIndex = 0, currentPose = POSE_LIBRARY.thigh[0];
-    let hitBoxes = []; // { id, x, y, w, h } for tap selection
+    let hitBoxes = [];
 
     let latestScan = { score: 0, lightOk: true, preset: "thigh", bestNormX: 0.5, footRatio: 0.86, msg: "Lia bao quát để thả khung neo 3D..." };
 
-    const angleDiffDeg = (a, b) => ((a - b + 540) % 360) - 180;
+    const normalizeDeg = (deg) => ((deg % 360) + 360) % 360;
+    const angleDiffDeg = (target, current) => ((normalizeDeg(target) - normalizeDeg(current) + 540) % 360) - 180;
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const lerpAngleDeg = (current, target, t) => normalizeDeg(current + angleDiffDeg(target, current) * t);
 
     function getEffectiveYaw() {
-      return sensor.hasCompass && sensor.yaw !== null ? sensor.yaw : (virtualYaw + flowYawOffset);
+      if (sensor.hasCompass && sensor.yaw !== null) {
+        return normalizeDeg(smoothedSensor.yaw + flowYawOffset * 0.25);
+      }
+      return normalizeDeg(virtualYaw + flowYawOffset);
     }
     function getEffectivePitch() {
-      return (sensor.pitch ?? 90) + flowPitchOffset;
+      return smoothedSensor.pitch + flowPitchOffset;
     }
 
     function applyVisualTransforms() {
@@ -457,6 +463,8 @@
     function resetAnchors() {
       anchors = [];
       selectedAnchorId = null;
+      flowYawOffset = 0;
+      flowPitchOffset = 0;
       distState = "idle";
       distPill.classList.remove("visible", "ok");
       edgeArrows.classList.remove("visible");
@@ -483,7 +491,6 @@
 
     function updateOpticalFlow(lum) {
       if (!lastFrameLum) { lastFrameLum = lum; return; }
-      // Coarse center-strip shift fallback when compass is absent or noisy
       let bestDx = 0, bestErr = Infinity;
       for (let dx = -3; dx <= 3; dx++) {
         let err = 0, n = 0;
@@ -495,9 +502,12 @@
         err /= n;
         if (err < bestErr) { bestErr = err; bestDx = dx; }
       }
-      if (!sensor.hasCompass && bestErr < 26) {
-        flowYawOffset -= bestDx * 0.65;
-        virtualYaw += bestDx * 0.35;
+      if (sensor.hasCompass) {
+        flowYawOffset = lerp(flowYawOffset, 0, 0.18);
+        flowPitchOffset = lerp(flowPitchOffset, 0, 0.18);
+      } else if (bestErr < 26) {
+        flowYawOffset -= bestDx * 0.55;
+        virtualYaw = normalizeDeg(virtualYaw + bestDx * 0.32);
       }
       lastFrameLum = lum;
     }
@@ -524,18 +534,20 @@
       const targetSpan = candidate.preset === "fullbody" ? 0.76 : candidate.preset === "portrait" ? 0.56 : 0.66;
       const newAnchor = {
         id: "a_" + now.toFixed(0) + "_" + Math.random().toString(36).slice(2, 5),
-        yaw, pitch, roll: sensor.roll,
+        yaw, pitch, roll: smoothedSensor.roll,
         preset: candidate.preset,
         score: candidate.score,
         zoomAtCapture: zoomLevel,
         targetSpan,
-        footRatio
+        footRatio,
+        renderX: null,
+        renderY: null,
+        renderScale: 1
       };
 
       if (anchors.length < MAX_ANCHORS) {
         anchors.push(newAnchor);
       } else {
-        // Replace lowest-scoring non-selected anchor if new one is clearly better
         let minIdx = -1, minScore = Infinity;
         anchors.forEach((a, i) => { if (a.id !== selectedAnchorId && a.score < minScore) { minScore = a.score; minIdx = i; } });
         if (minIdx >= 0 && candidate.score > minScore + 6) anchors[minIdx] = newAnchor;
@@ -608,7 +620,6 @@
             : `${dPitch > 0 ? "Ngửa" : "Cúi"} máy khớp Neo ${selected.score}đ.`;
           distState = "idle";
         } else {
-          // Distance guidance (1-hand quick glance) using zoom/subject span ratio
           const hasPerson = points && points.length >= 29 && (points[0]?.visibility ?? 0) > 0.45;
           let measuredSpan = zoomLevel / Math.max(1, selected.zoomAtCapture);
           if (hasPerson) {
@@ -634,12 +645,12 @@
     function updateArrowsFastEMA(rawArrows, now) {
       const hidden = !cameraStream || previewModal.classList.contains("open") || isCountingDown;
       if (hidden) { edgeArrows.classList.remove("visible"); distPill.classList.remove("visible"); return; }
-      const alpha = 0.78;
+      const alpha = 0.72;
       for (const k of Object.keys(ema)) ema[k] = alpha * (rawArrows[k] ? 1 : 0) + (1 - alpha) * ema[k];
-      if (now - lastArrowSwitch >= 85) {
+      if (now - lastArrowSwitch >= 95) {
         const isTilt = latestScan.guideKind === "tilt";
         for (const k of Object.keys(activeArrows)) {
-          activeArrows[k] = ema[k] > 0.42;
+          activeArrows[k] = ema[k] > 0.45;
           arrowEls[k].classList.toggle("on", activeArrows[k]);
           arrowEls[k].classList.toggle("tilt-mode", isTilt);
         }
@@ -659,10 +670,24 @@
     function draw3DAnchorBox(a, isSelected, w, h) {
       const dYaw = angleDiffDeg(a.yaw, getEffectiveYaw());
       const dPitch = a.pitch - getEffectivePitch();
-      const px = w * 0.5 + (dYaw / 46) * w;
-      const py = h * 0.56 + (dPitch / 38) * h;
+      const targetX = w * 0.5 + (dYaw / 46) * w;
+      const targetY = h * 0.56 + (dPitch / 38) * h;
+      const targetScale = Math.max(0.62, Math.min(1.35, zoomLevel / Math.max(1, a.zoomAtCapture)));
 
-      // Edge pin if outside viewport
+      if (a.renderX === null) {
+        a.renderX = targetX;
+        a.renderY = targetY;
+        a.renderScale = targetScale;
+      } else {
+        const posAlpha = Math.abs(targetX - a.renderX) > 120 ? 0.52 : 0.28;
+        a.renderX = lerp(a.renderX, targetX, posAlpha);
+        a.renderY = lerp(a.renderY, targetY, posAlpha);
+        a.renderScale = lerp(a.renderScale, targetScale, 0.22);
+      }
+
+      const px = a.renderX;
+      const py = a.renderY;
+
       if (px < 16 || px > w - 16 || py < 30 || py > h - 120) {
         const clampedX = Math.max(24, Math.min(w - 24, px));
         const clampedY = Math.max(66, Math.min(h - 155, py));
@@ -675,17 +700,15 @@
         return;
       }
 
-      const scaleFactor = Math.max(0.62, Math.min(1.35, zoomLevel / Math.max(1, a.zoomAtCapture)));
-      const boxW = Math.min(w * 0.42, w * 0.28 * scaleFactor);
-      const boxH = Math.min(h * 0.62, h * (a.preset === "portrait" ? 0.42 : 0.56) * scaleFactor);
-      const tiltRad = (-sensor.roll * Math.PI) / 180;
-      const depthSkew = Math.max(-14, Math.min(14, (sensor.pitch - 90) * 0.35));
+      const boxW = Math.min(w * 0.42, w * 0.28 * a.renderScale);
+      const boxH = Math.min(h * 0.62, h * (a.preset === "portrait" ? 0.42 : 0.56) * a.renderScale);
+      const tiltRad = (-smoothedSensor.roll * Math.PI) / 180;
+      const depthSkew = Math.max(-14, Math.min(14, (smoothedSensor.pitch - 90) * 0.35));
 
       ctx.save();
       ctx.translate(px, py);
       ctx.rotate(tiltRad);
 
-      // 3D ground footprint polygon
       ctx.fillStyle = isSelected ? "rgba(183, 243, 107, 0.16)" : "rgba(255, 214, 10, 0.08)";
       ctx.strokeStyle = isSelected ? "#b7f36b" : "rgba(255, 214, 10, 0.72)";
       ctx.lineWidth = isSelected ? 2.6 : 1.5;
@@ -695,7 +718,6 @@
       ctx.moveTo(x0, y0); ctx.lineTo(x0 + boxW, y0); ctx.lineTo(x0 + boxW, 0); ctx.lineTo(x0, 0); ctx.closePath();
       ctx.fill(); ctx.stroke();
 
-      // 3D back-face perspective lines
       ctx.setLineDash([4, 4]);
       ctx.beginPath();
       ctx.moveTo(x0, y0); ctx.lineTo(x0 + depthSkew, y0 - 16);
@@ -704,7 +726,6 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Target ghost box for distance feedback (+TIẾN / -LÙI)
       if (isSelected && distState !== "idle") {
         const ghostScale = distState === "near" ? 1.18 : distState === "far" ? 0.84 : 1.0;
         const gw = boxW * ghostScale, gh = boxH * ghostScale;
@@ -716,7 +737,6 @@
         ctx.restore();
       }
 
-      // Label tag
       ctx.fillStyle = isSelected ? "#b7f36b" : "#ffd60a";
       ctx.fillRect(x0, y0 - 20, 82, 18);
       ctx.fillStyle = "#000"; ctx.font = "800 10px -apple-system, sans-serif";
@@ -811,11 +831,33 @@
 
     function handleOrientation(e) {
       if (!cameraStream) return;
-      const roll = Math.round(e.gamma || 0), pitch = Math.round(e.beta ?? 90);
-      const yaw = typeof e.webkitCompassHeading === "number" && e.webkitCompassHeading >= 0 ? e.webkitCompassHeading : (typeof e.alpha === "number" ? e.alpha : null);
-      sensor = { yaw, pitch, roll, levelOk: Math.abs(roll) <= 4, hasCompass: yaw !== null };
+      const rawRoll = Number(e.gamma || 0);
+      const rawPitch = Number(e.beta ?? 90);
+      const rawYaw = typeof e.webkitCompassHeading === "number" && e.webkitCompassHeading >= 0
+        ? normalizeDeg(e.webkitCompassHeading)
+        : (typeof e.alpha === "number" ? normalizeDeg(e.alpha) : null);
+
+      if (!smoothedSensor.initialized) {
+        smoothedSensor.yaw = rawYaw ?? 0;
+        smoothedSensor.pitch = rawPitch;
+        smoothedSensor.roll = rawRoll;
+        smoothedSensor.initialized = true;
+      } else {
+        if (rawYaw !== null) {
+          const deltaYaw = Math.abs(angleDiffDeg(rawYaw, smoothedSensor.yaw));
+          const yawAlpha = deltaYaw > 25 ? 0.55 : 0.28;
+          smoothedSensor.yaw = lerpAngleDeg(smoothedSensor.yaw, rawYaw, yawAlpha);
+        }
+        if (Math.abs(rawPitch - smoothedSensor.pitch) > 1.2) smoothedSensor.pitch = lerp(smoothedSensor.pitch, rawPitch, 0.25);
+        if (Math.abs(rawRoll - smoothedSensor.roll) > 1.2) smoothedSensor.roll = lerp(smoothedSensor.roll, rawRoll, 0.28);
+      }
+
+      const roll = Math.round(smoothedSensor.roll);
+      const pitch = Math.round(smoothedSensor.pitch);
+      const levelOk = Math.abs(roll) <= 4;
+      sensor = { yaw: rawYaw, pitch, roll, levelOk, hasCompass: rawYaw !== null };
       levelerBar.style.transform = `rotate(${-Math.max(-45, Math.min(45, roll))}deg)`;
-      leveler.classList.toggle("level", sensor.levelOk);
+      leveler.classList.toggle("level", levelOk);
     }
 
     async function loadPoseAI() {
@@ -842,6 +884,7 @@
       if (!navigator.mediaDevices?.getUserMedia) { updateCameraStatus("HTTPS", "error"); return; }
       try {
         startBtn.disabled = true;
+        smoothedSensor.initialized = false;
         await enableOrientationSensor();
         cameraStream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: facingMode }, width: { ideal: 1280 }, height: { ideal: 960 } } });
         videoTrack = cameraStream.getVideoTracks()[0] || null;
@@ -910,7 +953,6 @@
       const a = document.createElement("a"); a.href = currentPhoto; a.download = `FRAME-AI-${Date.now()}.jpg`; document.body.appendChild(a); a.click(); a.remove();
     }
 
-    // Tap anchor box to select
     canvas.style.pointerEvents = "auto";
     canvas.addEventListener("click", (e) => {
       const r = canvas.getBoundingClientRect();
@@ -923,7 +965,6 @@
       }
     });
 
-    // Pinch-to-zoom
     let pinchStartDist = 0, pinchStartZoom = 1;
     cameraView.addEventListener("touchstart", (e) => {
       if (e.touches.length === 2) { pinchStartDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); pinchStartZoom = zoomLevel; }
