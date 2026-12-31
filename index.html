@@ -1,1045 +1,247 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#000000">
-  <title>FRAME AI - Trợ lý chụp ảnh iPhone</title>
-
-  <style>
-    :root {
-      --bg: #000000;
-      --text: #ffffff;
-      --muted: rgba(255, 255, 255, 0.65);
-      --ios-yellow: #ffd60a;
-      --accent: #b7f36b;
-      --danger: #ff453a;
-      --glass: rgba(22, 22, 26, 0.82);
-      --glass-border: rgba(255, 255, 255, 0.16);
-    }
-
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
-    html, body { margin: 0; padding: 0; width: 100%; height: 100dvh; overflow: hidden; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-    button { border: 0; background: none; color: inherit; cursor: pointer; font: inherit; outline: none; }
-
-    .app { position: relative; width: 100%; height: 100dvh; display: flex; flex-direction: column; background: #000; }
-
-    /* TOP BAR */
-    .top-bar { position: relative; z-index: 25; display: flex; align-items: center; justify-content: space-between; padding: max(env(safe-area-inset-top), 8px) 10px 6px; background: linear-gradient(to bottom, rgba(0,0,0,0.92), rgba(0,0,0,0)); gap: 6px; }
-    .top-group { display: flex; align-items: center; gap: 5px; }
-    .icon-btn { height: 32px; padding: 0 9px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.16); backdrop-filter: blur(12px); font-size: 10px; font-weight: 800; white-space: nowrap; transition: transform 0.12s ease, background 0.18s ease, color 0.18s ease; }
-    .icon-btn:active { transform: scale(0.92); }
-    .icon-btn.active { background: var(--ios-yellow); color: #000; }
-    .icon-btn.ai-opt { background: rgba(183, 243, 107, 0.22); color: var(--accent); border: 1px solid rgba(183, 243, 107, 0.55); }
-    .icon-btn.ai-opt.running { background: var(--accent); color: #000; }
-    .icon-btn:disabled { opacity: 0.35; pointer-events: none; }
-
-    .status-pill { display: flex; align-items: center; gap: 5px; padding: 5px 8px; border-radius: 999px; background: rgba(20, 20, 22, 0.85); border: 1px solid var(--glass-border); font-size: 10px; font-weight: 600; min-width: 0; overflow: hidden; }
-    .status-pill span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #8e8e93; flex-shrink: 0; }
-    .status-dot.active { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
-    .status-dot.error { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
-
-    /* VIEWFINDER */
-    .camera-view { position: relative; flex: 1; width: 100%; overflow: hidden; background: #000; touch-action: none; }
-    .zoom-stage { position: absolute; inset: 0; transform-origin: center center; will-change: transform; }
-    #camera { width: 100%; height: 100%; object-fit: cover; display: none; background: #000; }
-    #camera.mirrored { transform: scaleX(-1); }
-    #aiCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 6; }
-
-    /* 8-directional guidance arrows */
-    .edge-arrows { position: absolute; inset: 0; z-index: 15; pointer-events: none; display: none; }
-    .edge-arrows.visible { display: block; }
-    .edge-arrow { position: absolute; width: 38px; height: 38px; border-radius: 50%; display: none; align-items: center; justify-content: center; font-size: 18px; font-weight: 900; color: #000; background: var(--ios-yellow); border: 2px solid rgba(0,0,0,0.28); box-shadow: 0 4px 16px rgba(0,0,0,0.65); }
-    .edge-arrow.tilt-mode { background: #fff; border: 2.5px dashed var(--ios-yellow); color: #111; }
-    .edge-arrow.on { display: flex; }
-
-    .arrow-left  { left: 8px;  top: calc(50% - 19px); animation: pL 0.85s ease-in-out infinite; }
-    .arrow-right { right: 8px; top: calc(50% - 19px); animation: pR 0.85s ease-in-out infinite; }
-    .arrow-up    { top: 48px; left: calc(50% - 19px); animation: pU 0.85s ease-in-out infinite; }
-    .arrow-down  { bottom: 146px; left: calc(50% - 19px); animation: pD 0.85s ease-in-out infinite; }
-    .arrow-tl    { top: 48px; left: 8px; animation: pTL 0.85s ease-in-out infinite; }
-    .arrow-tr    { top: 48px; right: 8px; animation: pTR 0.85s ease-in-out infinite; }
-    .arrow-bl    { bottom: 146px; left: 8px; animation: pBL 0.85s ease-in-out infinite; }
-    .arrow-br    { bottom: 146px; right: 8px; animation: pBR 0.85s ease-in-out infinite; }
-
-    @keyframes pL  { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-6px,0)} }
-    @keyframes pR  { 0%,100%{transform:translate(0,0)} 50%{transform:translate(6px,0)} }
-    @keyframes pU  { 0%,100%{transform:translate(0,0)} 50%{transform:translate(0,-6px)} }
-    @keyframes pD  { 0%,100%{transform:translate(0,0)} 50%{transform:translate(0,6px)} }
-    @keyframes pTL { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-5px,-5px)} }
-    @keyframes pTR { 0%,100%{transform:translate(0,0)} 50%{transform:translate(5px,-5px)} }
-    @keyframes pBL { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-5px,5px)} }
-    @keyframes pBR { 0%,100%{transform:translate(0,0)} 50%{transform:translate(5px,5px)} }
-
-    /* Leveler */
-    .leveler { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 124px; height: 2px; z-index: 7; pointer-events: none; display: none; align-items: center; justify-content: center; }
-    .leveler.visible { display: flex; }
-    .leveler-ref { position: absolute; left: 0; right: 0; height: 1px; background: rgba(255, 255, 255, 0.35); }
-    .leveler-bar { position: absolute; left: 20px; right: 20px; height: 2px; border-radius: 2px; background: #fff; }
-    .leveler.level .leveler-bar { background: var(--ios-yellow); }
-
-    /* HUD */
-    .hud-badges { position: absolute; top: 8px; left: 10px; right: 10px; z-index: 16; display: flex; justify-content: space-between; gap: 6px; pointer-events: none; }
-    .hud-chip { padding: 5px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 700; background: rgba(15, 15, 18, 0.84); border: 1px solid rgba(255, 255, 255, 0.18); backdrop-filter: blur(10px); white-space: nowrap; }
-    .hud-chip.interactive { pointer-events: auto; cursor: pointer; border-color: var(--ios-yellow); color: var(--ios-yellow); }
-    .hud-chip.ok { border-color: rgba(183, 243, 107, 0.7); color: var(--accent); }
-    .hud-chip.warn { border-color: rgba(255, 214, 10, 0.75); color: var(--ios-yellow); }
-    .hud-chip.bad { border-color: rgba(255, 69, 58, 0.75); color: var(--danger); }
-
-    /* Exposure Slider Drawer */
-    .ev-drawer { position: absolute; right: 10px; top: 46px; z-index: 24; display: none; flex-direction: column; align-items: center; gap: 8px; padding: 10px 8px; border-radius: 16px; background: rgba(18, 18, 22, 0.94); border: 1px solid var(--glass-border); backdrop-filter: blur(16px); }
-    .ev-drawer.open { display: flex; }
-    .ev-value { font-size: 10.5px; font-weight: 800; color: var(--ios-yellow); }
-    .ev-slider { writing-mode: vertical-lr; direction: rtl; width: 24px; height: 120px; accent-color: var(--ios-yellow); cursor: pointer; }
-    .ev-reset { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: rgba(255,255,255,0.18); color: #fff; }
-
-    /* Distance Pill */
-    .dist-pill { position: absolute; top: 46px; left: 50%; transform: translateX(-50%); z-index: 18; display: none; padding: 5px 12px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: 0.4px; pointer-events: none; background: rgba(15, 15, 18, 0.88); border: 1.5px solid var(--ios-yellow); color: var(--ios-yellow); }
-    .dist-pill.visible { display: block; }
-    .dist-pill.ok { border-color: var(--accent); color: var(--accent); }
-
-    .countdown-overlay { position: absolute; inset: 0; z-index: 17; display: none; align-items: center; justify-content: center; font-size: 96px; font-weight: 800; color: var(--ios-yellow); text-shadow: 0 4px 24px rgba(0,0,0,0.7); pointer-events: none; }
-    .countdown-overlay.visible { display: flex; }
-    .flash-overlay { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 19; }
-    .flash-overlay.flash { animation: shutterFlash 0.22s ease-out; }
-    @keyframes shutterFlash { 0% { opacity: 0.9; } 100% { opacity: 0; } }
-
-    .camera-placeholder { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 28px; background: radial-gradient(circle at center, #1c1c1e 0%, #000000 75%); }
-    .brand-mark { font-size: 30px; font-weight: 800; letter-spacing: 3px; margin-bottom: 10px; }
-    .brand-mark span { color: var(--ios-yellow); }
-    .camera-placeholder p { color: var(--muted); font-size: 14px; line-height: 1.5; margin: 0 0 22px; max-width: 320px; }
-    .start-pill-btn { background: var(--ios-yellow); color: #000; font-weight: 700; font-size: 15px; padding: 13px 30px; border-radius: 999px; }
-
-    /* Coach Card */
-    .coach-overlay { position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 12; display: none; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 16px; background: var(--glass); border: 1px solid var(--glass-border); backdrop-filter: blur(18px); }
-    .coach-overlay.visible { display: flex; }
-    .coach-overlay.good { border-color: rgba(183, 243, 107, 0.82); background: rgba(20, 34, 14, 0.84); }
-    .coach-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .coach-badge { font-size: 10px; font-weight: 800; color: #000; background: var(--ios-yellow); padding: 3px 8px; border-radius: 7px; }
-    .coach-overlay.good .coach-badge { background: var(--accent); }
-    .coach-meta { font-size: 11px; font-weight: 700; color: var(--ios-yellow); }
-    .coach-overlay.good .coach-meta { color: var(--accent); }
-    .pose-cycle-btn { padding: 3px 9px; border-radius: 999px; background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.22); font-size: 10.5px; font-weight: 700; color: var(--ios-yellow); }
-    #coachMessage { margin: 0; font-size: 12.5px; line-height: 1.34; color: #fff; font-weight: 600; }
-    #poseTitleLine { margin: 0; font-size: 11.3px; line-height: 1.32; color: var(--accent); font-weight: 700; }
-    #coachSub { margin: 0; font-size: 11px; line-height: 1.32; color: var(--muted); }
-
-    /* Model-friendly clean view */
-    .app.model-view .hud-badges,
-    .app.model-view .coach-overlay,
-    .app.model-view .leveler,
-    .app.model-view .status-pill { display: none !important; }
-
-    /* BOTTOM CONTROLS */
-    .bottom-panel { position: relative; z-index: 25; background: #000; padding: 8px 14px max(env(safe-area-inset-bottom), 14px); display: flex; flex-direction: column; align-items: center; gap: 8px; }
-    .zoom-strip { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; }
-    .zoom-btn { font-size: 11px; font-weight: 800; padding: 4px 12px; border-radius: 999px; background: rgba(255,255,255,0.16); color: #fff; }
-    .zoom-btn.active { background: var(--accent); color: #000; }
-
-    .mode-strip { display: flex; align-items: center; justify-content: center; gap: 5px; flex-wrap: wrap; }
-    .mode-btn { font-size: 10.5px; font-weight: 700; letter-spacing: 0.4px; color: var(--muted); padding: 4px 8px; border-radius: 999px; }
-    .mode-btn.active { color: #000; background: var(--ios-yellow); }
-
-    .shutter-row { width: 100%; max-width: 360px; display: flex; align-items: center; justify-content: space-between; }
-    .thumb-btn { width: 50px; height: 50px; border-radius: 10px; overflow: hidden; background: #1c1c1e; border: 1px solid rgba(255, 255, 255, 0.22); display: flex; align-items: center; justify-content: center; }
-    .thumb-btn img { width: 100%; height: 100%; object-fit: cover; display: none; }
-    .thumb-btn .thumb-placeholder { color: rgba(255, 255, 255, 0.35); }
-    .shutter-outer { width: 72px; height: 72px; border-radius: 50%; border: 4px solid #fff; padding: 4px; display: flex; align-items: center; justify-content: center; }
-    .shutter-outer.ready { border-color: var(--accent); }
-    .shutter-outer:disabled { opacity: 0.35; pointer-events: none; }
-    .shutter-inner { width: 100%; height: 100%; border-radius: 50%; background: #fff; }
-    .shutter-outer:active .shutter-inner { transform: scale(0.86); }
-    .flip-btn { width: 50px; height: 50px; border-radius: 50%; background: rgba(255, 255, 255, 0.14); display: flex; align-items: center; justify-content: center; }
-    .flip-btn:disabled { opacity: 0.35; pointer-events: none; }
-
-    /* PREVIEW MODAL */
-    .preview-modal { position: fixed; inset: 0; z-index: 100; background: #000; display: none; flex-direction: column; }
-    .preview-modal.open { display: flex; }
-    .preview-top { padding: max(env(safe-area-inset-top), 14px) 16px 12px; display: flex; align-items: center; justify-content: space-between; font-size: 16px; font-weight: 600; }
-    .preview-body { flex: 1; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 8px; }
-    .preview-body img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 12px; }
-    .preview-bottom { padding: 14px 18px max(env(safe-area-inset-bottom), 20px); display: flex; gap: 10px; background: rgba(0, 0, 0, 0.92); }
-    .action-btn { flex: 1; height: 50px; border-radius: 14px; font-weight: 700; font-size: 14.5px; }
-    .action-secondary { background: #2c2c2e; color: #fff; }
-    .action-primary { background: var(--ios-yellow); color: #000; }
-    .top-bar .icon-btn { height: 40px; min-width: 40px; font-size: 12px; }
-    .status-pill { margin-left: auto; }
-    .menu { position: absolute; right: 10px; top: calc(100% + 2px); display: none; flex-direction: column; gap: 6px; padding: 8px; border-radius: 16px; background: rgba(18,18,22,.96); }
-    .menu.open { display: flex; }
-    .coach-overlay:not(.open) #poseTitleLine, .coach-overlay:not(.open) #coachSub, .coach-overlay:not(.open) .pose-cycle-btn, .coach-overlay:not(.open) .coach-badge { display: none; }
-    .coach-overlay { cursor: pointer; padding: 8px 12px; }
-    .coach-overlay:not(.open) { flex-direction: row-reverse; align-items: center; justify-content: space-between; }
-    .coach-overlay:not(.open) #coachMessage { flex: 1; }
-    .arrow-down, .arrow-bl, .arrow-br { bottom: 80px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FRAME AI – Tìm góc đẹp</title>
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#000;color:#fff;font-family:system-ui,sans-serif;overflow:hidden}
+body{display:flex;flex-direction:column;height:100dvh}
+#view{position:relative;flex:1;overflow:hidden}
+video,canvas.ov,#ghost,#result{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#ghost{opacity:.35;display:none;pointer-events:none}
+#result{object-fit:contain;background:#000;display:none}
+#msg{position:absolute;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;padding:10px 14px;border-radius:14px;background:#000b;font-weight:700;text-align:center;z-index:2}
+#msg.ok{background:#b7f36b;color:#000}
+#cands{position:absolute;bottom:8px;left:8px;right:8px;display:flex;gap:8px;justify-content:center;z-index:2}
+#cands button{width:31%;padding:0;overflow:hidden;background:#111;color:#fff;border:2px solid #ffd60a;border-radius:12px;font-size:11px}
+#cands img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
+#bar{display:flex;gap:8px;padding:12px 12px max(14px,env(safe-area-inset-bottom));justify-content:center}
+#bar button{flex:1;min-height:52px;border:0;border-radius:14px;background:#2c2c2e;color:#fff;font-size:15px;font-weight:700}
+#bar button.main{background:#ffd60a;color:#000}
+[hidden]{display:none!important}
+</style>
 </head>
-
 <body>
-  <main class="app" id="appRoot">
-    <header class="top-bar">
-      <div class="top-group">
-        <button class="icon-btn active" id="gridBtn" title="Lưới 3x3">3x3</button>
-        <button class="icon-btn" id="pinBtn" title="Ghim đế tại góc nhìn hiện tại">+ ĐẾ</button>
-              </div>
+<div id="view">
+  <video id="cam" playsinline muted></video>
+  <img id="ghost" alt="">
+  <canvas class="ov" id="ov"></canvas>
+  <img id="result" alt="Ảnh vừa chụp">
+  <div id="msg">Đứng tại chỗ định chụp, rồi bấm Bắt đầu.</div>
+  <div id="cands"></div>
+</div>
+<div id="bar">
+  <button id="b2" hidden></button>
+  <button id="b1" class="main">Bắt đầu</button>
+</div>
 
-      <div class="status-pill">
-        <span class="status-dot" id="cameraDot"></span>
-        <span id="cameraStatus">Tắt</span>
-      </div>
+<script type="module">
+const $ = id => document.getElementById(id);
+const cam = $("cam"), ov = $("ov"), g = ov.getContext("2d"), ghost = $("ghost");
+const small = document.createElement("canvas"); small.width = 72; small.height = 96;
+const sg = small.getContext("2d", { willReadFrequently: true });
+let phase = "idle", pose = null, detector = null, photo = null;
+let dir = null, lastDir = null, speed = 0;      // hướng ống kính (độ)
+let cands = [], target = null, lastTick = 0, swept = new Set(), aligned = 0;
 
-      <button class="icon-btn" id="menuBtn" aria-label="Thêm">⋯</button>
-      <div class="menu" id="menu">
-        <button class="icon-btn" id="rescanBtn">Quét lại</button>
-        <button class="icon-btn" id="aiOptBtn">Cân sáng</button>
-        <button class="icon-btn" id="modelViewBtn">Chế độ mẫu</button>
-        <button class="icon-btn" id="stopBtn" disabled>Tắt camera</button>
-      </div>
-    </header>
+const diff = (a, b) => ((a - b + 540) % 360) - 180;
+const say = (t, ok = false) => { $("msg").textContent = t; $("msg").classList.toggle("ok", ok); };
+function buttons(main, second) {
+  $("b1").textContent = main; $("b2").hidden = !second; $("b2").textContent = second || "";
+}
 
-    <section class="camera-view" id="cameraView">
-      <div class="zoom-stage" id="zoomStage">
-        <video id="camera" autoplay playsinline muted></video>
-      </div>
-      <canvas id="aiCanvas"></canvas>
+// Tính hướng camera sau từ ma trận xoay, ổn định cả khi cầm máy thẳng đứng
+function onOrient(e) {
+  if (e.beta == null) return;
+  const r = Math.PI / 180, a = (e.alpha || 0) * r, b = e.beta * r, c = (e.gamma || 0) * r;
+  const x = -(Math.cos(a) * Math.sin(c) + Math.sin(a) * Math.sin(b) * Math.cos(c));
+  const y = -(Math.sin(a) * Math.sin(c) - Math.cos(a) * Math.sin(b) * Math.cos(c));
+  const z = -Math.cos(b) * Math.cos(c);
+  const now = performance.now();
+  const d = { yaw: Math.atan2(x, y) / r, pitch: Math.asin(Math.max(-1, Math.min(1, z))) / r,
+    roll: Math.atan2(-Math.cos(b) * Math.sin(c), Math.sin(b)) / r, t: now };
+  if (lastDir && now > lastDir.t)
+    speed = 0.7 * speed + 0.3 * Math.hypot(diff(d.yaw, lastDir.yaw), d.pitch - lastDir.pitch) * 1000 / (now - lastDir.t);
+  lastDir = dir = d;
+}
 
-      <div class="edge-arrows" id="edgeArrows">
-        <div class="edge-arrow arrow-left"  id="arrowLeft">←</div>
-        <div class="edge-arrow arrow-right" id="arrowRight">→</div>
-        <div class="edge-arrow arrow-up"    id="arrowUp">↑</div>
-        <div class="edge-arrow arrow-down"  id="arrowDown">↓</div>
-        <div class="edge-arrow arrow-tl"    id="arrowTL">↖</div>
-        <div class="edge-arrow arrow-tr"    id="arrowTR">↗</div>
-        <div class="edge-arrow arrow-bl"    id="arrowBL">↙</div>
-        <div class="edge-arrow arrow-br"    id="arrowBR">↘</div>
-      </div>
+async function loadAI() {
+  try {
+    const base = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.32";
+    const v = await import(base + "/+esm");
+    const files = await v.FilesetResolver.forVisionTasks(base + "/wasm");
+    const m = "https://storage.googleapis.com/mediapipe-models/";
+    detector = await v.ObjectDetector.createFromOptions(files, { scoreThreshold: 0.35,
+      baseOptions: { modelAssetPath: m + "object_detector/efficientdet_lite0/float16/1/efficientdet_lite0.tflite" } });
+    pose = await v.PoseLandmarker.createFromOptions(files, {
+      baseOptions: { modelAssetPath: m + "pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task" } });
+  } catch { say("Không tải được AI. Vẫn chấm được sáng và bố cục."); }
+}
 
-      <div class="leveler" id="leveler">
-        <div class="leveler-ref"></div>
-        <div class="leveler-bar" id="levelerBar"></div>
-      </div>
+async function start() {
+  try {
+    // iPhone chỉ cho xin quyền cảm biến ngay sau cú chạm
+    if (window.DeviceOrientationEvent?.requestPermission) await DeviceOrientationEvent.requestPermission();
+    addEventListener("deviceorientation", onOrient);
+    cam.srcObject = await navigator.mediaDevices.getUserMedia({ audio: false,
+      video: { facingMode: "environment", width: { ideal: 4032 }, height: { ideal: 3024 } } });
+    await cam.play();
+    loadAI(); scan(); requestAnimationFrame(loop);
+  } catch { say("Không mở được camera. Cần HTTPS hoặc localhost và cho phép quyền."); }
+}
 
-      <div class="hud-badges" id="hudBadges">
-        <div class="hud-chip interactive" id="lightChip" title="Chạm để kéo sáng">☀ 0.0</div>
-        <div class="hud-chip" id="anchorCountChip">Đế 0/3</div>
-        <div class="hud-chip" id="presetChip">Đùi+</div>
-      </div>
+// Phần video đang hiện trên màn hình: ảnh lưu sẽ đúng như khung xem
+function crop() {
+  const vw = cam.videoWidth, vh = cam.videoHeight, k = Math.max(ov.clientWidth / vw, ov.clientHeight / vh);
+  const sw = ov.clientWidth / k, sh = ov.clientHeight / k;
+  return { sx: (vw - sw) / 2, sy: (vh - sh) / 2, sw, sh };
+}
+function grab(width) {
+  const s = crop(), c = document.createElement("canvas");
+  c.width = Math.round(width || s.sw); c.height = Math.round(c.width * s.sh / s.sw);
+  c.getContext("2d").drawImage(cam, s.sx, s.sy, s.sw, s.sh, 0, 0, c.width, c.height);
+  return c;
+}
 
-      <div class="dist-pill" id="distPill">+TIẾN</div>
+function scan() {
+  phase = "scan"; cands = []; target = null; swept.clear();
+  $("cands").innerHTML = ""; ghost.style.display = $("result").style.display = "none";
+  buttons("Xem góc đẹp");
+  say("Lia máy thật chậm quanh bạn.");
+}
 
-      <div class="ev-drawer" id="evDrawer">
-        <span class="ev-value" id="evValue">0.0</span>
-        <input class="ev-slider" id="evSlider" type="range" min="-2" max="2" step="0.2" value="0">
-        <button class="ev-reset" id="evResetBtn" type="button">0</button>
-      </div>
+// Chấm điểm một khung hình (0–100) và chọn chỗ đứng cho mẫu
+function rate() {
+  const s = crop(), W = 72, H = 96;
+  sg.drawImage(cam, s.sx, s.sy, s.sw, s.sh, 0, 0, W, H);
+  const p = sg.getImageData(0, 0, W, H).data, L = [];
+  let sum = 0, clip = 0, top = 0, color = 0;
+  for (let i = 0; i < W * H; i++) {
+    const R = p[i * 4], G = p[i * 4 + 1], B = p[i * 4 + 2], l = .299 * R + .587 * G + .114 * B;
+    L.push(l); sum += l; if (l > 248 || l < 8) clip++; if (i < W * H / 3) top += l;
+    color += Math.max(R, G, B) - Math.min(R, G, B);
+  }
+  const mean = sum / (W * H); top /= W * H / 3; clip /= W * H; color /= W * H;
+  // Cột nào ít rối và đủ sáng nhất thì cho mẫu đứng
+  const spots = [1 / 3, .5, 2 / 3].map(x => {
+    let edge = 0, light = 0, n = 0;
+    for (let y = 26; y < 84; y++) for (let i = Math.round(x * W) - 11; i < Math.round(x * W) + 11; i++) {
+      const k = y * W + i; edge += Math.abs(L[k + 1] - L[k]) + Math.abs(L[k + W] - L[k]); light += L[k]; n++;
+    }
+    return { x, edge: edge / n, light: light / n };
+  });
+  const spot = spots.sort((a, b) => (a.edge - a.light * .08) - (b.edge - b.light * .08))[0];
+  const bad = (detector?.detect(grab(320)).detections || []).filter(d => {
+    const b = d.boundingBox, cx = (b.originX + b.width / 2) / 320;
+    return Math.abs(cx - spot.x) < .25 || d.categories[0].categoryName === "person";
+  }).length;
+  const backlight = Math.max(0, top - spot.light - 40), roll = Math.abs(dir?.roll || 0);
+  let score = 100 - Math.abs(mean - 130) * .35 - clip * 90 - backlight * .4
+    - Math.max(0, spot.edge - 12) * 1.3 - bad * 12 - Math.max(0, roll - 3) * 1.5 + Math.min(10, color / 8) - 8;
+  score = Math.round(Math.max(0, Math.min(100, score)));
+  const why = bad ? "Có vật chen" : backlight ? "Hơi ngược sáng" : spot.edge < 14 ? "Nền thoáng" : "Sáng ổn";
+  return { score, spot: spot.x, why };
+}
 
-      <div class="flash-overlay" id="flashOverlay"></div>
+function collect() {
+  if (speed > 25) return say("Lia chậm lại để ảnh không nhoè.");
+  const c = { ...rate(), dir: dir && { ...dir } };
+  if (dir) swept.add(Math.round(dir.yaw / 20));
+  const near = cands.findIndex(o => !c.dir || !o.dir || Math.abs(diff(c.dir.yaw, o.dir.yaw)) < 25);
+  if (near >= 0) { if (c.score > cands[near].score) cands[near] = { ...c, img: grab(480).toDataURL("image/jpeg", .7) }; }
+  else cands.push({ ...c, img: grab(480).toDataURL("image/jpeg", .7) });
+  cands.sort((a, b) => b.score - a.score).splice(3);
+  say(`Đang quét ${Math.min(360, swept.size * 20)}° • điểm cao nhất ${cands[0].score}`);
+}
 
-      <div class="camera-placeholder" id="cameraPlaceholder">
-        <div class="brand-mark">FRAME <span>AI</span></div>
-        <p>
-          Canh người theo khung. Với ảnh toàn thân, đế định hướng ghi nhớ hướng máy, nên hãy đứng yên một chỗ khi lia.
-        </p>
-        <button class="start-pill-btn" id="startBtn">Bật Camera</button>
-      </div>
-
-      <div class="coach-overlay" id="coachOverlay">
-        <div class="coach-top">
-          <div style="display:flex;align-items:center;gap:6px;">
-            <span class="coach-badge" id="coachBadge">Đế</span>
-            <span class="coach-meta" id="coachMeta">0/3 đế</span>
-          </div>
-          <button class="pose-cycle-btn" id="changePoseBtn" type="button">Đổi dáng</button>
-        </div>
-        <p id="coachMessage">Đặt đế vào vị trí thực tế — lia đi sẽ khuất theo địa hình.</p>
-        <p id="poseTitleLine"></p>
-        <p id="coachSub"></p>
-      </div>
-    </section>
-
-    <footer class="bottom-panel">
-      <div class="zoom-strip" id="zoomStrip">
-        <button class="zoom-btn active" data-zoom="1">1x</button>
-        <button class="zoom-btn" data-zoom="1.5">1.5x</button>
-        <button class="zoom-btn" data-zoom="2">2x</button>
-        <button class="zoom-btn" data-zoom="3">3x</button>
-      </div>
-
-      <div class="mode-strip" id="modeStrip">
-        <button class="mode-btn active" data-mode="auto">TỰ ĐỘNG</button>
-        <button class="mode-btn" data-mode="thigh">ĐÙI TRỞ LÊN</button>
-        <button class="mode-btn" data-mode="portrait">CHÂN DUNG</button>
-        <button class="mode-btn" data-mode="fullbody">TOÀN THÂN</button>
-        <button class="mode-btn" data-mode="horizon">CHÂN TRỜI</button>
-      </div>
-
-      <div class="shutter-row">
-        <button class="thumb-btn" id="thumbBtn" disabled>
-          <img id="thumbImg" alt="Ảnh nhỏ">
-          <svg class="thumb-placeholder" id="thumbPlaceholder" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <rect x="3" y="3" width="18" height="18" rx="3"/>
-            <circle cx="8.5" cy="8.5" r="1.5"/>
-            <path d="M21 15l-5-5L5 21"/>
-          </svg>
-        </button>
-
-        <button class="shutter-outer" id="captureBtn" aria-label="Chụp ảnh" disabled>
-          <div class="shutter-inner"></div>
-        </button>
-
-        <button class="flip-btn" id="switchBtn" aria-label="Đổi camera" disabled>
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M20 11a8 8 0 0 0-14.5-4.5L3 9"/>
-            <path d="M3 4v5h5"/>
-            <path d="M4 13a8 8 0 0 0 14.5 4.5L21 15"/>
-            <path d="M21 20v-5h-5"/>
-          </svg>
-        </button>
-      </div>
-    </footer>
-  </main>
-
-  <div class="preview-modal" id="previewModal">
-    <div class="preview-top">
-      <button id="closePreviewBtn" style="color: var(--ios-yellow);">Xong</button>
-      <span>Ảnh vừa chụp</span>
-      <span style="width: 40px;"></span>
-    </div>
-    <div class="preview-body">
-      <img id="previewImage" alt="Ảnh vừa chụp">
-    </div>
-    <div class="preview-bottom">
-      <button class="action-btn action-secondary" id="retakeBtn">Chụp lại</button>
-      <button class="action-btn action-primary" id="saveBtn">Lưu vào Ảnh</button>
-    </div>
-  </div>
-
-  <canvas id="lightCanvas" width="64" height="64" style="display:none;"></canvas>
-
-  <script type="module">
-    const MAX_ANCHORS = 3;
-    const appRoot = document.getElementById("appRoot");
-    const video = document.getElementById("camera");
-    const zoomStage = document.getElementById("zoomStage");
-    const cameraView = document.getElementById("cameraView");
-    const canvas = document.getElementById("aiCanvas");
-    const ctx = canvas.getContext("2d");
-    const lightCanvas = document.getElementById("lightCanvas");
-    const lightCtx = lightCanvas.getContext("2d", { willReadFrequently: true });
-
-    const startBtn = document.getElementById("startBtn");
-    const switchBtn = document.getElementById("switchBtn");
-    const stopBtn = document.getElementById("stopBtn");
-    const gridBtn = document.getElementById("gridBtn");
-    const pinBtn = document.getElementById("pinBtn");
-    const rescanBtn = document.getElementById("rescanBtn");
-    const aiOptBtn = document.getElementById("aiOptBtn");
-    const modelViewBtn = document.getElementById("modelViewBtn");
-    const changePoseBtn = document.getElementById("changePoseBtn");
-    const captureBtn = document.getElementById("captureBtn");
-    const modeBtns = document.querySelectorAll(".mode-btn");
-    const zoomBtns = document.querySelectorAll(".zoom-btn");
-
-    const edgeArrows = document.getElementById("edgeArrows");
-    const arrowEls = {
-      left: document.getElementById("arrowLeft"), right: document.getElementById("arrowRight"),
-      up: document.getElementById("arrowUp"), down: document.getElementById("arrowDown"),
-      tl: document.getElementById("arrowTL"), tr: document.getElementById("arrowTR"),
-      bl: document.getElementById("arrowBL"), br: document.getElementById("arrowBR")
+function showChoices() {
+  if (!cands.length) return say("Chưa có khung nào, lia thêm chút.");
+  phase = "choose"; buttons("Quét lại"); say("Chọn một góc bạn thích.");
+  $("cands").innerHTML = "";
+  cands.forEach((c, i) => {
+    const b = document.createElement("button");
+    b.innerHTML = `<img src="${c.img}" alt="">${i ? "" : "★ "}${c.score}đ<br>${c.why}`;
+    b.onclick = () => {
+      target = c; phase = "align"; aligned = 0; $("cands").innerHTML = "";
+      ghost.src = c.img; ghost.style.display = "block"; buttons("Đã khớp góc", "Quét lại");
     };
-
-    const leveler = document.getElementById("leveler");
-    const levelerBar = document.getElementById("levelerBar");
-    const lightChip = document.getElementById("lightChip");
-    const anchorCountChip = document.getElementById("anchorCountChip");
-    const presetChip = document.getElementById("presetChip");
-    const distPill = document.getElementById("distPill");
-
-    const evDrawer = document.getElementById("evDrawer");
-    const evSlider = document.getElementById("evSlider");
-    const evValue = document.getElementById("evValue");
-    const evResetBtn = document.getElementById("evResetBtn");
-
-    const flashOverlay = document.getElementById("flashOverlay");
-    const cameraStatus = document.getElementById("cameraStatus");
-    const cameraDot = document.getElementById("cameraDot");
-    const cameraPlaceholder = document.getElementById("cameraPlaceholder");
-    const coachOverlay = document.getElementById("coachOverlay");
-    const coachBadge = document.getElementById("coachBadge");
-    const coachMeta = document.getElementById("coachMeta");
-    const coachMessage = document.getElementById("coachMessage");
-    const poseTitleLine = document.getElementById("poseTitleLine");
-    const coachSub = document.getElementById("coachSub");
-
-    const thumbBtn = document.getElementById("thumbBtn");
-    const thumbImg = document.getElementById("thumbImg");
-    const thumbPlaceholder = document.getElementById("thumbPlaceholder");
-    const previewModal = document.getElementById("previewModal");
-    const previewImage = document.getElementById("previewImage");
-    const closePreviewBtn = document.getElementById("closePreviewBtn");
-    const saveBtn = document.getElementById("saveBtn");
-    const retakeBtn = document.getElementById("retakeBtn");
-
-    const POSE_LIBRARY = {
-      thigh: [
-        { name: "Lệch vai chạm tóc", face: "Nghiêng 25° đón sáng", hands: "1 tay chạm hờ tóc mai", legs: "Xoay vai 30°, trụ chân sau" },
-        { name: "Đút túi hờ", face: "Cười mỉm tự nhiên", hands: "1 tay đút hờ túi", legs: "Đứng chéo 40°, mũi chân xoay" },
-        { name: "Ngoái đầu candid", face: "Quay đầu nhìn lại qua vai", hands: "Giữ quai túi/dây đeo", legs: "Lưng hơi xoay, giữ trục cổ" }
-      ],
-      portrait: [
-        { name: "Đón sáng cửa sổ", face: "Xoay mặt 20° đón sáng", hands: "Chạm hờ gò má/xương quai xanh", legs: "Cổ vươn nhẹ, mắt 1/3 trên" },
-        { name: "Che nắng nhẹ", face: "Cười nhẹ hoặc nhìn xuống", hands: "Che hờ trán/mí mắt", legs: "Nghiêng đầu 10° thả lỏng" }
-      ],
-      fullbody: [
-        { name: "Bước chéo hack dáng", face: "Nhìn thẳng, tự tin", hands: "1 tay cầm túi nhỏ", legs: "Chân trước bước chéo" },
-        { name: "Sải bước tự nhiên", face: "Nhìn ngang hoặc liếc nhẹ", hands: "Đánh tay nhẹ", legs: "Gót sau nhấc nhẹ, dáng thẳng" }
-      ],
-      horizon: [
-        { name: "Ngắm đường chân trời", face: "Quay lưng/3/4 ra cảnh", hands: "Chắp sau lưng hoặc đút túi", legs: "Đứng lệch 1/3 đối diện sáng" },
-        { name: "Dang tay đón gió", face: "Nghiêng mặt đón gió", hands: "Mở 2 tay ngang", legs: "Trụ vững, không che chân trời" }
-      ]
-    };
-
-    const PRESET_LABELS = { thigh: "Đùi+", portrait: "Chân dung", fullbody: "Toàn thân", horizon: "Chân trời" };
-    const PRESET_FOOT_OFFSET = { thigh: 0.82, portrait: 0.68, fullbody: 0.90, horizon: 0.78 };
-    const PRESET_SPAN = { thigh: 0.66, portrait: 0.56, fullbody: 0.76, horizon: 0.62 };
-
-    // Góc nhìn ngang/dọc ước lượng của camera (độ)
-    const FOV_H = 58;
-    const FOV_V = 44;
-
-    let cameraStream = null, videoTrack = null;
-    let hwZoomSupported = false, hwZoomRange = { min: 1, max: 3 };
-    let zoomLevel = 1, evBias = 0, lastRawCenterLum = 135;
-    let interactPauseUntil = 0, facingMode = "environment";
-    let showGrid = true, modelView = false, selectedMode = "auto";
-    let poseLandmarker = null, poseReady = false, animationId = null;
-    let lastSceneTime = 0, lastPoseTime = 0, lastVideoTime = -1;
-    let currentPhoto = null, currentPhotoBlob = null;
-    let sensor = { yaw: null, pitch: 90, roll: 0, levelOk: true, hasCompass: false }, orientationListening = false;
-    let smoothedSensor = { yaw: 0, pitch: 90, roll: 0, initialized: false };
-
-    // Theo dõi chuyển động tương đối (optical flow) để neo bám nền ngay cả khi thiếu la bàn
-    let lastFrameLum = null;
-    let relYaw = 0;   // độ lệch ngang tích lũy (khi không có compass) hoặc bù drift
-    let relPitch = 0; // độ lệch dọc tích lũy
-
-    let anchors = [];
-    let selectedAnchorId = null;
-    let lastDropTime = 0;
-    let distState = "idle";
-    let feetOnDisc = false;
-    let lastVibrateAt = 0;
-
-    let latestPoints = null, hwExposure = false, poseLoading = false;
-    let ema = { left: 0, right: 0, up: 0, down: 0, tl: 0, tr: 0, bl: 0, br: 0 };
-    let lastArrowSwitch = 0, activeArrows = { left: false, right: false, up: false, down: false, tl: false, tr: false, bl: false, br: false };
-    let lastMsgChange = 0, displayedMsg = "", poseIndex = 0;
-    let hitBoxes = [];
-
-    let latestScan = { score: 65, lightOk: true, preset: "thigh", msg: "Chạm nền hoặc bấm + ĐẾ để khóa vị trí đứng.", rawArrows: {}, guideKind: "pan", personAligned: false, selected: null };
-
-    const normalizeDeg = (deg) => ((deg % 360) + 360) % 360;
-    const angleDiffDeg = (target, current) => ((normalizeDeg(target) - normalizeDeg(current) + 540) % 360) - 180;
-    const lerp = (a, b, t) => a + (b - a) * t;
-    const lerpAngleDeg = (current, target, t) => normalizeDeg(current + angleDiffDeg(target, current) * t);
-
-    // Tọa độ thế giới hiện tại (dùng compass nếu có, kết hợp optical flow khi thiếu)
-    function getWorldPose() {
-      const yaw = sensor.hasCompass && sensor.yaw !== null ? smoothedSensor.yaw : normalizeDeg(relYaw);
-      const pitch = smoothedSensor.pitch + relPitch;
-      return { yaw, pitch };
-    }
-
-    // Vùng video thực sự hiện trên màn hình (object-fit: cover + zoom số)
-    function visibleCrop() {
-      const vw = video.videoWidth, vh = video.videoHeight;
-      const W = cameraView.clientWidth, H = cameraView.clientHeight;
-      const k = Math.max(W / vw, H / vh) * (hwZoomSupported ? 1 : zoomLevel);
-      const sw = Math.min(vw, W / k), sh = Math.min(vh, H / k);
-      return { sx: (vw - sw) / 2, sy: (vh - sh) / 2, sw, sh, vw, vh };
-    }
-    const brightness = () => hwExposure ? 1 : Math.max(0.55, Math.min(1.65, 1 + evBias * 0.22));
-    function toScreen(points) {
-      if (!points) return null;
-      const c = visibleCrop();
-      return points.map(p => { const x = (p.x * c.vw - c.sx) / c.sw; return { x: facingMode === "user" ? 1 - x : x, y: (p.y * c.vh - c.sy) / c.sh, visibility: p.visibility }; });
-    }
-
-    function applyVisualTransforms() {
-      const digiScale = hwZoomSupported ? 1 : zoomLevel;
-      const bright = brightness();
-      zoomStage.style.transform = `scale(${digiScale})`;
-      video.style.filter = `brightness(${bright.toFixed(2)})`;
-    }
-
-    async function setZoom(level) {
-      zoomLevel = Math.max(1, Math.min(3, Number(level)));
-      zoomBtns.forEach(b => b.classList.toggle("active", Math.abs(Number(b.dataset.zoom) - zoomLevel) < 0.15));
-      interactPauseUntil = performance.now() + 1000;
-      if (videoTrack && hwZoomSupported) {
-        const clamped = Math.max(hwZoomRange.min, Math.min(hwZoomRange.max, zoomLevel));
-        try { await videoTrack.applyConstraints({ advanced: [{ zoom: clamped }] }); } catch {}
-      }
-      applyVisualTransforms();
-    }
-
-    async function setEvBias(val) {
-      evBias = Math.max(-2, Math.min(2, Number(val)));
-      evSlider.value = evBias.toFixed(1);
-      const label = (evBias > 0 ? "+" : "") + evBias.toFixed(1);
-      evValue.textContent = label;
-      lightChip.textContent = `☀ ${label}`;
-      interactPauseUntil = performance.now() + 1000;
-      if (videoTrack && typeof videoTrack.getCapabilities === "function") {
-        const caps = videoTrack.getCapabilities();
-        if (caps.exposureCompensation) {
-          hwExposure = false;
-          const target = Math.max(caps.exposureCompensation.min, Math.min(caps.exposureCompensation.max, evBias));
-          try { await videoTrack.applyConstraints({ advanced: [{ exposureCompensation: target }] }); hwExposure = true; } catch {}
-        }
-      }
-      applyVisualTransforms();
-    }
-
-    // Tạo neo tại góc thế giới (yaw, pitch) — mặc định nằm tại điểm chạm hoặc tâm hiện tại
-    function createAnchorAtWorld(worldYaw, worldPitch, score, preset, forceSelect = true) {
-      const footRatio = PRESET_FOOT_OFFSET[preset] ?? 0.82;
-      const targetSpan = PRESET_SPAN[preset] ?? 0.66;
-      const a = {
-        id: "a_" + performance.now().toFixed(0) + "_" + Math.random().toString(36).slice(2, 5),
-        yaw: normalizeDeg(worldYaw),
-        pitch: worldPitch,
-        roll: smoothedSensor.roll,
-        preset,
-        score,
-        zoomAtCapture: zoomLevel,
-        targetSpan,
-        footRatio,
-        visible: true
-      };
-      if (anchors.length < MAX_ANCHORS) {
-        anchors.push(a);
-      } else {
-        let minIdx = -1, minScore = Infinity;
-        anchors.forEach((item, i) => { if (item.id !== selectedAnchorId && item.score < minScore) { minScore = item.score; minIdx = i; } });
-        if (minIdx >= 0) anchors[minIdx] = a;
-        else anchors[anchors.length - 1] = a;
-      }
-      if (forceSelect || !selectedAnchorId) selectedAnchorId = a.id;
-      anchorCountChip.textContent = `Đế ${anchors.length}/3`;
-      return a;
-    }
-
-    function pinAnchorHere() {
-      if (!cameraStream) return;
-      useAnchorMode();
-      const { yaw, pitch } = getWorldPose();
-      const preset = selectedMode === "auto" ? "thigh" : selectedMode;
-      const a = createAnchorAtWorld(yaw, pitch, Math.max(70, latestScan.score), preset, true);
-      displayedMsg = `Đã ghim đế ${a.score}đ (${PRESET_LABELS[preset]}) — lia ra khỏi điểm này sẽ khuất.`;
-      coachMessage.textContent = displayedMsg;
-    }
-
-    function resetAnchors() {
-      anchors = []; selectedAnchorId = null; relYaw = 0; relPitch = 0; lastFrameLum = null;
-      distState = "idle"; feetOnDisc = false;
-      distPill.classList.remove("visible", "ok"); edgeArrows.classList.remove("visible");
-      anchorCountChip.textContent = "Đế 0/3";
-      displayedMsg = "Đã xóa neo — chạm vào mặt đất hoặc bấm + ĐẾ để ghim.";
-      coachMessage.textContent = displayedMsg;
-    }
-
-    async function runAiAutoTune() {
-      if (!cameraStream) { await startCamera(); if (!cameraStream) return; }
-      aiOptBtn.classList.add("running");
-      const diff = (138 - lastRawCenterLum) / 55;
-      await setEvBias(Math.round(Math.max(-1.4, Math.min(1.6, diff)) * 5) / 5);
-      displayedMsg = `Đã cân sáng ${evValue.textContent}.`;
-      coachMessage.textContent = displayedMsg;
-      setTimeout(() => aiOptBtn.classList.remove("running"), 450);
-    }
-
-    // Ước lượng dịch chuyển khung hình 2D (dx, dy) để bù khi không có compass
-    function updateOpticalFlow(lum) {
-      if (!lastFrameLum) { lastFrameLum = lum; return; }
-      let bestDx = 0, bestDy = 0, bestErr = Infinity;
-      for (let dy = -3; dy <= 3; dy++) {
-        for (let dx = -3; dx <= 3; dx++) {
-          let err = 0, n = 0;
-          for (let y = 16; y < 48; y += 2) {
-            for (let x = 16; x < 48; x += 2) {
-              const sx = Math.max(1, Math.min(62, x + dx));
-              const sy = Math.max(1, Math.min(62, y + dy));
-              err += Math.abs(lum[y * 64 + x] - lastFrameLum[sy * 64 + sx]);
-              n++;
-            }
-          }
-          err /= n;
-          if (err < bestErr) { bestErr = err; bestDx = dx; bestDy = dy; }
-        }
-      }
-      if (!sensor.hasCompass && bestErr < 30) {
-        const effFovH = FOV_H / zoomLevel;
-        const effFovV = FOV_V / zoomLevel;
-        relYaw = normalizeDeg(relYaw + (bestDx / 64) * effFovH * 1.15);
-        relPitch -= (bestDy / 64) * effFovV * 1.15;
-      }
-      lastFrameLum = lum;
-    }
-
-    function tryDropAnchor(candidate, now) {
-      // Không tự ép neo ở giữa màn hình nếu người dùng đã xóa; chỉ tự thả lần đầu khi score rất tốt
-      if (anchors.length > 0 || candidate.score < 76 || !candidate.lightOk || now - lastDropTime < 1200) return;
-      const { yaw, pitch } = getWorldPose();
-      createAnchorAtWorld(yaw, pitch, candidate.score, candidate.preset, true);
-      lastDropTime = now;
-    }
-
-    function buildArrowsFromVector(dx, dy, threshold = 0.15) {
-      const out = { left: false, right: false, up: false, down: false, tl: false, tr: false, bl: false, br: false };
-      const ax = Math.abs(dx) > threshold, ay = Math.abs(dy) > threshold;
-      if (ax && ay) { if (dx < 0 && dy < 0) out.tl = true; else if (dx > 0 && dy < 0) out.tr = true; else if (dx < 0 && dy > 0) out.bl = true; else out.br = true; }
-      else if (ax) { if (dx < 0) out.left = true; else out.right = true; }
-      else if (ay) { if (dy < 0) out.up = true; else out.down = true; }
-      return out;
-    }
-
-    const TARGETS = {
-      portrait: { ids: [11, 12], y: 0.62, span: 0.22 },
-      thigh:    { ids: [23, 24], y: 0.66, span: 0.42 },
-      fullbody: { ids: [27, 28], y: 0.88, span: 0.70 },
-      horizon:  { ids: [27, 28], y: 0.78, span: 0.52 }
-    };
-    const isFrame = preset => preset === "portrait" || preset === "thigh";
-    const currentPreset = () => selectedMode === "auto" ? "thigh" : selectedMode;
-    function useAnchorMode() {
-      if (isFrame(currentPreset())) document.querySelector('[data-mode="fullbody"]').click();
-    }
-
-    function evaluateScene(points, now) {
-      const view = visibleCrop();
-      lightCtx.drawImage(video, view.sx, view.sy, view.sw, view.sh, 0, 0, 64, 64);
-      const px = lightCtx.getImageData(0, 0, 64, 64).data;
-      const lum = new Float32Array(64 * 64);
-      let centerLum = 0, centerN = 0, outerLum = 0, outerN = 0;
-      for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) {
-        const v = 0.299 * px[(y * 64 + x) * 4] + 0.587 * px[(y * 64 + x) * 4 + 1] + 0.114 * px[(y * 64 + x) * 4 + 2];
-        lum[y * 64 + x] = v;
-        if (x >= 18 && x <= 46 && y >= 14 && y <= 48) { centerLum += v; centerN++; } else { outerLum += v; outerN++; }
-      }
-      centerLum /= centerN; outerLum /= outerN; lastRawCenterLum = centerLum;
-      updateOpticalFlow(lum);
-
-      const compCenter = Math.max(0, Math.min(255, centerLum * brightness()));
-      const edgeMap = new Float32Array(64 * 64);
-      for (let y = 1; y < 63; y++) for (let x = 1; x < 63; x++) edgeMap[y * 64 + x] = Math.abs(lum[y * 64 + x + 1] - lum[y * 64 + x - 1]) + Math.abs(lum[(y + 1) * 64 + x] - lum[(y - 1) * 64 + x]);
-      let edgeSum = 0;
-      for (let y = 16; y < 56; y++) for (let x = 16; x < 48; x++) edgeSum += edgeMap[y * 64 + x];
-      const edgeAvg = edgeSum / (40 * 32);
-
-      let lightOk = true, lightPenalty = 0, chipCls = "ok";
-      if (compCenter < 52) { lightOk = false; lightPenalty = 22; chipCls = "bad"; }
-      else if (outerLum - compCenter > 58 || compCenter > 224) { lightOk = false; lightPenalty = 15; chipCls = "warn"; }
-      lightChip.className = `hud-chip interactive ${chipCls}`;
-
-      const lightFit = compCenter < 52 ? 30 : compCenter > 224 ? 50 : 100 - Math.abs(compCenter - 142) * 0.28;
-      const cleanFit = Math.max(0, 100 - edgeAvg * 1.15);
-      const score = Math.max(0, Math.min(100, Math.round(lightFit * 0.5 + cleanFit * 0.5 - lightPenalty - (sensor.levelOk ? 0 : 8))));
-      const preset = selectedMode === "auto" ? "thigh" : selectedMode;
-      presetChip.textContent = PRESET_LABELS[preset];
-      if (!isFrame(preset)) tryDropAnchor({ score, lightOk, preset }, now);
-
-      const selected = anchors.find(a => a.id === selectedAnchorId) || null;
-      let rawArrows = { left: false, right: false, up: false, down: false, tl: false, tr: false, bl: false, br: false };
-      let guideKind = "pan", personAligned = false, msg = "";
-      feetOnDisc = false;
-
-      const frame = isFrame(preset);
-      const pts = toScreen(latestPoints);
-      const t = TARGETS[preset];
-      const seen = i => (pts?.[i]?.visibility ?? 0) > 0.5;
-      const hasPerson = Boolean(pts && seen(0) && t.ids.every(seen));
-      let inPlace = false;
-      distState = "idle";
-      if (hasPerson) {
-        const x = (pts[t.ids[0]].x + pts[t.ids[1]].x) / 2, y = (pts[t.ids[0]].y + pts[t.ids[1]].y) / 2;
-        const targetY = !frame && selected ? selected.footRatio : t.y;
-        inPlace = Math.abs(x - 0.5) < 0.18 && Math.abs(y - targetY) < 0.1;
-        const size = (y - pts[0].y) / t.span;
-        distState = size < 0.82 ? "near" : size > 1.22 ? "far" : "ok";
-      }
-      const advice = !hasPerson ? "Đưa người mẫu vào khung."
-        : distState === "near" ? "Tiến gần thêm." : distState === "far" ? "Lùi ra một chút."
-        : !inPlace ? (frame ? "Chỉnh để người vào đúng khung nét đứt." : "Bảo mẫu bước vào đế.") : "Đẹp rồi, chụp thôi.";
-
-      if (frame) msg = advice;
-      else if (!selected) msg = "Chạm nền hoặc bấm + ĐẾ để đặt chỗ đứng.";
-      else {
-        const { yaw, pitch } = getWorldPose();
-        const dYaw = angleDiffDeg(selected.yaw, yaw), dPitch = pitch - selected.pitch;
-        const fh = FOV_H / zoomLevel, fv = FOV_V / zoomLevel;
-        if (Math.abs(dYaw) > fh * 0.52 || Math.abs(dPitch) > fv * 0.52) {
-          guideKind = Math.abs(dYaw / fh) >= Math.abs(dPitch / fv) ? "pan" : "tilt";
-          rawArrows = buildArrowsFromVector(dYaw / fh, dPitch / fv, 0.25);
-          msg = "Đế đang ngoài khung, lia theo mũi tên.";
-          distState = "idle"; inPlace = false;
-        } else msg = advice;
-      }
-      feetOnDisc = inPlace;
-      personAligned = hasPerson && inPlace && distState === "ok";
-      if (personAligned && !latestScan.personAligned) navigator.vibrate?.(12);
-
-      latestScan = { score, lightOk, preset, msg, rawArrows, guideKind, personAligned, selected };
-    }
-
-    function updateArrowsFastEMA(rawArrows, now) {
-      const hidden = !cameraStream || previewModal.classList.contains("open");
-      if (hidden) { edgeArrows.classList.remove("visible"); distPill.classList.remove("visible"); return; }
-      const alpha = 0.72;
-      for (const k of Object.keys(ema)) ema[k] = alpha * (rawArrows[k] ? 1 : 0) + (1 - alpha) * ema[k];
-      if (now - lastArrowSwitch >= 95) {
-        const isTilt = latestScan.guideKind === "tilt";
-        for (const k of Object.keys(activeArrows)) {
-          activeArrows[k] = ema[k] > 0.45;
-          arrowEls[k].classList.toggle("on", activeArrows[k]);
-          arrowEls[k].classList.toggle("tilt-mode", isTilt);
-        }
-        lastArrowSwitch = now;
-      }
-      edgeArrows.classList.toggle("visible", Object.values(activeArrows).some(Boolean));
-
-      if (distState !== "idle") {
-        distPill.classList.add("visible");
-        distPill.classList.toggle("ok", distState === "ok" && feetOnDisc);
-        distPill.textContent = distState === "near" ? "+TIẾN" : distState === "far" ? "-LÙI" : (feetOnDisc ? "KHỚP" : "CHỈNH VỊ TRÍ");
-      } else {
-        distPill.classList.remove("visible");
-      }
-    }
-
-    // Chiếu góc thế giới (yaw, pitch) -> tọa độ màn hình (px, py) KHÔNG kẹp biên
-    function projectWorldToScreen(a, w, h) {
-      const { yaw, pitch } = getWorldPose();
-      const dYaw = angleDiffDeg(a.yaw, yaw);
-      const dPitch = pitch - a.pitch; // ngửa máy thì đế trôi xuống
-      const effFovH = FOV_H / zoomLevel;
-      const effFovV = FOV_V / zoomLevel;
-
-      const px = w * 0.5 + (dYaw / effFovH) * w;
-      const py = h * a.footRatio + (dPitch / effFovV) * h;
-      const scale = Math.max(0.6, Math.min(1.4, zoomLevel / Math.max(1, a.zoomAtCapture)));
-      const rx = Math.min(w * 0.30, w * 0.19 * scale);
-      const ry = Math.max(14, rx * 0.36);
-      const bodyH = Math.min(h * 0.55, h * (a.preset === "portrait" ? 0.34 : 0.46) * scale);
-
-      // Khuất thật khi toàn bộ đế & khung đứng nằm ngoài màn hình
-      const inView = (px + rx > -20) && (px - rx < w + 20) && (py + ry > -20) && (py - bodyH < h + 20);
-      return { px, py, rx, ry, bodyH, inView };
-    }
-
-    function draw3DAnchorDisc(a, isSelected, w, h) {
-      const proj = projectWorldToScreen(a, w, h);
-      a.visible = proj.inView;
-      if (!proj.inView) return;
-
-      const { px, py, rx, ry, bodyH } = proj;
-      const discColor = isSelected && feetOnDisc && distState === "ok" ? "#b7f36b" : (isSelected ? "#ffd60a" : "rgba(255,214,10,0.75)");
-
-      ctx.save();
-      ctx.translate(px, py);
-      ctx.rotate((-smoothedSensor.roll * Math.PI) / 180);
-
-      // Đế elip bám nền
-      ctx.fillStyle = isSelected && feetOnDisc ? "rgba(183, 243, 107, 0.26)" : "rgba(255, 214, 10, 0.18)";
-      ctx.strokeStyle = discColor;
-      ctx.lineWidth = isSelected ? 3.2 : 1.8;
-      ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-      // 2 vạch mũi chân
-      ctx.beginPath();
-      ctx.moveTo(-rx * 0.38, ry * 0.25); ctx.lineTo(-rx * 0.38, -ry * 0.72);
-      ctx.moveTo(rx * 0.38, ry * 0.25);  ctx.lineTo(rx * 0.38, -ry * 0.72);
-      ctx.stroke();
-
-      // Tâm neo
-      ctx.beginPath();
-      ctx.moveTo(-8, 0); ctx.lineTo(8, 0); ctx.moveTo(0, -6); ctx.lineTo(0, 6);
-      ctx.stroke();
-
-      // Cọc đứng theo preset
-      ctx.save();
-      ctx.setLineDash([5, 5]);
-      ctx.globalAlpha = isSelected ? 0.72 : 0.32;
-      ctx.beginPath();
-      ctx.moveTo(-rx * 0.72, 0); ctx.lineTo(-rx * 0.72, -bodyH);
-      ctx.moveTo(rx * 0.72, 0);  ctx.lineTo(rx * 0.72, -bodyH);
-      ctx.stroke();
-      ctx.restore();
-
-      // Nhãn đế
-      ctx.fillStyle = discColor;
-      ctx.fillRect(-46, ry + 4, 92, 17);
-      ctx.fillStyle = "#000"; ctx.font = "800 10px -apple-system, sans-serif"; ctx.textAlign = "center";
-      ctx.fillText(modelView ? "ĐỨNG TẠI ĐÂY" : `ĐẾ ${a.score}đ • ${PRESET_LABELS[a.preset]}`, 0, ry + 16);
-
-      ctx.restore();
-      hitBoxes.push({ id: a.id, x: px - rx, y: py - bodyH, w: rx * 2, h: bodyH + ry + 24 });
-    }
-
-    function drawOverlay() {
-      const w = canvas.clientWidth, h = canvas.clientHeight;
-      ctx.clearRect(0, 0, w, h);
-      hitBoxes = [];
-
-      if (showGrid && !modelView) {
-        ctx.save(); ctx.strokeStyle = "rgba(255,255,255,0.3)"; ctx.lineWidth = 0.8;
-        for (let i = 1; i <= 2; i++) {
-          ctx.beginPath(); ctx.moveTo(w * i / 3, 0); ctx.lineTo(w * i / 3, h); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(0, h * i / 3); ctx.lineTo(w, h * i / 3); ctx.stroke();
-        }
-        ctx.restore();
-      }
-
-      const preset = currentPreset();
-      if (isFrame(preset)) {
-        if (modelView) return;
-        const t = TARGETS[preset], headY = (t.y - t.span) * h;
-        ctx.save(); ctx.setLineDash([8, 6]); ctx.lineWidth = 2;
-        ctx.strokeStyle = latestScan.personAligned ? "#b7f36b" : "#ffd60a";
-        ctx.beginPath(); ctx.ellipse(w / 2, headY, h * t.span * 0.22, h * t.span * 0.28, 0, 0, Math.PI * 2); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(w * 0.25, t.y * h); ctx.lineTo(w * 0.75, t.y * h); ctx.stroke();
-        ctx.restore();
-        return;
-      }
-      for (const a of anchors) draw3DAnchorDisc(a, a.id === selectedAnchorId, w, h);
-    }
-
-    function renderPoseLines() {
-      const list = POSE_LIBRARY[latestScan.preset] || POSE_LIBRARY.thigh;
-      const p = list[poseIndex % list.length];
-      poseTitleLine.textContent = `Dáng (${(poseIndex % list.length) + 1}/${list.length}): ${p.name}`;
-      coachSub.textContent = `Mặt: ${p.face} • Tay: ${p.hands} • Chân: ${p.legs}`;
-    }
-
-    function updateCoachUI(allGood, now) {
-      coachOverlay.classList.add("visible");
-      coachOverlay.classList.toggle("good", allGood);
-      captureBtn.classList.toggle("ready", allGood);
-      const visCount = anchors.filter(a => a.visible).length;
-      coachBadge.textContent = latestScan.selected ? `ĐẾ ${latestScan.selected.score}đ` : "Canh khung";
-      coachMeta.textContent = isFrame(latestScan.preset) ? `${zoomLevel.toFixed(1)}x` : `Đế ${visCount}/${anchors.length} • ${zoomLevel.toFixed(1)}x`;
-      if (latestScan.msg !== displayedMsg && now - lastMsgChange > 200) { displayedMsg = latestScan.msg; lastMsgChange = now; coachMessage.textContent = displayedMsg; }
-      renderPoseLines();
-    }
-
-    function startLoop() {
-      if (animationId) cancelAnimationFrame(animationId);
-      const tick = () => {
-        if (!cameraStream || video.readyState < 2) { animationId = requestAnimationFrame(tick); return; }
-        const now = performance.now();
-        if (poseReady && poseLandmarker && now - lastPoseTime >= 120 && video.currentTime !== lastVideoTime) {
-          lastPoseTime = now; lastVideoTime = video.currentTime;
-          try { latestPoints = poseLandmarker.detectForVideo(video, now).landmarks?.[0] || null; } catch { latestPoints = null; }
-        }
-        if (now - lastSceneTime >= 110) { lastSceneTime = now; evaluateScene(latestPoints, now); }
-        drawOverlay();
-        updateArrowsFastEMA(latestScan.rawArrows || {}, now);
-        const allGood = Boolean((isFrame(latestScan.preset) || latestScan.selected?.visible) && latestScan.lightOk && sensor.levelOk && latestScan.personAligned);
-        updateCoachUI(allGood, now);
-        animationId = requestAnimationFrame(tick);
-      };
-      animationId = requestAnimationFrame(tick);
-    }
-
-    async function enableOrientationSensor() {
-      if (orientationListening) return;
-      try {
-        if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
-          const res = await DeviceOrientationEvent.requestPermission();
-          if (res !== "granted") return;
-        }
-        window.addEventListener("deviceorientation", handleOrientation);
-        orientationListening = true;
-      } catch {}
-    }
-
-    function handleOrientation(e) {
-      if (!cameraStream) return;
-      const rawRoll = Number(e.gamma || 0), rawPitch = Number(e.beta ?? 90);
-      const rawYaw = typeof e.webkitCompassHeading === "number" && e.webkitCompassHeading >= 0 ? normalizeDeg(e.webkitCompassHeading) : (typeof e.alpha === "number" ? normalizeDeg(360 - e.alpha) : null);
-      if (!smoothedSensor.initialized) { smoothedSensor.yaw = rawYaw ?? 0; smoothedSensor.pitch = rawPitch; smoothedSensor.roll = rawRoll; smoothedSensor.initialized = true; }
-      else {
-        if (rawYaw !== null) { const d = Math.abs(angleDiffDeg(rawYaw, smoothedSensor.yaw)); smoothedSensor.yaw = lerpAngleDeg(smoothedSensor.yaw, rawYaw, d > 25 ? 0.55 : 0.28); }
-        if (Math.abs(rawPitch - smoothedSensor.pitch) > 1.2) smoothedSensor.pitch = lerp(smoothedSensor.pitch, rawPitch, 0.25);
-        if (Math.abs(rawRoll - smoothedSensor.roll) > 1.2) smoothedSensor.roll = lerp(smoothedSensor.roll, rawRoll, 0.28);
-      }
-      const roll = Math.round(smoothedSensor.roll), pitch = Math.round(smoothedSensor.pitch);
-      sensor = { yaw: rawYaw, pitch, roll, levelOk: Math.abs(roll) <= 4, hasCompass: rawYaw !== null };
-      levelerBar.style.transform = `rotate(${-Math.max(-45, Math.min(45, roll))}deg)`;
-      leveler.classList.toggle("level", sensor.levelOk);
-    }
-
-    async function loadPoseAI() {
-      if (poseReady) { updateCameraStatus("AI", "active"); return; }
-      if (poseLoading) return;
-      poseLoading = true; updateCameraStatus("Tải AI…");
-      try {
-        const vision = await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.32/+esm");
-        const { FilesetResolver, PoseLandmarker } = vision;
-        const fileset = await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.32/wasm");
-        const modelAssetPath = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
-        try { poseLandmarker = await PoseLandmarker.createFromOptions(fileset, { baseOptions: { modelAssetPath, delegate: "GPU" }, runningMode: "VIDEO", numPoses: 1 }); }
-        catch { poseLandmarker = await PoseLandmarker.createFromOptions(fileset, { baseOptions: { modelAssetPath, delegate: "CPU" }, runningMode: "VIDEO", numPoses: 1 }); }
-        poseReady = true; if (cameraStream) updateCameraStatus("AI", "active");
-      } catch { updateCameraStatus("Lỗi AI", "error"); }
-      poseLoading = false;
-    }
-
-    function updateCameraStatus(msg, state = "normal") {
-      cameraStatus.textContent = msg; cameraDot.classList.remove("active", "error");
-      if (state === "active") cameraDot.classList.add("active");
-      if (state === "error") cameraDot.classList.add("error");
-    }
-
-    async function startCamera() {
-      if (!navigator.mediaDevices?.getUserMedia) { updateCameraStatus("HTTPS", "error"); return; }
-      try {
-        startBtn.disabled = true; smoothedSensor.initialized = false; relYaw = 0; relPitch = 0; lastFrameLum = null;
-        await enableOrientationSensor();
-        cameraStream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: facingMode }, width: { ideal: 4032 }, height: { ideal: 3024 } } });
-        videoTrack = cameraStream.getVideoTracks()[0] || null; hwZoomSupported = false;
-        if (videoTrack && typeof videoTrack.getCapabilities === "function") {
-          const caps = videoTrack.getCapabilities();
-          if (caps.zoom && caps.zoom.max > caps.zoom.min) { hwZoomSupported = true; hwZoomRange = { min: caps.zoom.min, max: caps.zoom.max }; }
-        }
-        video.srcObject = cameraStream; video.classList.toggle("mirrored", facingMode === "user");
-        applyVisualTransforms(); await video.play();
-        video.style.display = "block"; cameraPlaceholder.style.display = "none"; leveler.classList.add("visible");
-        [captureBtn, switchBtn, stopBtn].forEach(b => b.disabled = false);
-        resizeCanvas();
-        startLoop(); loadPoseAI();
-      } catch { updateCameraStatus("Lỗi", "error"); startBtn.disabled = false; }
-    }
-
-    function stopCamera() {
-      latestPoints = null; hwExposure = false; anchors = []; selectedAnchorId = null; anchorCountChip.textContent = "Đế 0/3";
-      evDrawer.classList.remove("open"); edgeArrows.classList.remove("visible"); distPill.classList.remove("visible");
-      if (animationId) { cancelAnimationFrame(animationId); animationId = null; }
-      if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; }
-      videoTrack = null; video.srcObject = null; video.style.display = "none";
-      ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
-      cameraPlaceholder.style.display = "flex"; coachOverlay.classList.remove("visible", "good"); leveler.classList.remove("visible");
-      [captureBtn, switchBtn, stopBtn].forEach(b => b.disabled = true);
-      startBtn.disabled = false; updateCameraStatus("Tắt");
-    }
-
-    async function switchCamera() { facingMode = facingMode === "environment" ? "user" : "environment"; stopCamera(); await startCamera(); }
-
-    function resizeCanvas() {
-      const r = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
-      canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-
-    function capturePhoto() {
-      if (!cameraStream || !video.videoWidth) return;
-      flashOverlay.classList.remove("flash"); void flashOverlay.offsetWidth; flashOverlay.classList.add("flash");
-      const v = visibleCrop(), bright = brightness();
-      const c = document.createElement("canvas"); c.width = Math.round(v.sw); c.height = Math.round(v.sh);
-      const pCtx = c.getContext("2d");
-      const canFilter = "filter" in CanvasRenderingContext2D.prototype;
-      pCtx.save(); if (canFilter) pCtx.filter = `brightness(${bright})`;
-      if (facingMode === "user") { pCtx.translate(c.width, 0); pCtx.scale(-1, 1); }
-      pCtx.drawImage(video, v.sx, v.sy, v.sw, v.sh, 0, 0, c.width, c.height); pCtx.restore();
-      if (!canFilter && bright !== 1) { // Safari: chỉnh sáng từng điểm ảnh
-        const img = pCtx.getImageData(0, 0, c.width, c.height), d = img.data;
-        for (let i = 0; i < d.length; i += 4) { d[i] *= bright; d[i+1] *= bright; d[i+2] *= bright; }
-        pCtx.putImageData(img, 0, 0);
-      }
-      currentPhoto = c.toDataURL("image/jpeg", 0.95);
-      c.toBlob(blob => { currentPhotoBlob = blob; }, "image/jpeg", 0.95);
-      previewImage.src = currentPhoto; thumbImg.src = currentPhoto; thumbImg.style.display = "block"; thumbPlaceholder.style.display = "none"; thumbBtn.disabled = false;
-      previewModal.classList.add("open");
-    }
-
-    async function savePhotoToiPhone() {
-      if (!currentPhoto) return;
-      try {
-        const blob = currentPhotoBlob || await (await fetch(currentPhoto)).blob();
-        const file = new File([blob], `FRAME-AI-${Date.now()}.jpg`, { type: "image/jpeg" });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: "FRAME AI" }); return; }
-      } catch (e) { if (e?.name === "AbortError") return; }
-      const a = document.createElement("a"); a.href = currentPhoto; a.download = `FRAME-AI-${Date.now()}.jpg`; document.body.appendChild(a); a.click(); a.remove();
-    }
-
-    // Chạm vào đế để chọn; chạm vào nền đất trống để thả đế đúng góc thế giới tương ứng điểm chạm
-    canvas.style.pointerEvents = "auto";
-    canvas.addEventListener("click", (e) => {
-      if (!cameraStream) return;
-      useAnchorMode();
-      const r = canvas.getBoundingClientRect();
-      const x = e.clientX - r.left, y = e.clientY - r.top;
-      const hit = hitBoxes.find(b => x >= b.x - 16 && x <= b.x + b.w + 16 && y >= b.y - 24 && y <= b.y + b.h + 16);
-      if (hit) {
-        selectedAnchorId = hit.id;
-        const a = anchors.find(item => item.id === hit.id);
-        if (a && selectedMode === "auto") presetChip.textContent = PRESET_LABELS[a.preset];
-        return;
-      }
-      const { yaw, pitch } = getWorldPose();
-      const effFovH = FOV_H / zoomLevel;
-      const effFovV = FOV_V / zoomLevel;
-      const normX = (x / r.width) - 0.5;
-      const preset = selectedMode === "auto" ? "thigh" : selectedMode;
-      const footRatio = PRESET_FOOT_OFFSET[preset] ?? 0.82;
-      const a = createAnchorAtWorld(yaw + normX * effFovH, pitch, Math.max(68, latestScan.score), preset, true);
-      a.footRatio = Math.max(0.45, Math.min(0.94, y / r.height));
-      displayedMsg = `Đã ghim đế tại điểm chạm — lia ra khỏi đây sẽ khuất.`;
-      coachMessage.textContent = displayedMsg;
-    });
-
-    let pinchStartDist = 0, pinchStartZoom = 1;
-    cameraView.addEventListener("touchstart", (e) => { if (e.touches.length === 2) { pinchStartDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); pinchStartZoom = zoomLevel; } }, { passive: true });
-    cameraView.addEventListener("touchmove", (e) => {
-      if (e.touches.length === 2 && pinchStartDist > 0) {
-        let next = pinchStartZoom * (Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY) / pinchStartDist);
-        for (const snap of [1, 1.5, 2, 3]) if (Math.abs(next - snap) < 0.08) next = snap;
-        setZoom(next);
-      }
-    }, { passive: true });
-
-    lightChip.addEventListener("click", (e) => { e.stopPropagation(); evDrawer.classList.toggle("open"); });
-    evSlider.addEventListener("input", () => setEvBias(evSlider.value));
-    evResetBtn.addEventListener("click", () => setEvBias(0));
-    document.addEventListener("click", (e) => { if (!evDrawer.contains(e.target) && e.target !== lightChip) evDrawer.classList.remove("open"); });
-
-    zoomBtns.forEach(btn => btn.addEventListener("click", () => setZoom(btn.dataset.zoom)));
-    gridBtn.addEventListener("click", () => { showGrid = !showGrid; gridBtn.classList.toggle("active", showGrid); });
-    pinBtn.addEventListener("click", pinAnchorHere);
-    rescanBtn.addEventListener("click", resetAnchors);
-    aiOptBtn.addEventListener("click", runAiAutoTune);
-    modelViewBtn.addEventListener("click", () => { modelView = !modelView; appRoot.classList.toggle("model-view", modelView); modelViewBtn.classList.toggle("active", modelView); });
-    changePoseBtn.addEventListener("click", () => { poseIndex++; renderPoseLines(); });
-    modeBtns.forEach(btn => btn.addEventListener("click", () => {
-      modeBtns.forEach(b => b.classList.remove("active")); btn.classList.add("active"); selectedMode = btn.dataset.mode;
-      const sel = anchors.find(a => a.id === selectedAnchorId);
-      if (sel && selectedMode !== "auto") {
-        sel.preset = selectedMode;
-        sel.footRatio = PRESET_FOOT_OFFSET[selectedMode] ?? 0.82;
-        sel.targetSpan = PRESET_SPAN[selectedMode] ?? 0.66;
-      }
-    }));
-
-    const menu = document.getElementById("menu"), menuBtn = document.getElementById("menuBtn");
-    document.addEventListener("click", e => { if (menuBtn.contains(e.target)) menu.classList.toggle("open"); else menu.classList.remove("open"); });
-    coachOverlay.addEventListener("click", e => { if (e.target !== changePoseBtn) coachOverlay.classList.toggle("open"); });
-    startBtn.addEventListener("click", startCamera); stopBtn.addEventListener("click", stopCamera); switchBtn.addEventListener("click", switchCamera);
-    captureBtn.addEventListener("click", capturePhoto); saveBtn.addEventListener("click", savePhotoToiPhone);
-    thumbBtn.addEventListener("click", () => { if (currentPhoto) previewModal.classList.add("open"); });
-    closePreviewBtn.addEventListener("click", () => previewModal.classList.remove("open"));
-    retakeBtn.addEventListener("click", () => { previewModal.classList.remove("open"); });
-    window.addEventListener("resize", resizeCanvas); window.addEventListener("pagehide", stopCamera);
-  </script>
+    $("cands").append(b);
+  });
+}
+
+function align(now) {
+  if (!dir || !target.dir) return say("Đưa máy cho cảnh khớp ảnh mờ rồi bấm Đã khớp góc.");
+  const y = diff(target.dir.yaw, dir.yaw), p = target.dir.pitch - dir.pitch;
+  if (Math.abs(y) > 5) say(`${y > 0 ? "Xoay phải →" : "← Xoay trái"} ${Math.round(Math.abs(y))}°`);
+  else if (Math.abs(p) > 5) say(p > 0 ? "↑ Ngửa máy lên" : "↓ Cúi máy xuống");
+  else if (Math.abs(dir.roll) > 4) say("Giữ máy thẳng.");
+  else { say("Khớp rồi, giữ yên.", true); aligned ||= now; if (now - aligned > 800) toModel(); return; }
+  aligned = 0;
+}
+function toModel() { phase = "model"; ghost.style.display = "none"; buttons("Chụp", "Chỉnh lại góc"); say("Mời mẫu bước vào bóng người."); }
+
+function guideModel() {
+  const moved = dir && target.dir && (Math.abs(diff(target.dir.yaw, dir.yaw)) > 9 || Math.abs(target.dir.pitch - dir.pitch) > 9);
+  if (moved) return say("Máy lệch khỏi góc đã chọn.");
+  if (!pose) return say("Cho mẫu đứng vào bóng người rồi chụp.");
+  const pts = pose.detect(grab(360)).landmarks?.[0];
+  if (!pts) return say("Chưa thấy mẫu. Mời bước vào khung.");
+  if (Math.min(pts[27].visibility, pts[28].visibility) < .5 || Math.max(pts[27].y, pts[28].y) > 1)
+    return say("Chưa thấy chân, mẫu lùi ra xa.");
+  const x = (pts[23].x + pts[24].x) / 2, h = Math.max(pts[27].y, pts[28].y) - pts[0].y;
+  if (Math.abs(x - target.spot) > .08) say(x < target.spot ? "Mẫu dịch sang phải màn hình →" : "← Mẫu dịch sang trái màn hình");
+  else if (h < .47) say("Mẫu tiến lại gần.");
+  else if (h > .66) say("Mẫu lùi ra một chút.");
+  else say("Đẹp rồi, chụp thôi!", true);
+}
+
+function draw() {
+  const w = ov.clientWidth, h = ov.clientHeight;
+  if (ov.width !== w || ov.height !== h) { ov.width = w; ov.height = h; }
+  g.clearRect(0, 0, w, h);
+  if (phase !== "align" && phase !== "model") return;
+  const x = target.spot * w, r = h * .045;
+  g.strokeStyle = $("msg").classList.contains("ok") ? "#b7f36b" : "#ffd60a"; g.lineWidth = 3; g.setLineDash([9, 6]);
+  g.beginPath(); g.arc(x, h * .29, r, 0, 7); g.stroke();
+  g.beginPath(); g.roundRect?.(x - r * 1.7, h * .345, r * 3.4, h * .25, r); g.stroke();
+  g.beginPath(); g.moveTo(x - r, h * .595); g.lineTo(x - r, h * .87); g.moveTo(x + r, h * .595); g.lineTo(x + r, h * .87); g.stroke();
+  g.beginPath(); g.ellipse(x, h * .87, r * 2.2, r * .6, 0, 0, 7); g.stroke();
+}
+
+function loop(now) {
+  if (cam.videoWidth && now - lastTick > 350) {
+    lastTick = now;
+    try {
+      if (phase === "scan") collect();
+      else if (phase === "align") align(now);
+      else if (phase === "model") guideModel();
+    } catch (e) { console.error(e); }
+  }
+  draw(); requestAnimationFrame(loop);
+}
+
+function capture() {
+  grab().toBlob(blob => {
+    photo = blob; phase = "result";
+    URL.revokeObjectURL($("result").src);
+    $("result").src = URL.createObjectURL(blob); $("result").style.display = "block";
+    buttons("Lưu ảnh", "Chụp tiếp"); say("Ảnh vừa chụp");
+  }, "image/jpeg", .95);
+}
+async function save() {
+  const file = new File([photo], `frame-ai-${Date.now()}.jpg`, { type: "image/jpeg" });
+  if (navigator.canShare?.({ files: [file] })) return navigator.share({ files: [file] }).catch(() => {});
+  const a = document.createElement("a"); a.href = $("result").src; a.download = file.name; a.click();
+}
+
+$("b1").onclick = () => ({ idle: start, scan: showChoices, choose: scan, align: toModel, model: capture, result: save })[phase]();
+$("b2").onclick = () => {
+  if (phase === "align") scan();
+  else if (phase === "model") { phase = "align"; aligned = 0; ghost.style.display = "block"; buttons("Đã khớp góc", "Quét lại"); }
+  else if (phase === "result") { $("result").style.display = "none"; toModel(); }
+};
+</script>
 </body>
 </html>
