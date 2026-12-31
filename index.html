@@ -18,7 +18,7 @@ video,canvas.ov,#ghost,#result{position:absolute;inset:0;width:100%;height:100%;
 #cands button{width:31%;padding:0;overflow:hidden;background:#111;color:#fff;border:2px solid #ffd60a;border-radius:12px;font-size:11px;line-height:1.3}
 #cands img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
 #bar{display:flex;gap:6px;padding:12px 10px max(14px,env(safe-area-inset-bottom));justify-content:center;flex-wrap:wrap}
-#bar button{flex:1 1 76px;min-height:50px;border:0;border-radius:14px;background:#2c2c2e;color:#fff;font-size:13.5px;font-weight:700;padding:0 6px}
+#bar button{flex:1 1 76px;min-height:50px;border:0;border-radius:14px;background:#2c2c2e;color:#fff;font-size:13px;font-weight:700;padding:0 6px}
 #bar button.main{background:#ffd60a;color:#000}
 #bar button.on{background:#b7f36b;color:#000}
 select{background:#2c2c2e;color:#fff;border:0;border-radius:14px;padding:0 8px;font-size:13px;max-width:34%;min-height:50px}
@@ -64,76 +64,93 @@ const FRAMING_LABEL = {
   "tien-canh": "Tiền cảnh",
   "hau-canh": "Hậu cảnh"
 };
-const PART_LABEL = { full: "Toàn thân", half: "Bán thân", close: "Cận" };
+const PART_LABEL = { full: "Toàn thân", thigh: "Đùi+", half: "Bán thân", close: "Cận" };
 
-// Khung khớp người que (rig) chuẩn hoá theo [0..1] từ đầu tới chân
+// Rig chuẩn hoá [0..1] kèm độ sâu tương đối (z: "near" | "far"), hướng đầu (headYaw: -1..1, back: bool),
+// điểm chạm tay (pinHands: ["l"|"r"]) và nhịp chân (kickLeg: "l"|"r"|null)
 const RIGS = {
   cross_legs: {
-    head:[.50,.11], neck:[.50,.20], lSh:[.36,.25], rSh:[.64,.25],
-    lEl:[.28,.40], rEl:[.72,.38], lWr:[.26,.54], rWr:[.70,.48],
-    hip:[.50,.52], lKn:[.44,.74], rKn:[.56,.72], lAn:[.56,.96], rAn:[.44,.95]
+    badge: "Bắt chéo", headYaw: .15, back: false, pinHands: ["r"], kickLeg: null,
+    head:[.50,.10], neck:[.50,.19], lSh:[.37,.24], rSh:[.63,.24],
+    lEl:[.29,.39], rEl:[.70,.38], lWr:[.28,.53], rWr:[.66,.48],
+    hip:[.50,.50], lTh:[.46,.63], rTh:[.54,.63], lKn:[.44,.73], rKn:[.56,.72], lAn:[.56,.96], rAn:[.44,.95],
+    z:{ lSh:"far", rSh:"near", lWr:"far", rWr:"near", lKn:"far", rKn:"near" }
   },
   lean_post: {
-    head:[.44,.12], neck:[.46,.21], lSh:[.34,.26], rSh:[.58,.26],
-    lEl:[.26,.38], rEl:[.66,.40], lWr:[.28,.48], rWr:[.64,.55],
-    hip:[.52,.52], lKn:[.46,.74], rKn:[.58,.74], lAn:[.55,.96], rAn:[.45,.96]
+    badge: "Tựa cột", headYaw: -.22, back: false, pinHands: ["l","r"], kickLeg: null,
+    head:[.44,.11], neck:[.46,.20], lSh:[.35,.25], rSh:[.59,.25],
+    lEl:[.27,.37], rEl:[.65,.40], lWr:[.29,.47], rWr:[.62,.54],
+    hip:[.52,.50], lTh:[.48,.63], rTh:[.56,.63], lKn:[.46,.74], rKn:[.58,.74], lAn:[.54,.96], rAn:[.46,.96],
+    z:{ lSh:"near", rSh:"far", lWr:"near", rWr:"far", lKn:"near", rKn:"far" }
   },
   raise_arm: {
-    head:[.50,.11], neck:[.50,.20], lSh:[.35,.25], rSh:[.65,.25],
-    lEl:[.22,.16], rEl:[.74,.39], lWr:[.12,.08], rWr:[.72,.54],
-    hip:[.50,.52], lKn:[.41,.74], rKn:[.59,.74], lAn:[.38,.96], rAn:[.62,.96]
+    badge: "Giơ tay", headYaw: .12, back: false, pinHands: ["l"], kickLeg: null,
+    head:[.50,.10], neck:[.50,.19], lSh:[.36,.24], rSh:[.64,.24],
+    lEl:[.23,.15], rEl:[.73,.39], lWr:[.14,.07], rWr:[.71,.54],
+    hip:[.50,.50], lTh:[.44,.63], rTh:[.56,.63], lKn:[.41,.74], rKn:[.59,.74], lAn:[.38,.96], rAn:[.62,.96],
+    z:{ lSh:"near", rSh:"far", lWr:"near", rWr:"far", lKn:"near", rKn:"far" }
   },
   kick_leg: {
-    head:[.51,.11], neck:[.50,.20], lSh:[.36,.25], rSh:[.64,.25],
-    lEl:[.25,.17], rEl:[.74,.40], lWr:[.36,.12], rWr:[.70,.53],
-    hip:[.50,.52], lKn:[.44,.73], rKn:[.69,.68], lAn:[.42,.96], rAn:[.86,.80]
+    badge: "Đá chân", headYaw: .25, back: false, pinHands: ["l"], kickLeg: "r",
+    head:[.51,.10], neck:[.50,.19], lSh:[.37,.24], rSh:[.63,.24],
+    lEl:[.26,.16], rEl:[.73,.40], lWr:[.35,.11], rWr:[.69,.53],
+    hip:[.50,.50], lTh:[.45,.63], rTh:[.59,.61], lKn:[.44,.73], rKn:[.69,.68], lAn:[.42,.96], rAn:[.86,.80],
+    z:{ lSh:"far", rSh:"near", lWr:"far", rWr:"near", lKn:"far", rKn:"near" }
   },
   back_turn: {
-    head:[.56,.11], neck:[.50,.20], lSh:[.37,.26], rSh:[.63,.26],
-    lEl:[.30,.40], rEl:[.70,.41], lWr:[.35,.52], rWr:[.66,.53],
-    hip:[.49,.52], lKn:[.42,.74], rKn:[.58,.74], lAn:[.37,.96], rAn:[.63,.95]
+    badge: "Ngoái vai", headYaw: .65, back: true, pinHands: ["r"], kickLeg: null,
+    head:[.57,.10], neck:[.50,.19], lSh:[.38,.25], rSh:[.62,.25],
+    lEl:[.31,.40], rEl:[.69,.41], lWr:[.36,.52], rWr:[.65,.53],
+    hip:[.49,.50], lTh:[.44,.63], rTh:[.56,.63], lKn:[.42,.74], rKn:[.58,.74], lAn:[.37,.96], rAn:[.63,.95],
+    z:{ lSh:"far", rSh:"near", lWr:"far", rWr:"near", lKn:"far", rKn:"near" }
   },
   sit_low: {
-    head:[.50,.24], neck:[.50,.33], lSh:[.36,.38], rSh:[.64,.38],
-    lEl:[.28,.54], rEl:[.72,.53], lWr:[.36,.68], rWr:[.64,.67],
-    hip:[.50,.66], lKn:[.28,.82], rKn:[.72,.82], lAn:[.38,.96], rAn:[.62,.96]
+    badge: "Ngồi thấp", headYaw: -.1, back: false, pinHands: ["l","r"], kickLeg: null,
+    head:[.50,.22], neck:[.50,.31], lSh:[.37,.36], rSh:[.63,.36],
+    lEl:[.29,.53], rEl:[.71,.52], lWr:[.37,.67], rWr:[.63,.66],
+    hip:[.50,.64], lTh:[.38,.74], rTh:[.62,.74], lKn:[.28,.82], rKn:[.72,.82], lAn:[.38,.96], rAn:[.62,.96],
+    z:{ lSh:"near", rSh:"near", lWr:"near", rWr:"near", lKn:"near", rKn:"near" }
   },
   cheek_pose: {
-    head:[.52,.13], neck:[.50,.24], lSh:[.33,.31], rSh:[.67,.31],
-    lEl:[.24,.48], rEl:[.76,.32], lWr:[.34,.62], rWr:[.63,.20],
-    hip:[.50,.68], lKn:[.40,.86], rKn:[.60,.86], lAn:[.38,.98], rAn:[.62,.98]
+    badge: "Chạm má", headYaw: .28, back: false, pinHands: ["r"], kickLeg: null,
+    head:[.52,.13], neck:[.50,.24], lSh:[.34,.31], rSh:[.66,.31],
+    lEl:[.25,.48], rEl:[.75,.32], lWr:[.35,.62], rWr:[.62,.20],
+    hip:[.50,.68], lTh:[.43,.78], rTh:[.57,.78], lKn:[.40,.86], rKn:[.60,.86], lAn:[.38,.98], rAn:[.62,.98],
+    z:{ lSh:"far", rSh:"near", lWr:"far", rWr:"near", lKn:"far", rKn:"near" }
   },
   sun_back: {
-    head:[.45,.12], neck:[.49,.21], lSh:[.34,.26], rSh:[.64,.26],
-    lEl:[.20,.34], rEl:[.76,.33], lWr:[.12,.45], rWr:[.86,.42],
-    hip:[.50,.52], lKn:[.42,.74], rKn:[.58,.74], lAn:[.39,.96], rAn:[.61,.96]
+    badge: "Dang tay", headYaw: .35, back: true, pinHands: [], kickLeg: null,
+    head:[.46,.11], neck:[.49,.20], lSh:[.35,.25], rSh:[.63,.25],
+    lEl:[.21,.33], rEl:[.75,.32], lWr:[.13,.44], rWr:[.85,.41],
+    hip:[.50,.50], lTh:[.44,.63], rTh:[.56,.63], lKn:[.42,.74], rKn:[.58,.74], lAn:[.39,.96], rAn:[.61,.96],
+    z:{ lSh:"near", rSh:"near", lWr:"near", rWr:"near", lKn:"near", rKn:"near" }
   }
 };
 
-// Bộ dáng rút gọn học từ các collage đã tải lên (thay cho 60 dáng tự đề xuất)
+// Bộ dáng rút gọn học từ các collage đã tải lên (thêm preset thigh: đùi trở lên)
 const POSES_REF = [
   { rig:"lean_post", framing:"tien-canh", part:"full", spots:["left","right","center"], light:["soft","any"], title:"Tựa cột / khung xanh", stand:"Đứng sát mép cột hoặc vòm cây.", body:{ head:"Nghiêng nhẹ về phía cột", eyes:"Nhìn thẳng hoặc lệch nhẹ", hands:"1 tay cầm túi nhỏ, tay kia buông", legs:"Chân bắt chéo hoặc trụ 1 bên", hips:"Dồn lực vào bên tựa" } },
-  { rig:"cross_legs", framing:"1/3", part:"full", spots:["left","right"], light:["any","soft"], title:"Bắt chéo cổ chân có túi", stand:"Đứng cột 1/3 trên lối đi.", body:{ head:"Nghiêng nhẹ 10°", eyes:"Cười nhẹ vào ống kính", hands:"Giữ quai túi bằng 1 tay", legs:"Bắt chéo 2 cổ chân", hips:"Xoay nhẹ 15°" } },
-  { rig:"raise_arm", framing:"1/3", part:"full", spots:["left","right","center"], light:["any"], title:"Giơ 1 tay che nắng / vẫy", stand:"Đứng lệch 1/3 dọc đường.", body:{ head:"Hơi hạ cằm", eyes:"Nhìn thẳng", hands:"1 tay chạm trán/mũ hoặc vẫy", legs:"Bước chân chữ V nhẹ", hips:"Mở nhẹ về phía máy" } },
+  { rig:"cross_legs", framing:"1/3", part:"thigh", spots:["left","right"], light:["any","soft"], title:"Bắt chéo chân · Đùi trở lên", stand:"Đứng cột 1/3, cắt ngang đùi.", body:{ head:"Nghiêng nhẹ 10°", eyes:"Cười nhẹ vào ống kính", hands:"Giữ quai túi bằng 1 tay", legs:"Bắt chéo nhẹ từ đùi xuống", hips:"Xoay nhẹ 15°" } },
+  { rig:"raise_arm", framing:"1/3", part:"thigh", spots:["left","right","center"], light:["any"], title:"Giơ 1 tay che nắng / vẫy", stand:"Đứng lệch 1/3, lấy từ đùi.", body:{ head:"Hơi hạ cằm", eyes:"Nhìn thẳng", hands:"1 tay chạm trán/mũ hoặc vẫy", legs:"Mở chân nhẹ ngoài vùng cắt", hips:"Mở nhẹ về phía máy" } },
   { rig:"kick_leg", framing:"1/3", part:"full", spots:["left","right"], light:["any"], title:"Đá chân nhẹ tạo nhịp", stand:"Lệch 1/3, chừa khoảng trống bên cạnh.", body:{ head:"Nghiêng 12°", eyes:"Cười tươi", hands:"1 tay chạm tóc/nón, tay kia thả", legs:"Trụ 1 chân, đá nhẹ chân kia ra biên", hips:"Xoay theo chân trụ" } },
   { rig:"sun_back", framing:"hau-canh", part:"full", spots:["left","right","center"], light:["back","soft"], title:"Dang tay đón nắng chiều", stand:"Đứng giữa lối đi thoáng hoặc đường cong.", body:{ head:"Ngoái nhẹ về máy", eyes:"Mỉm cười", hands:"Dang rộng 1–2 tay tự nhiên", legs:"Mở chân vừa phải", hips:"Giữ cân bằng" } },
-  { rig:"back_turn", framing:"1/3", part:"full", spots:["left","right"], light:["back","side"], title:"Quay lưng 3/4 ngoái đầu", stand:"Đứng dọc bờ kè hoặc lối rẽ.", body:{ head:"Quay đầu nhìn lại qua vai", eyes:"Nhìn ống kính", hands:"Buông hờ hoặc giữ dây đeo", legs:"Bước đi chầm chậm", hips:"Quay lưng 50–70%" } },
-  { rig:"lean_post", framing:"tien-canh", part:"half", spots:["left","right","center"], light:["soft","side"], title:"Nép hờ mép xe / cửa gỗ", stand:"Lấy từ ngang đùi/hông trở lên.", body:{ head:"Nghiêng đầu 12°", eyes:"Nhìn thẳng", hands:"1 tay tựa mép chắn, tay kia giữ đồ", legs:"Co/nhón nhẹ ngoài khung", hips:"Hơi nghiêng" } },
-  { rig:"cheek_pose", framing:"chan-dung", part:"half", spots:["center","left","right"], light:["soft","side"], title:"Chống cằm / chạm má candid", stand:"Tiến gần, lấy ngang ngực lên.", body:{ head:"Nghiêng vào bàn tay", eyes:"Nhìn thẳng hoặc hơi lơ đãng", hands:"1 tay chạm má/cằm, tay kia hạ", legs:"Ngoài khung", hips:"Ổn định" } },
+  { rig:"back_turn", framing:"1/3", part:"thigh", spots:["left","right"], light:["back","side"], title:"Quay lưng 3/4 ngoái đầu", stand:"Đứng dọc bờ kè, cắt ngang đùi.", body:{ head:"Quay đầu nhìn lại qua vai", eyes:"Nhìn ống kính", hands:"Buông hờ hoặc giữ dây đeo", legs:"Bước đi chầm chậm", hips:"Quay lưng 50–70%" } },
+  { rig:"lean_post", framing:"tien-canh", part:"half", spots:["left","right","center"], light:["soft","side"], title:"Nép hờ mép xe / cửa gỗ", stand:"Lấy từ ngang hông trở lên.", body:{ head:"Nghiêng đầu 12°", eyes:"Nhìn thẳng", hands:"1 tay tựa mép chắn, tay kia giữ đồ", legs:"Co/nhón nhẹ ngoài khung", hips:"Hơi nghiêng" } },
+  { rig:"cheek_pose", framing:"chan-dung", part:"half", spots:["center","left","right"], light:["soft","side"], title:"Chống cằm / chạm má candid", stand:"Tiến gần, lấy ngang ngực/hông lên.", body:{ head:"Nghiêng vào bàn tay", eyes:"Nhìn thẳng hoặc hơi lơ đãng", hands:"1 tay chạm má/cằm, tay kia hạ", legs:"Ngoài khung", hips:"Ổn định" } },
   { rig:"sit_low", framing:"hau-canh", part:"full", spots:["center","left","right"], light:["soft","back"], title:"Ngồi bệt / ngồi xổm đường phố", stand:"Hạ thấp người trên vỉa hè hoặc bậc thềm.", body:{ head:"Hơi cúi hoặc ngước đón nắng", eyes:"Nhìn máy hoặc xa", hands:"Tì nhẹ gối hoặc ôm đồ uống", legs:"Co gối / ngồi xổm gọn", hips:"Hạ thấp sát nền" } },
   { rig:"cheek_pose", framing:"can", part:"close", spots:["center","left","right"], light:["back","soft"], title:"Cận mặt chạm tóc / ngược sáng", stand:"Máy sát mặt, lấy vai + cổ.", body:{ head:"Nghiêng 10–15°", eyes:"Nhìn thẳng hoặc khép hờ", hands:"Chạm tóc mai / vành mũ", legs:"Ngoài khung", hips:"Giữ yên" } }
 ];
 
-// x: null = app tự chọn trái/phải; nose, ref: vị trí mũi và cổ chân/hông/vai trong khung
+// x: null = app tự chọn trái/phải; nose, ref: vị trí mũi và mốc cắt trong khung
 const ST = [
- { n:"Đi dạo tự nhiên", framing:"1/3", part:"full", x:null, nose:.30, ref:.87, tip:"Máy ngang hông. Mẫu bước chậm, ngoái lại cười.", fit:f=>.4+.3*f.depth+.3*f.green },
- { n:"Kéo chân dài", framing:"chinh-dien", part:"full", x:.5, nose:.30, ref:.94, tip:"Hạ máy ngang gối, giữ thẳng đứng. Đưa một chân lên trước.", fit:f=>.4+.4*f.sky+.2*f.plain },
- { n:"Tối giản", framing:"hau-canh", part:"full", x:null, nose:.56, ref:.88, tip:"Chừa nhiều khoảng trống. Mẫu nhìn xa, tay thả lỏng.", fit:f=>.2+.6*f.plain+.3*f.sky },
- { n:"Khung trong khung", framing:"tien-canh", part:"full", x:.5, nose:.32, ref:.85, tip:"Mẫu đứng giữa cửa, vòm hoặc tán lá, tựa nhẹ.", fit:f=>.15+.85*f.frame },
- { n:"Điện ảnh", framing:"chan-dung", part:"half", x:null, nose:.30, ref:.84, tip:"Để sáng chiếu một bên mặt. Mẫu không nhìn ống kính.", fit:f=>.25+.45*f.warm+.4*f.side },
- { n:"Cận cảnh mộng mơ", framing:"can", part:"close", x:.5, nose:.38, ref:.68, tip:"Đưa lá hoa sát mép ống kính. Mẫu chạm tay lên tóc.", fit:f=>.2+.5*f.green+.3*f.color }
+ { n:"Đi dạo tự nhiên", framing:"1/3", part:"thigh", x:null, nose:.24, ref:.86, tip:"Máy ngang đùi/hông. Mẫu bước chậm, ngoái lại cười.", fit:f=>.4+.3*f.depth+.3*f.green },
+ { n:"Kéo chân dài", framing:"chinh-dien", part:"full", x:.5, nose:.22, ref:.94, tip:"Hạ máy ngang gối, giữ thẳng đứng. Đưa một chân lên trước.", fit:f=>.4+.4*f.sky+.2*f.plain },
+ { n:"Tối giản", framing:"hau-canh", part:"full", x:null, nose:.42, ref:.90, tip:"Chừa nhiều khoảng trống. Mẫu nhìn xa, tay thả lỏng.", fit:f=>.2+.6*f.plain+.3*f.sky },
+ { n:"Khung trong khung", framing:"tien-canh", part:"full", x:.5, nose:.24, ref:.88, tip:"Mẫu đứng giữa cửa, vòm hoặc tán lá, tựa nhẹ.", fit:f=>.15+.85*f.frame },
+ { n:"Điện ảnh", framing:"chan-dung", part:"half", x:null, nose:.22, ref:.84, tip:"Để sáng chiếu một bên mặt. Mẫu không nhìn ống kính.", fit:f=>.25+.45*f.warm+.4*f.side },
+ { n:"Cận cảnh mộng mơ", framing:"can", part:"close", x:.5, nose:.32, ref:.74, tip:"Đưa lá hoa sát mép ống kính. Mẫu chạm tay lên tóc.", fit:f=>.2+.5*f.green+.3*f.color }
 ];
-const PARTS = { full:[27,28], half:[23,24], close:[11,12] };
+const PARTS = { full:[27,28], thigh:[25,26], half:[23,24], close:[11,12] };
 ST.forEach((t, i) => $("style").add(new Option(t.n, i)));
 $("style").add(new Option("Tự gợi ý", "auto"), 0); $("style").value = "auto";
 
@@ -150,7 +167,7 @@ function shotTypeName(st, spot) {
 function pickPose(st, spot, light, step = 0) {
   const side = spotSide(spot);
   let pool = POSES_REF.filter(p => p.framing === st.framing && p.part === st.part && p.spots.includes(side) && (p.light.includes(light) || p.light.includes("any")));
-  if (!pool.length) pool = POSES_REF.filter(p => p.framing === st.framing && p.spots.includes(side));
+  if (!pool.length) pool = POSES_REF.filter(p => p.part === st.part && p.spots.includes(side));
   if (!pool.length) pool = POSES_REF.filter(p => p.part === st.part);
   if (!pool.length) pool = POSES_REF;
   return pool[step % pool.length];
@@ -357,7 +374,7 @@ function guideModel() {
   const moved = dir && target.dir && (Math.abs(diff(target.dir.yaw, dir.yaw)) > 9 || Math.abs(target.dir.pitch - dir.pitch) > 9);
   if (moved) return say("Máy lệch khỏi góc đã chọn.");
   if (!pose) return say("Cho mẫu đứng khớp người que rồi chụp.");
-  const t = ST[target.id], ids = PARTS[t.part];
+  const t = ST[target.id], ids = PARTS[t.part] || PARTS.full;
   const pts = pose.detect(grab(360)).landmarks?.[0];
   if (!pts) return say("Chưa thấy mẫu. Mời bước vào khung.");
   if ([0, ...ids].some(i => pts[i].visibility < .5 || pts[i].y > 1)) return say("Chưa thấy đủ người, mẫu lùi ra.");
@@ -370,33 +387,94 @@ function guideModel() {
   else say("Đẹp rồi, chụp thôi!", true);
 }
 
-function drawStickPose(rig, cx, topY, wBox, hBox, ok) {
-  const pt = k => [cx + (rig[k][0] - .5) * wBox, topY + rig[k][1] * hBox];
-  const stroke = ok ? "#b7f36b" : "#ffd60a";
-  const bones = [
-    ["neck", "hip"], ["neck", "lSh"], ["neck", "rSh"],
-    ["lSh", "lEl"], ["lEl", "lWr"], ["rSh", "rEl"], ["rEl", "rWr"],
-    ["hip", "lKn"], ["lKn", "lAn"], ["hip", "rKn"], ["rKn", "rAn"]
-  ];
-  g.save();
-  g.lineCap = "round"; g.lineJoin = "round";
-  g.shadowColor = "rgba(0,0,0,.75)"; g.shadowBlur = 8;
-  g.strokeStyle = stroke; g.lineWidth = phase === "model" ? 5 : 3.5;
-  for (const [a, b] of bones) {
+function drawStickPose(rig, part, spot, cx, topY, bottomY, ok) {
+  const flip = spot < .42 ? -1 : 1; // Lật trái/phải để hướng nhìn mở vào giữa khung
+  const hBox = Math.max(90, bottomY - topY);
+  const wBox = part === "close" ? hBox * 1.15 : part === "half" ? hBox * 0.85 : hBox * 0.62;
+  const pt = k => [cx + flip * (rig[k][0] - .5) * wBox, topY + rig[k][1] * hBox];
+  const color = ok ? "#b7f36b" : "#ffd60a";
+  const zNear = k => (rig.z?.[k] || "near") === "near";
+
+  const drawBone = (a, b) => {
+    const near = zNear(a) && zNear(b);
+    g.save();
+    g.strokeStyle = color;
+    g.globalAlpha = phase === "model" ? (near ? .98 : .52) : (near ? .75 : .38);
+    g.lineWidth = phase === "model" ? (near ? 5.5 : 3) : (near ? 3.8 : 2.2);
+    g.setLineDash(near ? [] : [5, 5]);
     const [x1, y1] = pt(a), [x2, y2] = pt(b);
     g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+    g.restore();
+  };
+
+  g.save();
+  g.lineCap = "round"; g.lineJoin = "round";
+  g.shadowColor = "rgba(0,0,0,.78)"; g.shadowBlur = 7;
+
+  // Trục ngang vai & hông (lộ độ nghiêng/vặn thân)
+  g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = 1.6; g.setLineDash([4, 4]);
+  const [lsx, lsy] = pt("lSh"), [rsx, rsy] = pt("rSh");
+  g.beginPath(); g.moveTo(lsx, lsy); g.lineTo(rsx, rsy); g.stroke();
+  if (part !== "close") {
+    const [lhx, lhy] = [cx + flip * (rig.hip[0] - .62) * wBox, pt("hip")[1]];
+    const [rhx, rhy] = [cx + flip * (rig.hip[0] - .38) * wBox, pt("hip")[1]];
+    g.beginPath(); g.moveTo(lhx, lhy); g.lineTo(rhx, rhy); g.stroke();
   }
+  g.setLineDash([]);
+
+  // Thân & tay theo preset
+  drawBone("neck", "lSh"); drawBone("neck", "rSh");
+  drawBone("lSh", "lEl"); drawBone("lEl", "lWr");
+  drawBone("rSh", "rEl"); drawBone("rEl", "rWr");
+  if (part !== "close") {
+    drawBone("neck", "hip");
+    if (part === "thigh") {
+      drawBone("hip", "lTh"); drawBone("hip", "rTh");
+    } else if (part === "full") {
+      drawBone("hip", "lKn"); drawBone("lKn", "lAn");
+      drawBone("hip", "rKn"); drawBone("rKn", "rAn");
+    }
+  }
+
+  // Đầu + mũi/hướng nhìn + phân biệt gáy
   const [hx, hy] = pt("head");
-  const headR = Math.max(10, hBox * 0.085);
+  const headR = Math.max(12, Math.min(34, hBox * (part === "close" ? 0.16 : 0.085)));
+  g.strokeStyle = color; g.lineWidth = phase === "model" ? 4.2 : 3;
+  g.globalAlpha = rig.back ? .62 : .98;
   g.beginPath(); g.arc(hx, hy, headR, 0, Math.PI * 2); g.stroke();
 
-  g.shadowBlur = 0;
-  g.fillStyle = "#000";
-  const joints = ["neck","lSh","rSh","lEl","rEl","lWr","rWr","hip","lKn","rKn","lAn","rAn"];
-  for (const k of joints) {
-    const [x, y] = pt(k);
-    g.beginPath(); g.arc(x, y, 3.2, 0, Math.PI * 2); g.fill();
+  // Tia nhìn (gaze) & cung mũi
+  const yaw = flip * rig.headYaw;
+  const gazeX = hx + yaw * headR * 2.2;
+  const gazeY = hy + (rig.back ? -headR * .2 : headR * .15);
+  g.globalAlpha = .95; g.lineWidth = 2.4;
+  g.beginPath(); g.moveTo(hx + yaw * headR * .6, hy); g.lineTo(gazeX, gazeY); g.stroke();
+  g.beginPath(); g.arc(gazeX, gazeY, 3.5, 0, Math.PI * 2); g.fillStyle = color; g.fill();
+
+  // Vòng neo tay (chạm tóc/má/cột/túi)
+  for (const side of rig.pinHands || []) {
+    const [wx, wy] = pt(side === "l" ? "lWr" : "rWr");
+    g.beginPath(); g.arc(wx, wy, 7, 0, Math.PI * 2);
+    g.strokeStyle = "#fff"; g.lineWidth = 2.2; g.stroke();
   }
+
+  // Chân trụ (chấm gót) & chân đá/bước (mũi tên nhỏ)
+  if (part === "full") {
+    const [lx, ly] = pt("lAn"), [rx, ry] = pt("rAn");
+    const trụ = rig.kickLeg === "r" ? [lx, ly] : rig.kickLeg === "l" ? [rx, ry] : null;
+    if (trụ) { g.beginPath(); g.arc(trụ[0], trụ[1], 6, 0, Math.PI * 2); g.fillStyle = color; g.fill(); }
+    if (rig.kickLeg) {
+      const [kx, ky] = rig.kickLeg === "r" ? [rx, ry] : [lx, ly];
+      g.beginPath(); g.moveTo(kx, ky); g.lineTo(kx + flip * 14, ky - 8); g.stroke();
+    }
+  }
+
+  // Huy hiệu ngắn trên đỉnh
+  g.shadowBlur = 0;
+  g.fillStyle = color;
+  g.fillRect(cx - 34, topY - 20, 68, 16);
+  g.fillStyle = "#000"; g.font = "800 10px system-ui,sans-serif"; g.textAlign = "center";
+  g.fillText(`${rig.badge}${rig.back ? " · Gáy" : ""}`, cx, topY - 8);
   g.restore();
 }
 
@@ -406,25 +484,24 @@ function draw() {
   g.clearRect(0, 0, w, h);
   if (phase !== "align" && phase !== "model") return;
   const t = ST[target.id], p = activePose || pickPose(t, target.spot, lastLight, poseCursor);
-  const cx = target.spot * w, y0 = t.nose * h, y1 = t.ref * h, span = Math.max(80, y1 - y0);
+  const rig = RIGS[p.rig] || RIGS.cross_legs;
+  const cx = target.spot * w, y0 = t.nose * h, y1 = t.ref * h;
   const ok = $("msg").classList.contains("ok");
-  const hBox = t.part === "close" ? span * 1.9 : t.part === "half" ? span * 1.45 : span * 1.16;
-  const wBox = hBox * 0.62;
-  const topY = y0 - hBox * 0.12;
+  const topY = Math.max(44, y0 - (y1 - y0) * 0.14);
 
-  if (showStick) {
-    const rig = RIGS[p.rig] || RIGS.cross_legs;
-    drawStickPose(rig, cx, topY, wBox, hBox, ok);
+  if (showStick) drawStickPose(rig, t.part, target.spot, cx, topY, y1, ok);
+
+  // Vạch cắt khung theo preset (thigh / half / full)
+  if (t.part !== "close") {
+    g.save();
+    g.strokeStyle = ok ? "#b7f36b" : "rgba(255,214,10,.78)";
+    g.lineWidth = 2; g.setLineDash([7, 5]);
+    g.beginPath(); g.moveTo(cx - 72, y1); g.lineTo(cx + 72, y1); g.stroke();
+    g.fillStyle = ok ? "#b7f36b" : "#ffd60a";
+    g.font = "700 10px system-ui,sans-serif"; g.textAlign = "right";
+    g.fillText(PART_LABEL[t.part], cx + 70, y1 - 5);
+    g.restore();
   }
-
-  g.save();
-  g.strokeStyle = ok ? "#b7f36b" : "rgba(255,214,10,.75)";
-  g.lineWidth = 2; g.setLineDash([7, 5]);
-  g.beginPath();
-  g.moveTo(cx - wBox * 0.36, y1);
-  g.lineTo(cx + wBox * 0.36, y1);
-  g.stroke();
-  g.restore();
 }
 
 function loop(now) {
