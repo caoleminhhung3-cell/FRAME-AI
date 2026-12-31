@@ -53,9 +53,7 @@
       background: #000;
     }
 
-    /* =========================================
-       TOP BAR (iOS Style)
-    ========================================= */
+    /* TOP BAR */
     .top-bar {
       position: relative;
       z-index: 25;
@@ -72,6 +70,7 @@
       display: flex;
       align-items: center;
       gap: 6px;
+      flex-shrink: 0;
     }
 
     .icon-btn {
@@ -82,7 +81,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.16);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       font-size: 10.5px;
@@ -92,6 +91,7 @@
     .icon-btn:active { transform: scale(0.92); }
     .icon-btn.active { background: var(--ios-yellow); color: #000; }
     .icon-btn.locked { background: var(--accent); color: #000; }
+    .icon-btn.standby { opacity: 0.65; border: 1px dashed rgba(255,255,255,0.35); }
     .icon-btn:disabled { opacity: 0.35; pointer-events: none; }
 
     .status-pill {
@@ -104,7 +104,7 @@
       border: 1px solid var(--glass-border);
       font-size: 11px;
       font-weight: 600;
-      max-width: 38%;
+      min-width: 0;
     }
     .status-pill span:last-child {
       white-space: nowrap;
@@ -121,9 +121,7 @@
     .status-dot.active { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
     .status-dot.error { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
 
-    /* =========================================
-       CAMERA VIEWFINDER
-    ========================================= */
+    /* VIEWFINDER */
     .camera-view {
       position: relative;
       flex: 1;
@@ -150,11 +148,11 @@
       z-index: 5;
     }
 
-    /* 4-directional edge arrows (Anti-jitter) */
+    /* 4-directional edge arrows */
     .edge-arrows {
       position: absolute;
       inset: 0;
-      z-index: 14;
+      z-index: 15;
       pointer-events: none;
       display: none;
     }
@@ -162,64 +160,30 @@
 
     .edge-arrow {
       position: absolute;
-      width: 42px;
-      height: 42px;
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
-      display: flex;
+      display: none;
       align-items: center;
       justify-content: center;
-      font-size: 20px;
+      font-size: 21px;
       font-weight: 900;
       color: #000;
       background: var(--ios-yellow);
-      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
-      opacity: 0;
-      transform: scale(0.85);
-      transition: opacity 0.18s ease, transform 0.18s ease;
+      border: 2px solid rgba(0,0,0,0.25);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.65);
     }
-    .edge-arrow.on { opacity: 0.95; transform: scale(1); }
+    .edge-arrow.on { display: flex; }
 
-    .arrow-left {
-      left: 10px;
-      top: 50%;
-      margin-top: -21px;
-      animation: pulseLeft 1.1s ease-in-out infinite;
-    }
-    .arrow-right {
-      right: 10px;
-      top: 50%;
-      margin-top: -21px;
-      animation: pulseRight 1.1s ease-in-out infinite;
-    }
-    .arrow-up {
-      top: 48px;
-      left: 50%;
-      margin-left: -21px;
-      animation: pulseUp 1.1s ease-in-out infinite;
-    }
-    .arrow-down {
-      bottom: 108px;
-      left: 50%;
-      margin-left: -21px;
-      animation: pulseDown 1.1s ease-in-out infinite;
-    }
+    .arrow-left { left: 10px; top: calc(50% - 22px); animation: pulseLeft 1.05s ease-in-out infinite; }
+    .arrow-right { right: 10px; top: calc(50% - 22px); animation: pulseRight 1.05s ease-in-out infinite; }
+    .arrow-up { top: 48px; left: calc(50% - 22px); animation: pulseUp 1.05s ease-in-out infinite; }
+    .arrow-down { bottom: 112px; left: calc(50% - 22px); animation: pulseDown 1.05s ease-in-out infinite; }
 
-    @keyframes pulseLeft {
-      0%, 100% { transform: translateX(0); }
-      50% { transform: translateX(-6px); }
-    }
-    @keyframes pulseRight {
-      0%, 100% { transform: translateX(0); }
-      50% { transform: translateX(6px); }
-    }
-    @keyframes pulseUp {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-6px); }
-    }
-    @keyframes pulseDown {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(6px); }
-    }
+    @keyframes pulseLeft { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-7px); } }
+    @keyframes pulseRight { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(7px); } }
+    @keyframes pulseUp { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+    @keyframes pulseDown { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(7px); } }
 
     /* Leveler */
     .leveler {
@@ -236,25 +200,11 @@
       justify-content: center;
     }
     .leveler.visible { display: flex; }
-    .leveler-ref {
-      position: absolute;
-      left: 0;
-      right: 0;
-      height: 1px;
-      background: rgba(255, 255, 255, 0.35);
-    }
-    .leveler-bar {
-      position: absolute;
-      left: 20px;
-      right: 20px;
-      height: 2px;
-      border-radius: 2px;
-      background: #fff;
-      transition: background 0.12s ease;
-    }
+    .leveler-ref { position: absolute; left: 0; right: 0; height: 1px; background: rgba(255, 255, 255, 0.35); }
+    .leveler-bar { position: absolute; left: 20px; right: 20px; height: 2px; border-radius: 2px; background: #fff; }
     .leveler.level .leveler-bar { background: var(--ios-yellow); }
 
-    /* HUD badges */
+    /* HUD */
     .hud-badges {
       position: absolute;
       top: 10px;
@@ -275,7 +225,6 @@
       background: rgba(15, 15, 18, 0.74);
       border: 1px solid rgba(255, 255, 255, 0.15);
       backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -284,7 +233,6 @@
     .hud-chip.warn { border-color: rgba(255, 214, 10, 0.75); color: var(--ios-yellow); }
     .hud-chip.bad { border-color: rgba(255, 69, 58, 0.75); color: var(--danger); }
 
-    /* Countdown & Flash */
     .countdown-overlay {
       position: absolute;
       inset: 0;
@@ -300,21 +248,10 @@
     }
     .countdown-overlay.visible { display: flex; }
 
-    .flash-overlay {
-      position: absolute;
-      inset: 0;
-      background: #fff;
-      opacity: 0;
-      pointer-events: none;
-      z-index: 19;
-    }
+    .flash-overlay { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 19; }
     .flash-overlay.flash { animation: shutterFlash 0.22s ease-out; }
-    @keyframes shutterFlash {
-      0% { opacity: 0.9; }
-      100% { opacity: 0; }
-    }
+    @keyframes shutterFlash { 0% { opacity: 0.9; } 100% { opacity: 0; } }
 
-    /* Placeholder */
     .camera-placeholder {
       position: absolute;
       inset: 0;
@@ -327,30 +264,11 @@
       padding: 28px;
       background: radial-gradient(circle at center, #1c1c1e 0%, #000000 75%);
     }
-    .brand-mark {
-      font-size: 30px;
-      font-weight: 800;
-      letter-spacing: 3px;
-      margin-bottom: 10px;
-    }
+    .brand-mark { font-size: 30px; font-weight: 800; letter-spacing: 3px; margin-bottom: 10px; }
     .brand-mark span { color: var(--ios-yellow); }
-    .camera-placeholder p {
-      color: var(--muted);
-      font-size: 14px;
-      line-height: 1.5;
-      margin: 0 0 22px;
-      max-width: 310px;
-    }
-    .start-pill-btn {
-      background: var(--ios-yellow);
-      color: #000;
-      font-weight: 700;
-      font-size: 15px;
-      padding: 13px 30px;
-      border-radius: 999px;
-    }
+    .camera-placeholder p { color: var(--muted); font-size: 14px; line-height: 1.5; margin: 0 0 22px; max-width: 310px; }
+    .start-pill-btn { background: var(--ios-yellow); color: #000; font-weight: 700; font-size: 15px; padding: 13px 30px; border-radius: 999px; }
 
-    /* Real-time Coach Card */
     .coach-overlay {
       position: absolute;
       left: 12px;
@@ -365,52 +283,17 @@
       background: var(--glass);
       border: 1px solid var(--glass-border);
       backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      transition: border-color 0.2s ease, background 0.2s ease;
     }
     .coach-overlay.visible { display: flex; }
-    .coach-overlay.good {
-      border-color: rgba(183, 243, 107, 0.78);
-      background: rgba(20, 34, 14, 0.82);
-    }
-    .coach-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .coach-badge {
-      font-size: 10px;
-      font-weight: 800;
-      color: #000;
-      background: var(--ios-yellow);
-      padding: 3px 8px;
-      border-radius: 7px;
-    }
+    .coach-overlay.good { border-color: rgba(183, 243, 107, 0.78); background: rgba(20, 34, 14, 0.82); }
+    .coach-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .coach-badge { font-size: 10px; font-weight: 800; color: #000; background: var(--ios-yellow); padding: 3px 8px; border-radius: 7px; }
     .coach-overlay.good .coach-badge { background: var(--accent); }
-    .coach-meta {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--ios-yellow);
-    }
+    .coach-meta { font-size: 11px; font-weight: 700; color: var(--ios-yellow); }
     .coach-overlay.good .coach-meta { color: var(--accent); }
-    #coachMessage {
-      margin: 0;
-      font-size: 12.8px;
-      line-height: 1.35;
-      color: #fff;
-      font-weight: 600;
-    }
-    #coachSub {
-      margin: 0;
-      font-size: 11.2px;
-      line-height: 1.32;
-      color: var(--muted);
-    }
+    #coachMessage { margin: 0; font-size: 12.8px; line-height: 1.35; color: #fff; font-weight: 600; }
+    #coachSub { margin: 0; font-size: 11.2px; line-height: 1.32; color: var(--muted); }
 
-    /* =========================================
-       BOTTOM CONTROLS (iPhone Camera Style)
-    ========================================= */
     .bottom-panel {
       position: relative;
       z-index: 25;
@@ -421,127 +304,31 @@
       align-items: center;
       gap: 10px;
     }
+    .mode-strip { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+    .mode-btn { font-size: 10.5px; font-weight: 700; letter-spacing: 0.6px; color: var(--muted); padding: 4px 8px; border-radius: 999px; }
+    .mode-btn.active { color: #000; background: var(--ios-yellow); }
 
-    .mode-strip {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .mode-btn {
-      font-size: 10.5px;
-      font-weight: 700;
-      letter-spacing: 0.6px;
-      color: var(--muted);
-      padding: 4px 8px;
-      border-radius: 999px;
-    }
-    .mode-btn.active {
-      color: #000;
-      background: var(--ios-yellow);
-    }
-
-    .shutter-row {
-      width: 100%;
-      max-width: 360px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .thumb-btn {
-      width: 50px;
-      height: 50px;
-      border-radius: 10px;
-      overflow: hidden;
-      background: #1c1c1e;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
+    .shutter-row { width: 100%; max-width: 360px; display: flex; align-items: center; justify-content: space-between; }
+    .thumb-btn { width: 50px; height: 50px; border-radius: 10px; overflow: hidden; background: #1c1c1e; border: 1px solid rgba(255, 255, 255, 0.22); display: flex; align-items: center; justify-content: center; }
     .thumb-btn img { width: 100%; height: 100%; object-fit: cover; display: none; }
     .thumb-btn .thumb-placeholder { color: rgba(255, 255, 255, 0.35); }
 
-    .shutter-outer {
-      width: 72px;
-      height: 72px;
-      border-radius: 50%;
-      border: 4px solid #fff;
-      padding: 4px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
+    .shutter-outer { width: 72px; height: 72px; border-radius: 50%; border: 4px solid #fff; padding: 4px; display: flex; align-items: center; justify-content: center; }
     .shutter-outer.ready { border-color: var(--accent); }
     .shutter-outer:disabled { opacity: 0.35; pointer-events: none; }
-    .shutter-inner {
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      background: #fff;
-    }
+    .shutter-inner { width: 100%; height: 100%; border-radius: 50%; background: #fff; }
     .shutter-outer:active .shutter-inner { transform: scale(0.86); }
 
-    .flip-btn {
-      width: 50px;
-      height: 50px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.14);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
+    .flip-btn { width: 50px; height: 50px; border-radius: 50%; background: rgba(255, 255, 255, 0.14); display: flex; align-items: center; justify-content: center; }
     .flip-btn:disabled { opacity: 0.35; pointer-events: none; }
 
-    /* =========================================
-       PREVIEW MODAL (iOS Photos Style)
-    ========================================= */
-    .preview-modal {
-      position: fixed;
-      inset: 0;
-      z-index: 100;
-      background: #000;
-      display: none;
-      flex-direction: column;
-    }
+    .preview-modal { position: fixed; inset: 0; z-index: 100; background: #000; display: none; flex-direction: column; }
     .preview-modal.open { display: flex; }
-    .preview-top {
-      padding: max(env(safe-area-inset-top), 14px) 16px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 16px;
-      font-weight: 600;
-    }
-    .preview-body {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      padding: 8px;
-    }
-    .preview-body img {
-      max-width: 100%;
-      max-height: 100%;
-      object-fit: contain;
-      border-radius: 12px;
-    }
-    .preview-bottom {
-      padding: 14px 18px max(env(safe-area-inset-bottom), 20px);
-      display: flex;
-      gap: 10px;
-      background: rgba(0, 0, 0, 0.92);
-    }
-    .action-btn {
-      flex: 1;
-      height: 50px;
-      border-radius: 14px;
-      font-weight: 700;
-      font-size: 14.5px;
-    }
+    .preview-top { padding: max(env(safe-area-inset-top), 14px) 16px 12px; display: flex; align-items: center; justify-content: space-between; font-size: 16px; font-weight: 600; }
+    .preview-body { flex: 1; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 8px; }
+    .preview-body img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 12px; }
+    .preview-bottom { padding: 14px 18px max(env(safe-area-inset-bottom), 20px); display: flex; gap: 10px; background: rgba(0, 0, 0, 0.92); }
+    .action-btn { flex: 1; height: 50px; border-radius: 14px; font-weight: 700; font-size: 14.5px; }
     .action-secondary { background: #2c2c2e; color: #fff; }
     .action-primary { background: var(--ios-yellow); color: #000; }
   </style>
@@ -552,7 +339,7 @@
     <header class="top-bar">
       <div class="top-group">
         <button class="icon-btn active" id="gridBtn" title="Lưới 3x3">3x3</button>
-        <button class="icon-btn" id="lockBtn" title="Khóa góc đang chọn" disabled>LOCK</button>
+        <button class="icon-btn standby" id="lockBtn" title="Khóa góc đang chọn">LOCK</button>
         <button class="icon-btn" id="autoBtn" title="Tự động chụp" disabled>AUTO</button>
       </div>
 
@@ -594,7 +381,7 @@
       <div class="camera-placeholder" id="cameraPlaceholder">
         <div class="brand-mark">FRAME <span>AI</span></div>
         <p>
-          Trợ lý chụp ảnh cho bạn gái: lia camera để AI phân tích ánh sáng, vật thể tĩnh & bố cục 1/3, tự đổi khung (ưu tiên từ đùi trở lên) và dẫn đường bằng 4 mũi tên.
+          Bật Camera để dùng <strong>LOCK</strong> khóa góc và 4 mũi tên <strong>← → ↑ ↓</strong> dẫn lia tìm bố cục đẹp nhất.
         </p>
         <button class="start-pill-btn" id="startBtn">Bật Camera</button>
       </div>
@@ -714,9 +501,9 @@
     let facingMode = "environment";
     let showGrid = true;
     let angleLocked = false;
-    let lockedAngle = null; // { bestSlot, bestX, preset, score }
+    let lockedAngle = null;
     let autoShutter = false;
-    let selectedMode = "auto"; // "auto" | "thigh" | "portrait" | "fullbody" | "horizon"
+    let selectedMode = "auto";
 
     let poseLandmarker = null;
     let poseReady = false;
@@ -736,7 +523,6 @@
     let countdownTimer = null;
     let isCountingDown = false;
 
-    // Anti-jitter state for arrows & messages
     let arrowCandidate = { left: false, right: false, up: false, down: false };
     let arrowCandidateSince = 0;
     let activeArrows = { left: false, right: false, up: false, down: false };
@@ -752,34 +538,24 @@
       preset: "thigh",
       hasPropLower: false,
       hasFrameBorder: false,
-      headTangentRisk: false,
-      mainMsg: "Đang quét không gian...",
+      mainMsg: "Đang phân tích không gian...",
       subMsg: "",
       severeError: false,
       arrows: { left: false, right: false, up: false, down: false }
     };
 
-    const PRESET_LABELS = {
-      thigh: "Đùi trở lên",
-      portrait: "Chân dung",
-      fullbody: "Toàn thân",
-      horizon: "Chân trời"
-    };
+    const PRESET_LABELS = { thigh: "Đùi trở lên", portrait: "Chân dung", fullbody: "Toàn thân", horizon: "Chân trời" };
 
-    // iOS DeviceOrientation
     async function enableOrientationSensor() {
       if (orientationListening) return;
       try {
-        if (typeof DeviceOrientationEvent !== "undefined" &&
-            typeof DeviceOrientationEvent.requestPermission === "function") {
+        if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
           const res = await DeviceOrientationEvent.requestPermission();
           if (res !== "granted") return;
         }
         window.addEventListener("deviceorientation", handleOrientation);
         orientationListening = true;
-      } catch (e) {
-        console.warn(e);
-      }
+      } catch (e) { console.warn(e); }
     }
 
     function handleOrientation(e) {
@@ -787,7 +563,6 @@
       const roll = Math.round(e.gamma || 0);
       const beta = Math.round(e.beta ?? 90);
       const isLevel = Math.abs(roll) <= 3;
-
       stateAngle = { ok: isLevel, roll, beta };
       levelerBar.style.transform = `rotate(${-Math.max(-45, Math.min(45, roll))}deg)`;
       leveler.classList.toggle("level", isLevel);
@@ -795,29 +570,18 @@
       angleChip.className = "hud-chip " + (isLevel ? "ok" : "warn");
     }
 
-    // MediaPipe Pose
     async function loadPoseAI() {
       if (poseReady) return;
       updateCameraStatus("Đang tải AI...", "active");
       try {
         const vision = await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.32/+esm");
         const { FilesetResolver, PoseLandmarker } = vision;
-        const fileset = await FilesetResolver.forVisionTasks(
-          "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.32/wasm"
-        );
+        const fileset = await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.32/wasm");
         const modelAssetPath = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
         try {
-          poseLandmarker = await PoseLandmarker.createFromOptions(fileset, {
-            baseOptions: { modelAssetPath, delegate: "GPU" },
-            runningMode: "VIDEO",
-            numPoses: 1
-          });
+          poseLandmarker = await PoseLandmarker.createFromOptions(fileset, { baseOptions: { modelAssetPath, delegate: "GPU" }, runningMode: "VIDEO", numPoses: 1 });
         } catch {
-          poseLandmarker = await PoseLandmarker.createFromOptions(fileset, {
-            baseOptions: { modelAssetPath, delegate: "CPU" },
-            runningMode: "VIDEO",
-            numPoses: 1
-          });
+          poseLandmarker = await PoseLandmarker.createFromOptions(fileset, { baseOptions: { modelAssetPath, delegate: "CPU" }, runningMode: "VIDEO", numPoses: 1 });
         }
         poseReady = true;
         updateCameraStatus("AI sẵn sàng", "active");
@@ -834,7 +598,6 @@
       if (state === "error") cameraDot.classList.add("error");
     }
 
-    // Phân tích ánh sáng + vật thể tĩnh (cạnh/tương phản/khung/tiền cảnh) + preset tự động
     function evaluateSceneRealtime(points) {
       lightCtx.drawImage(video, 0, 0, 64, 64);
       const px = lightCtx.getImageData(0, 0, 64, 64).data;
@@ -850,49 +613,37 @@
           else { outerLum += v; outerN++; }
         }
       }
-      centerLum /= centerN;
-      outerLum /= outerN;
-      totalLum /= (64 * 64);
+      centerLum /= centerN; outerLum /= outerN; totalLum /= (64 * 64);
 
-      // Edge map nhẹ cho vật thể tĩnh
       const edgeMap = new Float32Array(64 * 64);
       for (let y = 1; y < 63; y++) {
         for (let x = 1; x < 63; x++) {
-          const gx = Math.abs(lum[y * 64 + x + 1] - lum[y * 64 + x - 1]);
-          const gy = Math.abs(lum[(y + 1) * 64 + x] - lum[(y - 1) * 64 + x]);
-          edgeMap[y * 64 + x] = gx + gy;
+          edgeMap[y * 64 + x] = Math.abs(lum[y * 64 + x + 1] - lum[y * 64 + x - 1]) + Math.abs(lum[(y + 1) * 64 + x] - lum[(y - 1) * 64 + x]);
         }
       }
 
-      // Phát hiện khung lồng trong khung (biên trái/phải đậm hơn giữa) & mép vật thể tiền cảnh nửa dưới
       let leftEdge = 0, rightEdge = 0, midEdge = 0, lowerEdge = 0, upperEdge = 0;
       for (let y = 8; y < 56; y++) {
         for (let x = 2; x < 12; x++) leftEdge += edgeMap[y * 64 + x];
         for (let x = 52; x < 62; x++) rightEdge += edgeMap[y * 64 + x];
         for (let x = 24; x < 40; x++) midEdge += edgeMap[y * 64 + x];
       }
-      leftEdge /= (48 * 10); rightEdge /= (48 * 10); midEdge /= (48 * 16);
-      for (let y = 42; y < 60; y++) {
-        for (let x = 8; x < 56; x++) lowerEdge += edgeMap[y * 64 + x];
-      }
-      lowerEdge /= (18 * 48);
-      for (let y = 6; y < 24; y++) {
-        for (let x = 8; x < 56; x++) upperEdge += edgeMap[y * 64 + x];
-      }
-      upperEdge /= (18 * 48);
+      leftEdge /= 480; rightEdge /= 480; midEdge /= 768;
+      for (let y = 42; y < 60; y++) for (let x = 8; x < 56; x++) lowerEdge += edgeMap[y * 64 + x];
+      lowerEdge /= 864;
+      for (let y = 6; y < 24; y++) for (let x = 8; x < 56; x++) upperEdge += edgeMap[y * 64 + x];
+      upperEdge /= 864;
 
       const hasFrameBorder = (leftEdge + rightEdge) * 0.5 > midEdge * 1.45;
       const hasPropLower = lowerEdge > 22;
 
-      // Chấm 3 cột 1/3 cho vùng đỗ người mẫu
       const zones = [
         { key: "left", normX: 0.33, x0: 12, x1: 26, label: "lệch trái 1/3" },
         { key: "center", normX: 0.50, x0: 26, x1: 38, label: "chính giữa" },
         { key: "right", normX: 0.67, x0: 38, x1: 52, label: "lệch phải 1/3" }
       ];
 
-      let bestZone = zones[1];
-      let bestScore = -1;
+      let bestZone = zones[1], bestScore = -1;
       const zoneScores = {};
 
       for (const z of zones) {
@@ -905,24 +656,16 @@
             n++;
           }
         }
-        const avg = sum / n;
-        const edgeAvg = edge / n;
-        const headEdgeAvg = headEdge / (12 * (z.x1 - z.x0));
-
+        const avg = sum / n, edgeAvg = edge / n, headEdgeAvg = headEdge / (12 * (z.x1 - z.x0));
         const lightFit = avg < 55 ? 25 : avg > 220 ? 45 : 100 - Math.abs(avg - 140) * 0.42;
         const cleanFit = Math.max(0, 100 - edgeAvg * 1.8);
         const tangentPenalty = headEdgeAvg > 32 ? 18 : 0;
-        const ruleBonus = (z.key !== "center" ? 100 : (hasFrameBorder ? 96 : 82));
+        const ruleBonus = z.key !== "center" ? 100 : (hasFrameBorder ? 96 : 82);
         const zScore = Math.max(0, lightFit * 0.42 + cleanFit * 0.34 + ruleBonus * 0.24 - tangentPenalty);
-
         zoneScores[z.key] = zScore;
-        if (zScore > bestScore) {
-          bestScore = zScore;
-          bestZone = z;
-        }
+        if (zScore > bestScore) { bestScore = zScore; bestZone = z; }
       }
 
-      // Ánh sáng
       let lightOk = true, lightLabel = "☀ Đẹp", lightPenalty = 0;
       if (centerLum < 55) { lightOk = false; lightLabel = "☾ Thiếu sáng"; lightPenalty = 30; lightChip.className = "hud-chip bad"; }
       else if (outerLum - centerLum > 55) { lightOk = false; lightLabel = "◐ Ngược sáng"; lightPenalty = 22; lightChip.className = "hud-chip warn"; }
@@ -930,13 +673,10 @@
       else { lightChip.className = "hud-chip ok"; }
       lightChip.textContent = lightLabel;
 
-      // Tự động chọn preset (ưu tiên Đùi trở lên)
       const hasPerson = points && points.length >= 29 && (points[0]?.visibility ?? 0) > 0.45;
       let autoPreset = "thigh";
       if (!hasPerson) {
-        if (totalLum > 170 && lowerEdge < 10 && upperEdge < 10) autoPreset = "horizon";
-        else if (hasPropLower) autoPreset = "thigh";
-        else autoPreset = "thigh";
+        autoPreset = (totalLum > 170 && lowerEdge < 10 && upperEdge < 10) ? "horizon" : "thigh";
       } else {
         const shoulderW = Math.abs((points[11]?.x ?? 0.5) - (points[12]?.x ?? 0.5));
         const ankleVis = ((points[27]?.visibility ?? 0) + (points[28]?.visibility ?? 0)) / 2;
@@ -945,10 +685,7 @@
         else autoPreset = "thigh";
       }
 
-      const activePreset = angleLocked && lockedAngle
-        ? lockedAngle.preset
-        : (selectedMode === "auto" ? autoPreset : selectedMode);
-
+      const activePreset = angleLocked && lockedAngle ? lockedAngle.preset : (selectedMode === "auto" ? autoPreset : selectedMode);
       const targetSlot = angleLocked && lockedAngle ? lockedAngle.bestSlot : bestZone.key;
       const targetNormX = targetSlot === "left" ? 0.33 : targetSlot === "right" ? 0.67 : 0.5;
       const displayX = facingMode === "user" ? 1 - targetNormX : targetNormX;
@@ -956,17 +693,14 @@
       presetChip.textContent = PRESET_LABELS[activePreset];
       presetChip.className = "hud-chip " + (angleLocked ? "ok" : "warn");
 
-      // Tính 4 mũi tên chỉ đường (deadband)
       const arrows = { left: false, right: false, up: false, down: false };
-      let severeError = false;
-      let mainMsg = "";
-      let subMsg = "";
+      let severeError = false, mainMsg = "", subMsg = "";
 
       if (!lightOk) {
         severeError = true;
         mainMsg = `${lightLabel} — lia sang hướng sáng dịu hơn.`;
-        if ((zoneScores.left ?? 0) - (zoneScores.right ?? 0) > 12) arrows.left = true;
-        else if ((zoneScores.right ?? 0) - (zoneScores.left ?? 0) > 12) arrows.right = true;
+        if ((zoneScores.left ?? 0) - (zoneScores.right ?? 0) > 8) arrows.left = true;
+        else if ((zoneScores.right ?? 0) - (zoneScores.left ?? 0) > 8) arrows.right = true;
       } else if (!stateAngle.ok) {
         severeError = true;
         mainMsg = "Máy đang nghiêng — xoay nhẹ cho thước vàng thẳng.";
@@ -974,16 +708,10 @@
         mainMsg = "Khung cảnh thoáng — giữ đường chân trời cân bằng.";
         subMsg = "Tận dụng không gian rộng, bấm chụp khi sẵn sàng.";
       } else if (!hasPerson) {
-        const margin = 12;
-        if (targetSlot === "left" && (zoneScores.left ?? 0) > (zoneScores.center ?? 0) + margin) arrows.left = true;
-        else if (targetSlot === "right" && (zoneScores.right ?? 0) > (zoneScores.center ?? 0) + margin) arrows.right = true;
-
+        if (targetSlot === "left" && (zoneScores.left ?? 0) > (zoneScores.center ?? 0) + 6) arrows.left = true;
+        else if (targetSlot === "right" && (zoneScores.right ?? 0) > (zoneScores.center ?? 0) + 6) arrows.right = true;
         mainMsg = `Đặt bạn gái ở ${bestZone.label} (${PRESET_LABELS[activePreset]}).`;
-        subMsg = hasPropLower
-          ? "Có vật thể ở nửa dưới — hợp dáng ngồi/tựa nhẹ, tránh cắt gối."
-          : hasFrameBorder
-            ? "Phát hiện khung tự nhiên 2 bên — canh chủ thể vào giữa khung."
-            : "Tách đầu khỏi cạnh đậm phía sau để nền sạch hơn.";
+        subMsg = hasPropLower ? "Có vật thể ở nửa dưới — hợp dáng ngồi/tựa nhẹ." : hasFrameBorder ? "Khung tự nhiên 2 bên — canh vào giữa." : "Tách đầu khỏi cạnh đậm phía sau.";
       } else {
         const nose = points[0];
         const hipY = ((points[23]?.y ?? 0.65) + (points[24]?.y ?? 0.65)) / 2;
@@ -993,78 +721,42 @@
         const cx = facingMode === "user" ? 1 - rawCx : rawCx;
         const dx = cx - displayX;
 
-        if (Math.abs(dx) > 0.16) {
+        if (Math.abs(dx) > 0.14) {
           severeError = true;
           if (dx < 0) { arrows.left = true; mainMsg = "Lia nhẹ sang trái để vào vùng 1/3."; }
           else { arrows.right = true; mainMsg = "Lia nhẹ sang phải để vào vùng 1/3."; }
         } else if (nose.y < 0.10) {
-          severeError = true;
-          arrows.down = true;
-          mainMsg = "Hạ nhẹ máy hoặc lùi 1 bước — đầu hơi sát mép trên.";
+          severeError = true; arrows.down = true; mainMsg = "Hạ nhẹ máy hoặc lùi 1 bước — đầu sát mép trên.";
         } else if (activePreset === "fullbody" && feetY > 0.96) {
-          severeError = true;
-          arrows.down = true;
-          mainMsg = "Hạ thấp máy thêm để lấy trọn mũi chân.";
+          severeError = true; arrows.down = true; mainMsg = "Hạ thấp máy thêm để lấy trọn mũi chân.";
         } else if (activePreset === "thigh" && kneeY > 0.96 && hipY > 0.78) {
-          arrows.up = true;
-          mainMsg = "Nâng nhẹ máy để cắt gọn phần đùi, tránh chạm mép.";
+          arrows.up = true; mainMsg = "Nâng nhẹ máy để cắt gọn phần đùi.";
         } else {
           mainMsg = `Chuẩn đẹp (${PRESET_LABELS[activePreset]})! Giữ yên hoặc bấm chụp.`;
         }
 
-        const headEdgeAvg = edgeMap[Math.min(62, Math.max(1, Math.floor(nose.y * 64))) * 64 + Math.min(62, Math.max(1, Math.floor(cx * 64)))];
-        if (headEdgeAvg > 36) {
-          subMsg = "Lưu ý: vật thể sau đầu hơi đậm — lia nhẹ đổi góc.";
-        } else if (activePreset === "thigh") {
-          subMsg = "Dáng đùi trở lên: xoay vai 30°, 1 tay chạm nhẹ tóc/túi, cằm hạ nhẹ.";
-        } else if (activePreset === "portrait") {
-          subMsg = "Dáng chân dung: hướng mặt về phía sáng, mắt nằm ở 1/3 trên.";
-        } else {
-          subMsg = "Dáng toàn thân: chân trước bước nửa bước chéo để kéo dài dáng.";
-        }
+        subMsg = activePreset === "thigh"
+          ? "Dáng đùi trở lên: xoay vai 30°, 1 tay chạm nhẹ tóc/túi."
+          : activePreset === "portrait"
+            ? "Dáng chân dung: hướng mặt về phía sáng, mắt ở 1/3 trên."
+            : "Dáng toàn thân: chân trước bước nửa bước chéo.";
       }
 
-      const anglePenalty = stateAngle.ok ? 0 : 16;
-      const score = Math.max(0, Math.min(100, Math.round(bestScore - lightPenalty - anglePenalty)));
-
-      sceneEval = {
-        score,
-        lightOk,
-        lightLabel,
-        bestSlot: targetSlot,
-        bestX: displayX,
-        preset: activePreset,
-        hasPropLower,
-        hasFrameBorder,
-        headTangentRisk: false,
-        mainMsg,
-        subMsg,
-        severeError,
-        arrows
-      };
+      const score = Math.max(0, Math.min(100, Math.round(bestScore - lightPenalty - (stateAngle.ok ? 0 : 16))));
+      sceneEval = { score, lightOk, lightLabel, bestSlot: targetSlot, bestX: displayX, preset: activePreset, hasPropLower, hasFrameBorder, mainMsg, subMsg, severeError, arrows };
     }
 
-    // Debounce 4-directional arrows (~750ms hold)
     function updateArrowsDebounced(nextArrows, now) {
-      const hiddenByModal = previewModal.classList.contains("open") || isCountingDown || angleLocked || !liveCoachOrActive();
-      if (hiddenByModal) {
+      const hidden = !cameraStream || previewModal.classList.contains("open") || isCountingDown || angleLocked;
+      if (hidden) {
         edgeArrows.classList.remove("visible");
         activeArrows = { left: false, right: false, up: false, down: false };
         return;
       }
 
-      const sameAsCandidate =
-        nextArrows.left === arrowCandidate.left &&
-        nextArrows.right === arrowCandidate.right &&
-        nextArrows.up === arrowCandidate.up &&
-        nextArrows.down === arrowCandidate.down;
-
-      if (!sameAsCandidate) {
-        arrowCandidate = { ...nextArrows };
-        arrowCandidateSince = now;
-      } else if (now - arrowCandidateSince >= 650) {
-        activeArrows = { ...arrowCandidate };
-      }
+      const same = nextArrows.left === arrowCandidate.left && nextArrows.right === arrowCandidate.right && nextArrows.up === arrowCandidate.up && nextArrows.down === arrowCandidate.down;
+      if (!same) { arrowCandidate = { ...nextArrows }; arrowCandidateSince = now; }
+      else if (now - arrowCandidateSince >= 450) { activeArrows = { ...arrowCandidate }; }
 
       const anyOn = activeArrows.left || activeArrows.right || activeArrows.up || activeArrows.down;
       edgeArrows.classList.toggle("visible", anyOn);
@@ -1074,28 +766,13 @@
       arrowDown.classList.toggle("on", activeArrows.down);
     }
 
-    function liveCoachOrActive() {
-      return Boolean(cameraStream);
-    }
-
-    // Canvas overlay: lưới 3x3 + cột 1/3 đề xuất + khung xương nhẹ
-    const POSE_CONNECTIONS = [
-      [11, 12], [11, 13], [13, 15], [12, 14], [14, 16],
-      [11, 23], [12, 24], [23, 24],
-      [23, 25], [25, 27], [24, 26], [26, 28]
-    ];
+    const POSE_CONNECTIONS = [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]];
 
     function getCoverRect() {
-      const viewW = canvas.clientWidth, viewH = canvas.clientHeight;
-      const vidW = video.videoWidth, vidH = video.videoHeight;
+      const viewW = canvas.clientWidth, viewH = canvas.clientHeight, vidW = video.videoWidth, vidH = video.videoHeight;
       if (!vidW || !vidH) return null;
       const scale = Math.max(viewW / vidW, viewH / vidH);
-      return {
-        x: (viewW - vidW * scale) / 2,
-        y: (viewH - vidH * scale) / 2,
-        width: vidW * scale,
-        height: vidH * scale
-      };
+      return { x: (viewW - vidW * scale) / 2, y: (viewH - vidH * scale) / 2, width: vidW * scale, height: vidH * scale };
     }
 
     function drawOverlay(points) {
@@ -1103,9 +780,7 @@
       ctx.clearRect(0, 0, w, h);
 
       if (showGrid) {
-        ctx.save();
-        ctx.strokeStyle = "rgba(255,255,255,0.34)";
-        ctx.lineWidth = 0.8;
+        ctx.save(); ctx.strokeStyle = "rgba(255,255,255,0.34)"; ctx.lineWidth = 0.8;
         for (let i = 1; i <= 2; i++) {
           ctx.beginPath(); ctx.moveTo(w * i / 3, 0); ctx.lineTo(w * i / 3, h); ctx.stroke();
           ctx.beginPath(); ctx.moveTo(0, h * i / 3); ctx.lineTo(w, h * i / 3); ctx.stroke();
@@ -1118,12 +793,10 @@
         const colIdx = sceneEval.bestSlot === "left" ? 0 : sceneEval.bestSlot === "right" ? 2 : 1;
         const topRatio = sceneEval.preset === "portrait" ? 0.18 : 0.12;
         const heightRatio = sceneEval.preset === "fullbody" ? 0.82 : 0.76;
-
         ctx.save();
         ctx.fillStyle = angleLocked ? "rgba(183, 243, 107, 0.12)" : "rgba(255, 214, 10, 0.09)";
         ctx.strokeStyle = angleLocked ? "rgba(183, 243, 107, 0.85)" : "rgba(255, 214, 10, 0.65)";
-        ctx.setLineDash([6, 5]);
-        ctx.lineWidth = 1.6;
+        ctx.setLineDash([6, 5]); ctx.lineWidth = 1.6;
         ctx.fillRect(colIdx * colW + 2, h * topRatio, colW - 4, h * heightRatio);
         ctx.strokeRect(colIdx * colW + 2, h * topRatio, colW - 4, h * heightRatio);
         ctx.restore();
@@ -1131,17 +804,13 @@
 
       const rect = getCoverRect();
       if (rect && points) {
-        ctx.save();
-        ctx.strokeStyle = "#b7f36b";
-        ctx.lineWidth = 2.2;
+        ctx.save(); ctx.strokeStyle = "#b7f36b"; ctx.lineWidth = 2.2;
         for (const [aIdx, bIdx] of POSE_CONNECTIONS) {
           const a = points[aIdx], b = points[bIdx];
           if (!a || !b || (a.visibility ?? 1) < 0.45 || (b.visibility ?? 1) < 0.45) continue;
-          const ax = rect.x + (facingMode === "user" ? 1 - a.x : a.x) * rect.width;
-          const bx = rect.x + (facingMode === "user" ? 1 - b.x : b.x) * rect.width;
           ctx.beginPath();
-          ctx.moveTo(ax, rect.y + a.y * rect.height);
-          ctx.lineTo(bx, rect.y + b.y * rect.height);
+          ctx.moveTo(rect.x + (facingMode === "user" ? 1 - a.x : a.x) * rect.width, rect.y + a.y * rect.height);
+          ctx.lineTo(rect.x + (facingMode === "user" ? 1 - b.x : b.x) * rect.width, rect.y + b.y * rect.height);
           ctx.stroke();
         }
         ctx.restore();
@@ -1152,14 +821,10 @@
       coachOverlay.classList.add("visible");
       coachOverlay.classList.toggle("good", allGood);
       captureBtn.classList.toggle("ready", allGood);
-
       coachBadge.textContent = angleLocked ? "LOCKED" : "SCENE COACH";
       coachMeta.textContent = `${sceneEval.score}/100 • ${PRESET_LABELS[sceneEval.preset]}`;
-
-      if (sceneEval.mainMsg !== displayedMsg && now - lastMsgChange > 450) {
-        displayedMsg = sceneEval.mainMsg;
-        lastMsgChange = now;
-        coachMessage.textContent = displayedMsg;
+      if (sceneEval.mainMsg !== displayedMsg && now - lastMsgChange > 400) {
+        displayedMsg = sceneEval.mainMsg; lastMsgChange = now; coachMessage.textContent = displayedMsg;
       }
       coachSub.textContent = sceneEval.subMsg;
     }
@@ -1167,82 +832,48 @@
     function startLoop() {
       if (animationId) cancelAnimationFrame(animationId);
       let latestPoints = null;
-
       const tick = () => {
-        if (!cameraStream || video.readyState < 2) {
-          animationId = requestAnimationFrame(tick);
-          return;
-        }
+        if (!cameraStream || video.readyState < 2) { animationId = requestAnimationFrame(tick); return; }
         const now = performance.now();
-
         if (poseReady && poseLandmarker && now - lastPoseTime >= 130 && video.currentTime !== lastVideoTime) {
-          lastPoseTime = now;
-          lastVideoTime = video.currentTime;
+          lastPoseTime = now; lastVideoTime = video.currentTime;
           const res = poseLandmarker.detectForVideo(video, now);
           latestPoints = res.landmarks?.[0] || null;
         }
-
-        if (now - lastSceneTime >= 260) {
-          lastSceneTime = now;
-          evaluateSceneRealtime(latestPoints);
-        }
-
+        if (now - lastSceneTime >= 260) { lastSceneTime = now; evaluateSceneRealtime(latestPoints); }
         drawOverlay(latestPoints);
         updateArrowsDebounced(sceneEval.arrows, now);
-
         const allGood = !sceneEval.severeError && sceneEval.lightOk && stateAngle.ok && sceneEval.score >= 70;
         updateCoachUI(allGood, now);
         handleAutoShutter(allGood, now);
-
         animationId = requestAnimationFrame(tick);
       };
       animationId = requestAnimationFrame(tick);
     }
 
     function handleAutoShutter(allGood, now) {
-      if (!autoShutter || previewModal.classList.contains("open")) {
-        cancelCountdown(); goodSince = null; return;
-      }
-      if (allGood) {
-        if (!goodSince) goodSince = now;
-        if (!isCountingDown && now - goodSince >= 1500) startCountdown();
-      } else {
-        goodSince = null;
-        cancelCountdown();
-      }
+      if (!autoShutter || previewModal.classList.contains("open")) { cancelCountdown(); goodSince = null; return; }
+      if (allGood) { if (!goodSince) goodSince = now; if (!isCountingDown && now - goodSince >= 1500) startCountdown(); }
+      else { goodSince = null; cancelCountdown(); }
     }
 
     function startCountdown() {
-      isCountingDown = true;
-      edgeArrows.classList.remove("visible");
-      let c = 3;
-      countdownOverlay.textContent = c;
-      countdownOverlay.classList.add("visible");
-      countdownTimer = setInterval(() => {
-        c--;
-        if (c > 0) countdownOverlay.textContent = c;
-        else { cancelCountdown(); capturePhoto(); }
-      }, 900);
+      isCountingDown = true; edgeArrows.classList.remove("visible");
+      let c = 3; countdownOverlay.textContent = c; countdownOverlay.classList.add("visible");
+      countdownTimer = setInterval(() => { c--; if (c > 0) countdownOverlay.textContent = c; else { cancelCountdown(); capturePhoto(); } }, 900);
     }
 
     function cancelCountdown() {
       if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
-      isCountingDown = false;
-      countdownOverlay.classList.remove("visible");
+      isCountingDown = false; countdownOverlay.classList.remove("visible");
     }
 
     async function startCamera() {
-      if (!navigator.mediaDevices?.getUserMedia) {
-        updateCameraStatus("Cần HTTPS", "error");
-        return;
-      }
+      if (!navigator.mediaDevices?.getUserMedia) { updateCameraStatus("Cần HTTPS", "error"); return; }
       try {
         startBtn.disabled = true;
         await enableOrientationSensor();
-        cameraStream = await navigator.mediaDevices.getUserMedia({
-          audio: false,
-          video: { facingMode: { ideal: facingMode }, width: { ideal: 1280 }, height: { ideal: 960 } }
-        });
+        cameraStream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: facingMode }, width: { ideal: 1280 }, height: { ideal: 960 } } });
         video.srcObject = cameraStream;
         video.classList.toggle("mirrored", facingMode === "user");
         await video.play();
@@ -1251,72 +882,47 @@
         cameraPlaceholder.style.display = "none";
         hudBadges.classList.add("visible");
         leveler.classList.add("visible");
-        [captureBtn, switchBtn, stopBtn, lockBtn, autoBtn].forEach(b => b.disabled = false);
+        lockBtn.classList.remove("standby");
+        [captureBtn, switchBtn, stopBtn, autoBtn].forEach(b => b.disabled = false);
 
         resizeCanvas();
         await loadPoseAI();
         startLoop();
-      } catch (e) {
-        updateCameraStatus("Lỗi camera", "error");
-        startBtn.disabled = false;
-      }
+      } catch (e) { updateCameraStatus("Lỗi camera", "error"); startBtn.disabled = false; }
     }
 
     function stopCamera() {
-      cancelCountdown();
-      angleLocked = false;
-      lockedAngle = null;
-      lockBtn.classList.remove("locked");
+      cancelCountdown(); angleLocked = false; lockedAngle = null;
+      lockBtn.classList.remove("locked"); lockBtn.classList.add("standby"); lockBtn.textContent = "LOCK";
       edgeArrows.classList.remove("visible");
       if (animationId) { cancelAnimationFrame(animationId); animationId = null; }
       if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; }
-      video.srcObject = null;
-      video.style.display = "none";
+      video.srcObject = null; video.style.display = "none";
       ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
       cameraPlaceholder.style.display = "flex";
-      coachOverlay.classList.remove("visible", "good");
-      hudBadges.classList.remove("visible");
-      leveler.classList.remove("visible");
-      [captureBtn, switchBtn, stopBtn, lockBtn, autoBtn].forEach(b => b.disabled = true);
-      startBtn.disabled = false;
-      updateCameraStatus("Camera tắt");
+      coachOverlay.classList.remove("visible", "good"); hudBadges.classList.remove("visible"); leveler.classList.remove("visible");
+      [captureBtn, switchBtn, stopBtn, autoBtn].forEach(b => b.disabled = true);
+      startBtn.disabled = false; updateCameraStatus("Camera tắt");
     }
 
-    async function switchCamera() {
-      facingMode = facingMode === "environment" ? "user" : "environment";
-      stopCamera();
-      await startCamera();
-    }
+    async function switchCamera() { facingMode = facingMode === "environment" ? "user" : "environment"; stopCamera(); await startCamera(); }
 
     function resizeCanvas() {
-      const r = canvas.getBoundingClientRect();
-      const dpr = window.devicePixelRatio || 1;
-      canvas.width = Math.round(r.width * dpr);
-      canvas.height = Math.round(r.height * dpr);
+      const r = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
     function capturePhoto() {
       if (!cameraStream || !video.videoWidth) return;
-      cancelCountdown();
-      flashOverlay.classList.remove("flash");
-      void flashOverlay.offsetWidth;
-      flashOverlay.classList.add("flash");
-
-      const c = document.createElement("canvas");
-      c.width = video.videoWidth; c.height = video.videoHeight;
+      cancelCountdown(); flashOverlay.classList.remove("flash"); void flashOverlay.offsetWidth; flashOverlay.classList.add("flash");
+      const c = document.createElement("canvas"); c.width = video.videoWidth; c.height = video.videoHeight;
       const pCtx = c.getContext("2d");
       if (facingMode === "user") { pCtx.translate(c.width, 0); pCtx.scale(-1, 1); }
       pCtx.drawImage(video, 0, 0, c.width, c.height);
-
       currentPhoto = c.toDataURL("image/jpeg", 0.95);
       c.toBlob(blob => { currentPhotoBlob = blob; }, "image/jpeg", 0.95);
-
-      previewImage.src = currentPhoto;
-      thumbImg.src = currentPhoto;
-      thumbImg.style.display = "block";
-      thumbPlaceholder.style.display = "none";
-      thumbBtn.disabled = false;
+      previewImage.src = currentPhoto; thumbImg.src = currentPhoto; thumbImg.style.display = "block"; thumbPlaceholder.style.display = "none"; thumbBtn.disabled = false;
       previewModal.classList.add("open");
     }
 
@@ -1325,71 +931,36 @@
       try {
         const blob = currentPhotoBlob || await (await fetch(currentPhoto)).blob();
         const file = new File([blob], `FRAME-AI-${Date.now()}.jpg`, { type: "image/jpeg" });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({ files: [file], title: "FRAME AI" });
-          return;
-        }
-      } catch (e) {
-        if (e?.name === "AbortError") return;
-      }
-      const a = document.createElement("a");
-      a.href = currentPhoto;
-      a.download = `FRAME-AI-${Date.now()}.jpg`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
+        if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: "FRAME AI" }); return; }
+      } catch (e) { if (e?.name === "AbortError") return; }
+      const a = document.createElement("a"); a.href = currentPhoto; a.download = `FRAME-AI-${Date.now()}.jpg`; document.body.appendChild(a); a.click(); a.remove();
     }
 
-    gridBtn.addEventListener("click", () => {
-      showGrid = !showGrid;
-      gridBtn.classList.toggle("active", showGrid);
-    });
+    gridBtn.addEventListener("click", () => { showGrid = !showGrid; gridBtn.classList.toggle("active", showGrid); });
 
-    lockBtn.addEventListener("click", () => {
-      if (!cameraStream) return;
+    lockBtn.addEventListener("click", async () => {
+      if (!cameraStream) { await startCamera(); if (!cameraStream) return; }
       angleLocked = !angleLocked;
       if (angleLocked) {
-        lockedAngle = {
-          bestSlot: sceneEval.bestSlot,
-          bestX: sceneEval.bestX,
-          preset: sceneEval.preset,
-          score: sceneEval.score
-        };
-        lockBtn.classList.add("locked");
-        lockBtn.textContent = "UNLOCK";
-        edgeArrows.classList.remove("visible");
+        lockedAngle = { bestSlot: sceneEval.bestSlot, bestX: sceneEval.bestX, preset: sceneEval.preset, score: sceneEval.score };
+        lockBtn.classList.add("locked"); lockBtn.textContent = "UNLOCK"; edgeArrows.classList.remove("visible");
       } else {
-        lockedAngle = null;
-        lockBtn.classList.remove("locked");
-        lockBtn.textContent = "LOCK";
+        lockedAngle = null; lockBtn.classList.remove("locked"); lockBtn.textContent = "LOCK";
       }
     });
 
-    autoBtn.addEventListener("click", () => {
-      autoShutter = !autoShutter;
-      autoBtn.classList.toggle("active", autoShutter);
-      if (!autoShutter) cancelCountdown();
-    });
-
+    autoBtn.addEventListener("click", () => { autoShutter = !autoShutter; autoBtn.classList.toggle("active", autoShutter); if (!autoShutter) cancelCountdown(); });
     modeBtns.forEach(btn => btn.addEventListener("click", () => {
-      modeBtns.forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      selectedMode = btn.dataset.mode;
-      if (angleLocked && lockedAngle && selectedMode !== "auto") {
-        lockedAngle.preset = selectedMode;
-      }
+      modeBtns.forEach(b => b.classList.remove("active")); btn.classList.add("active"); selectedMode = btn.dataset.mode;
+      if (angleLocked && lockedAngle && selectedMode !== "auto") lockedAngle.preset = selectedMode;
     }));
 
-    startBtn.addEventListener("click", startCamera);
-    stopBtn.addEventListener("click", stopCamera);
-    switchBtn.addEventListener("click", switchCamera);
-    captureBtn.addEventListener("click", capturePhoto);
-    saveBtn.addEventListener("click", savePhotoToiPhone);
+    startBtn.addEventListener("click", startCamera); stopBtn.addEventListener("click", stopCamera); switchBtn.addEventListener("click", switchCamera);
+    captureBtn.addEventListener("click", capturePhoto); saveBtn.addEventListener("click", savePhotoToiPhone);
     thumbBtn.addEventListener("click", () => { if (currentPhoto) previewModal.classList.add("open"); });
     closePreviewBtn.addEventListener("click", () => previewModal.classList.remove("open"));
     retakeBtn.addEventListener("click", () => { previewModal.classList.remove("open"); goodSince = null; });
-    window.addEventListener("resize", resizeCanvas);
-    window.addEventListener("pagehide", stopCamera);
+    window.addEventListener("resize", resizeCanvas); window.addEventListener("pagehide", stopCamera);
   </script>
 </body>
 </html>
