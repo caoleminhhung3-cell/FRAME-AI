@@ -171,7 +171,7 @@
     <header class="top-bar">
       <div class="top-group">
         <button class="icon-btn active" id="gridBtn" title="Lưới 3x3">3x3</button>
-        <button class="icon-btn" id="pinBtn" title="Thả 1 đế đứng ngay đây">+ ĐẾ</button>
+        <button class="icon-btn" id="pinBtn" title="Ghim đế tại góc nhìn hiện tại">+ ĐẾ</button>
         <button class="icon-btn" id="rescanBtn" title="Xóa neo & quét lại">QUÉT LẠI</button>
         <button class="icon-btn ai-opt" id="aiOptBtn" title="AI tự cân sáng & chọn neo">AI OPT</button>
         <button class="icon-btn" id="modelViewBtn" title="Chế độ xem gọn cho mẫu">MẪU</button>
@@ -228,7 +228,7 @@
       <div class="camera-placeholder" id="cameraPlaceholder">
         <div class="brand-mark">FRAME <span>AI</span></div>
         <p>
-          Bật camera là có ngay <strong>đế chân elip 3D</strong> dưới đất (tối đa 3 đế). Bấm <strong>+ ĐẾ</strong> để thả đế tại điểm bạn đang ngắm.
+          Neo 3D khóa theo <strong>góc thế giới (yaw/pitch)</strong> — lia máy đi chỗ khác đế sẽ bị khuất thật, không trượt theo màn hình.
         </p>
         <button class="start-pill-btn" id="startBtn">Bật Camera</button>
       </div>
@@ -241,7 +241,7 @@
           </div>
           <button class="pose-cycle-btn" id="changePoseBtn" type="button">Đổi dáng</button>
         </div>
-        <p id="coachMessage">Đặt 2 mũi chân vào đế elip vàng trên mặt đất...</p>
+        <p id="coachMessage">Đặt đế vào vị trí thực tế — lia đi sẽ khuất theo địa hình.</p>
         <p id="poseTitleLine"></p>
         <p id="coachSub"></p>
       </div>
@@ -393,6 +393,12 @@
     };
 
     const PRESET_LABELS = { thigh: "Đùi+", portrait: "Chân dung", fullbody: "Toàn thân", horizon: "Chân trời" };
+    const PRESET_FOOT_OFFSET = { thigh: 0.82, portrait: 0.68, fullbody: 0.90, horizon: 0.78 };
+    const PRESET_SPAN = { thigh: 0.66, portrait: 0.56, fullbody: 0.76, horizon: 0.62 };
+
+    // Góc nhìn ngang/dọc ước lượng của camera (độ)
+    const FOV_H = 58;
+    const FOV_V = 44;
 
     let cameraStream = null, videoTrack = null;
     let hwZoomSupported = false, hwZoomRange = { min: 1, max: 3 };
@@ -404,7 +410,11 @@
     let currentPhoto = null, currentPhotoBlob = null;
     let sensor = { yaw: null, pitch: 90, roll: 0, levelOk: true, hasCompass: false }, orientationListening = false;
     let smoothedSensor = { yaw: 0, pitch: 90, roll: 0, initialized: false };
-    let virtualYaw = 0, lastFrameLum = null, flowYawOffset = 0, flowPitchOffset = 0;
+
+    // Theo dõi chuyển động tương đối (optical flow) để neo bám nền ngay cả khi thiếu la bàn
+    let lastFrameLum = null;
+    let relYaw = 0;   // độ lệch ngang tích lũy (khi không có compass) hoặc bù drift
+    let relPitch = 0; // độ lệch dọc tích lũy
 
     let anchors = [];
     let selectedAnchorId = null;
@@ -419,18 +429,18 @@
     let lastMsgChange = 0, displayedMsg = "", poseIndex = 0;
     let hitBoxes = [];
 
-    let latestScan = { score: 65, lightOk: true, preset: "thigh", bestNormX: 0.5, footRatio: 0.84, msg: "Đặt 2 mũi chân vào đế elip vàng trên mặt đất..." };
+    let latestScan = { score: 65, lightOk: true, preset: "thigh", msg: "Chạm nền hoặc bấm + ĐẾ để khóa vị trí đứng.", rawArrows: {}, guideKind: "pan", personAligned: false, selected: null };
 
     const normalizeDeg = (deg) => ((deg % 360) + 360) % 360;
     const angleDiffDeg = (target, current) => ((normalizeDeg(target) - normalizeDeg(current) + 540) % 360) - 180;
     const lerp = (a, b, t) => a + (b - a) * t;
     const lerpAngleDeg = (current, target, t) => normalizeDeg(current + angleDiffDeg(target, current) * t);
 
-    function getEffectiveYaw() {
-      return sensor.hasCompass && sensor.yaw !== null ? normalizeDeg(smoothedSensor.yaw + flowYawOffset * 0.25) : normalizeDeg(virtualYaw + flowYawOffset);
-    }
-    function getEffectivePitch() {
-      return smoothedSensor.pitch + flowPitchOffset;
+    // Tọa độ thế giới hiện tại (dùng compass nếu có, kết hợp optical flow khi thiếu)
+    function getWorldPose() {
+      const yaw = sensor.hasCompass && sensor.yaw !== null ? smoothedSensor.yaw : normalizeDeg(relYaw);
+      const pitch = smoothedSensor.pitch + relPitch;
+      return { yaw, pitch };
     }
 
     function applyVisualTransforms() {
@@ -468,22 +478,21 @@
       applyVisualTransforms();
     }
 
-    function createAnchor(score, preset, forceSelect = false) {
-      const footRatio = preset === "fullbody" ? 0.90 : preset === "portrait" ? 0.74 : 0.84;
-      const targetSpan = preset === "fullbody" ? 0.76 : preset === "portrait" ? 0.56 : 0.66;
+    // Tạo neo tại góc thế giới (yaw, pitch) — mặc định nằm tại điểm chạm hoặc tâm hiện tại
+    function createAnchorAtWorld(worldYaw, worldPitch, score, preset, forceSelect = true) {
+      const footRatio = PRESET_FOOT_OFFSET[preset] ?? 0.82;
+      const targetSpan = PRESET_SPAN[preset] ?? 0.66;
       const a = {
         id: "a_" + performance.now().toFixed(0) + "_" + Math.random().toString(36).slice(2, 5),
-        yaw: getEffectiveYaw(),
-        pitch: getEffectivePitch(),
+        yaw: normalizeDeg(worldYaw),
+        pitch: worldPitch,
         roll: smoothedSensor.roll,
         preset,
         score,
         zoomAtCapture: zoomLevel,
         targetSpan,
         footRatio,
-        renderX: null,
-        renderY: null,
-        renderScale: 1
+        visible: true
       };
       if (anchors.length < MAX_ANCHORS) {
         anchors.push(a);
@@ -500,23 +509,19 @@
 
     function pinAnchorHere() {
       if (!cameraStream) return;
+      const { yaw, pitch } = getWorldPose();
       const preset = selectedMode === "auto" ? "thigh" : selectedMode;
-      const a = createAnchor(Math.max(70, latestScan.score), preset, true);
-      displayedMsg = `Đã ghim đế ${a.score}đ (${PRESET_LABELS[preset]}) tại điểm đang ngắm.`;
+      const a = createAnchorAtWorld(yaw, pitch, Math.max(70, latestScan.score), preset, true);
+      displayedMsg = `Đã ghim đế ${a.score}đ (${PRESET_LABELS[preset]}) — lia ra khỏi điểm này sẽ khuất.`;
       coachMessage.textContent = displayedMsg;
     }
 
     function resetAnchors() {
-      anchors = []; selectedAnchorId = null; flowYawOffset = 0; flowPitchOffset = 0;
+      anchors = []; selectedAnchorId = null; relYaw = 0; relPitch = 0; lastFrameLum = null;
       distState = "idle"; feetOnDisc = false;
       distPill.classList.remove("visible", "ok"); edgeArrows.classList.remove("visible");
-      if (cameraStream) {
-        const preset = selectedMode === "auto" ? "thigh" : selectedMode;
-        createAnchor(65, preset, true);
-      } else {
-        anchorCountChip.textContent = "Đế 0/3";
-      }
-      displayedMsg = "Đã đặt lại đế đứng trên mặt đất — lia để thêm tối đa 3 đế.";
+      anchorCountChip.textContent = "Đế 0/3";
+      displayedMsg = "Đã xóa neo — chạm vào mặt đất hoặc bấm + ĐẾ để ghim.";
       coachMessage.textContent = displayedMsg;
     }
 
@@ -530,49 +535,51 @@
         selectedAnchorId = best.id;
         displayedMsg = `AI OPT cân sáng ${evValue.textContent} & chọn Đế ${best.score}đ.`;
       } else {
-        const a = createAnchor(Math.max(75, latestScan.score), "thigh", true);
-        displayedMsg = `AI OPT cân sáng ${evValue.textContent} & thả Đế ${a.score}đ.`;
+        const { yaw, pitch } = getWorldPose();
+        const a = createAnchorAtWorld(yaw, pitch, Math.max(75, latestScan.score), "thigh", true);
+        displayedMsg = `AI OPT cân sáng ${evValue.textContent} & ghim Đế ${a.score}đ.`;
       }
       coachMessage.textContent = displayedMsg;
       setTimeout(() => aiOptBtn.classList.remove("running"), 450);
     }
 
+    // Ước lượng dịch chuyển khung hình 2D (dx, dy) để bù khi không có compass
     function updateOpticalFlow(lum) {
       if (!lastFrameLum) { lastFrameLum = lum; return; }
-      let bestDx = 0, bestErr = Infinity;
-      for (let dx = -3; dx <= 3; dx++) {
-        let err = 0, n = 0;
-        for (let y = 20; y < 44; y += 2) for (let x = 16; x < 48; x += 2) {
-          const sx = Math.max(1, Math.min(62, x + dx));
-          err += Math.abs(lum[y * 64 + x] - lastFrameLum[y * 64 + sx]);
-          n++;
+      let bestDx = 0, bestDy = 0, bestErr = Infinity;
+      for (let dy = -3; dy <= 3; dy++) {
+        for (let dx = -3; dx <= 3; dx++) {
+          let err = 0, n = 0;
+          for (let y = 16; y < 48; y += 2) {
+            for (let x = 16; x < 48; x += 2) {
+              const sx = Math.max(1, Math.min(62, x + dx));
+              const sy = Math.max(1, Math.min(62, y + dy));
+              err += Math.abs(lum[y * 64 + x] - lastFrameLum[sy * 64 + sx]);
+              n++;
+            }
+          }
+          err /= n;
+          if (err < bestErr) { bestErr = err; bestDx = dx; bestDy = dy; }
         }
-        err /= n;
-        if (err < bestErr) { bestErr = err; bestDx = dx; }
       }
-      if (sensor.hasCompass) { flowYawOffset = lerp(flowYawOffset, 0, 0.18); flowPitchOffset = lerp(flowPitchOffset, 0, 0.18); }
-      else if (bestErr < 26) { flowYawOffset -= bestDx * 0.55; virtualYaw = normalizeDeg(virtualYaw + bestDx * 0.32); }
+      if (!sensor.hasCompass && bestErr < 30) {
+        const effFovH = FOV_H / zoomLevel;
+        const effFovV = FOV_V / zoomLevel;
+        relYaw = normalizeDeg(relYaw - (bestDx / 64) * effFovH * 1.15);
+        relPitch -= (bestDy / 64) * effFovV * 1.15;
+      }
       lastFrameLum = lum;
     }
 
     function tryDropAnchor(candidate, now) {
-      if (anchors.length === 0) {
-        createAnchor(Math.max(60, candidate.score), candidate.preset, true);
-        lastDropTime = now;
-        return;
-      }
-      if (candidate.score < 58 || now - lastDropTime < 1200) return;
-      const yaw = getEffectiveYaw();
-      const tooClose = anchors.find(a => Math.abs(angleDiffDeg(a.yaw, yaw)) < 18);
-      if (tooClose) {
-        if (candidate.score > tooClose.score + 5) { tooClose.score = candidate.score; tooClose.preset = candidate.preset; tooClose.zoomAtCapture = zoomLevel; lastDropTime = now; }
-        return;
-      }
-      createAnchor(candidate.score, candidate.preset, false);
+      // Không tự ép neo ở giữa màn hình nếu người dùng đã xóa; chỉ tự thả lần đầu khi score rất tốt
+      if (anchors.length > 0 || candidate.score < 76 || !candidate.lightOk || now - lastDropTime < 1200) return;
+      const { yaw, pitch } = getWorldPose();
+      createAnchorAtWorld(yaw, pitch, candidate.score, candidate.preset, true);
       lastDropTime = now;
     }
 
-    function buildArrowsFromVector(dx, dy, threshold = 0.22) {
+    function buildArrowsFromVector(dx, dy, threshold = 0.15) {
       const out = { left: false, right: false, up: false, down: false, tl: false, tr: false, bl: false, br: false };
       const ax = Math.abs(dx) > threshold, ay = Math.abs(dy) > threshold;
       if (ax && ay) { if (dx < 0 && dy < 0) out.tl = true; else if (dx > 0 && dy < 0) out.tr = true; else if (dx < 0 && dy > 0) out.bl = true; else out.br = true; }
@@ -610,27 +617,26 @@
       const cleanFit = Math.max(0, 100 - edgeAvg * 1.15);
       const score = Math.max(0, Math.min(100, Math.round(lightFit * 0.5 + cleanFit * 0.5 - lightPenalty - (sensor.levelOk ? 0 : 8))));
       const preset = selectedMode === "auto" ? "thigh" : selectedMode;
-      const footRatio = preset === "fullbody" ? 0.90 : preset === "portrait" ? 0.74 : 0.84;
       presetChip.textContent = PRESET_LABELS[preset];
       tryDropAnchor({ score, lightOk, preset }, now);
 
-      const selected = anchors.find(a => a.id === selectedAnchorId) || anchors[0] || null;
-      if (selected && !selectedAnchorId) selectedAnchorId = selected.id;
-
+      const selected = anchors.find(a => a.id === selectedAnchorId) || null;
       let rawArrows = { left: false, right: false, up: false, down: false, tl: false, tr: false, bl: false, br: false };
       let guideKind = "pan", personAligned = false, msg = "";
       feetOnDisc = false;
 
       if (selected) {
-        const dYaw = angleDiffDeg(selected.yaw, getEffectiveYaw());
-        const dPitch = selected.pitch - getEffectivePitch();
-        const yawAligned = Math.abs(dYaw) <= 12;
-        const pitchAligned = Math.abs(dPitch) <= 14;
+        const { yaw, pitch } = getWorldPose();
+        const dYaw = angleDiffDeg(selected.yaw, yaw);
+        const dPitch = selected.pitch - pitch;
+        const effFovH = FOV_H / zoomLevel;
+        const effFovV = FOV_V / zoomLevel;
+        const offScreen = Math.abs(dYaw) > effFovH * 0.52 || Math.abs(dPitch) > effFovV * 0.52;
 
-        if (!yawAligned || !pitchAligned) {
-          guideKind = Math.abs(dYaw) >= Math.abs(dPitch) ? "pan" : "tilt";
-          rawArrows = buildArrowsFromVector(dYaw / 26, dPitch / 22, 0.22);
-          msg = guideKind === "pan" ? `Dịch khung ${dYaw > 0 ? "phải" : "trái"} về đế ${selected.score}đ.` : `${dPitch > 0 ? "Ngửa" : "Cúi"} máy khớp đế.`;
+        if (offScreen) {
+          guideKind = Math.abs(dYaw / effFovH) >= Math.abs(dPitch / effFovV) ? "pan" : "tilt";
+          rawArrows = buildArrowsFromVector(dYaw / effFovH, dPitch / effFovV, 0.25);
+          msg = `Đế đứng đang nằm ngoài khung (${dYaw > 0 ? "bên phải" : "bên trái"}) — lia máy lại để thấy.`;
           distState = "idle";
         } else {
           const hasPerson = points && points.length >= 29 && (points[0]?.visibility ?? 0) > 0.45;
@@ -650,15 +656,17 @@
             distState = "ok";
           }
           personAligned = distState === "ok" && (!hasPerson || feetOnDisc);
-          msg = !hasPerson ? "Đặt 2 mũi chân vào đế elip vàng (gót chạm mép sau)."
+          msg = !hasPerson ? "Đặt 2 mũi chân vào đế elip (neo khóa theo nền)."
             : !feetOnDisc ? "Chân mẫu lệch đế — bước vào tâm đế elip."
             : distState === "near" ? "Tiến gần thêm để khớp khung."
             : distState === "far" ? "Lùi xa nhẹ để không cắt khung."
             : "Đế đã xanh! Giữ dáng & chụp.";
         }
+      } else {
+        msg = "Chạm vào nền đất hoặc bấm + ĐẾ để ghim vị trí đứng.";
       }
 
-      latestScan = { score, lightOk, preset, bestNormX: 0.5, footRatio, msg, rawArrows, guideKind, personAligned, selected };
+      latestScan = { score, lightOk, preset, msg, rawArrows, guideKind, personAligned, selected };
     }
 
     function updateArrowsFastEMA(rawArrows, now) {
@@ -686,51 +694,56 @@
       }
     }
 
+    // Chiếu góc thế giới (yaw, pitch) -> tọa độ màn hình (px, py) KHÔNG kẹp biên
+    function projectWorldToScreen(a, w, h) {
+      const { yaw, pitch } = getWorldPose();
+      const dYaw = angleDiffDeg(a.yaw, yaw);
+      const dPitch = a.pitch - pitch;
+      const effFovH = FOV_H / zoomLevel;
+      const effFovV = FOV_V / zoomLevel;
+
+      const px = w * 0.5 + (dYaw / effFovH) * w;
+      const py = h * a.footRatio + (dPitch / effFovV) * h;
+      const scale = Math.max(0.6, Math.min(1.4, zoomLevel / Math.max(1, a.zoomAtCapture)));
+      const rx = Math.min(w * 0.30, w * 0.19 * scale);
+      const ry = Math.max(14, rx * 0.36);
+      const bodyH = Math.min(h * 0.55, h * (a.preset === "portrait" ? 0.34 : 0.46) * scale);
+
+      // Khuất thật khi toàn bộ đế & khung đứng nằm ngoài màn hình
+      const inView = (px + rx > -20) && (px - rx < w + 20) && (py + ry > -20) && (py - bodyH < h + 20);
+      return { px, py, rx, ry, bodyH, inView };
+    }
+
     function draw3DAnchorDisc(a, isSelected, w, h) {
-      const dYaw = angleDiffDeg(a.yaw, getEffectiveYaw());
-      const dPitch = a.pitch - getEffectivePitch();
-      const rawX = w * 0.5 + (dYaw / 46) * w;
-      const rawY = h * a.footRatio + (dPitch / 45) * (h * 0.25);
-      const targetX = Math.max(w * 0.16, Math.min(w * 0.84, rawX));
-      const targetY = Math.max(h * 0.46, Math.min(h - 128, rawY));
-      const targetScale = Math.max(0.68, Math.min(1.32, zoomLevel / Math.max(1, a.zoomAtCapture)));
+      const proj = projectWorldToScreen(a, w, h);
+      a.visible = proj.inView;
+      if (!proj.inView) return;
 
-      if (a.renderX === null) { a.renderX = targetX; a.renderY = targetY; a.renderScale = targetScale; }
-      else {
-        const posAlpha = Math.abs(targetX - a.renderX) > 120 ? 0.52 : 0.28;
-        a.renderX = lerp(a.renderX, targetX, posAlpha);
-        a.renderY = lerp(a.renderY, targetY, posAlpha);
-        a.renderScale = lerp(a.renderScale, targetScale, 0.22);
-      }
-
-      const px = a.renderX, py = a.renderY;
-      const rx = Math.min(w * 0.28, w * 0.19 * a.renderScale);
-      const ry = Math.max(16, rx * 0.36);
-      const bodyH = Math.min(h * 0.48, h * (a.preset === "portrait" ? 0.32 : 0.44) * a.renderScale);
+      const { px, py, rx, ry, bodyH } = proj;
       const discColor = isSelected && feetOnDisc && distState === "ok" ? "#b7f36b" : (isSelected ? "#ffd60a" : "rgba(255,214,10,0.75)");
 
       ctx.save();
       ctx.translate(px, py);
       ctx.rotate((-smoothedSensor.roll * Math.PI) / 180);
 
-      // Ground footprint ellipse + glow
+      // Đế elip bám nền
       ctx.fillStyle = isSelected && feetOnDisc ? "rgba(183, 243, 107, 0.26)" : "rgba(255, 214, 10, 0.18)";
       ctx.strokeStyle = discColor;
       ctx.lineWidth = isSelected ? 3.2 : 1.8;
       ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-      // 2 toe-direction ticks
+      // 2 vạch mũi chân
       ctx.beginPath();
       ctx.moveTo(-rx * 0.38, ry * 0.25); ctx.lineTo(-rx * 0.38, -ry * 0.72);
       ctx.moveTo(rx * 0.38, ry * 0.25);  ctx.lineTo(rx * 0.38, -ry * 0.72);
       ctx.stroke();
 
-      // Toe-pivot marker
+      // Tâm neo
       ctx.beginPath();
       ctx.moveTo(-8, 0); ctx.lineTo(8, 0); ctx.moveTo(0, -6); ctx.lineTo(0, 6);
       ctx.stroke();
 
-      // Slim vertical guides
+      // Cọc đứng theo preset
       ctx.save();
       ctx.setLineDash([5, 5]);
       ctx.globalAlpha = isSelected ? 0.72 : 0.32;
@@ -740,20 +753,9 @@
       ctx.stroke();
       ctx.restore();
 
-      // Ghost distance ring
-      if (isSelected && distState !== "idle") {
-        const gScale = distState === "near" ? 1.22 : distState === "far" ? 0.78 : 1.0;
-        ctx.save();
-        ctx.setLineDash([6, 4]);
-        ctx.strokeStyle = distState === "ok" && feetOnDisc ? "#b7f36b" : "#ffd60a";
-        ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.ellipse(0, 0, rx * gScale, ry * gScale, 0, 0, Math.PI * 2); ctx.stroke();
-        ctx.restore();
-      }
-
-      // Label on disc
+      // Nhãn đế
       ctx.fillStyle = discColor;
-      ctx.fillRect(-44, ry + 4, 88, 17);
+      ctx.fillRect(-46, ry + 4, 92, 17);
       ctx.fillStyle = "#000"; ctx.font = "800 10px -apple-system, sans-serif"; ctx.textAlign = "center";
       ctx.fillText(modelView ? "ĐỨNG TẠI ĐÂY" : `ĐẾ ${a.score}đ • ${PRESET_LABELS[a.preset]}`, 0, ry + 16);
 
@@ -789,8 +791,9 @@
       coachOverlay.classList.add("visible");
       coachOverlay.classList.toggle("good", allGood);
       captureBtn.classList.toggle("ready", allGood);
+      const visCount = anchors.filter(a => a.visible).length;
       coachBadge.textContent = latestScan.selected ? `ĐẾ ${latestScan.selected.score}đ` : "ĐẾ 3D";
-      coachMeta.textContent = `${anchors.length}/3 đế • ${zoomLevel.toFixed(1)}x`;
+      coachMeta.textContent = `Hiện ${visCount}/${anchors.length} • ${zoomLevel.toFixed(1)}x`;
       if (latestScan.msg !== displayedMsg && now - lastMsgChange > 200) { displayedMsg = latestScan.msg; lastMsgChange = now; coachMessage.textContent = displayedMsg; }
       renderPoseLines();
     }
@@ -808,7 +811,7 @@
         if (now - lastSceneTime >= 110) { lastSceneTime = now; evaluateScene(latestPoints, now); }
         drawOverlay();
         updateArrowsFastEMA(latestScan.rawArrows || {}, now);
-        const allGood = Boolean(latestScan.selected && latestScan.lightOk && sensor.levelOk && latestScan.personAligned);
+        const allGood = Boolean(latestScan.selected && latestScan.selected.visible && latestScan.lightOk && sensor.levelOk && latestScan.personAligned);
         updateCoachUI(allGood, now);
         handleAutoShutter(allGood, now);
         animationId = requestAnimationFrame(tick);
@@ -880,7 +883,7 @@
     async function startCamera() {
       if (!navigator.mediaDevices?.getUserMedia) { updateCameraStatus("HTTPS", "error"); return; }
       try {
-        startBtn.disabled = true; smoothedSensor.initialized = false;
+        startBtn.disabled = true; smoothedSensor.initialized = false; relYaw = 0; relPitch = 0; lastFrameLum = null;
         await enableOrientationSensor();
         cameraStream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: facingMode }, width: { ideal: 1280 }, height: { ideal: 960 } } });
         videoTrack = cameraStream.getVideoTracks()[0] || null; hwZoomSupported = false;
@@ -893,7 +896,6 @@
         video.style.display = "block"; cameraPlaceholder.style.display = "none"; leveler.classList.add("visible");
         [captureBtn, switchBtn, stopBtn, autoBtn].forEach(b => b.disabled = false);
         resizeCanvas();
-        if (anchors.length === 0) createAnchor(65, selectedMode === "auto" ? "thigh" : selectedMode, true);
         await loadPoseAI(); startLoop();
       } catch { updateCameraStatus("Lỗi", "error"); startBtn.disabled = false; }
     }
@@ -946,11 +948,30 @@
       const a = document.createElement("a"); a.href = currentPhoto; a.download = `FRAME-AI-${Date.now()}.jpg`; document.body.appendChild(a); a.click(); a.remove();
     }
 
+    // Chạm vào đế để chọn; chạm vào nền đất trống để thả đế đúng góc thế giới tương ứng điểm chạm
     canvas.style.pointerEvents = "auto";
     canvas.addEventListener("click", (e) => {
-      const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      if (!cameraStream) return;
+      const r = canvas.getBoundingClientRect();
+      const x = e.clientX - r.left, y = e.clientY - r.top;
       const hit = hitBoxes.find(b => x >= b.x - 16 && x <= b.x + b.w + 16 && y >= b.y - 24 && y <= b.y + b.h + 16);
-      if (hit) { selectedAnchorId = hit.id; const a = anchors.find(item => item.id === hit.id); if (a && selectedMode === "auto") presetChip.textContent = PRESET_LABELS[a.preset]; }
+      if (hit) {
+        selectedAnchorId = hit.id;
+        const a = anchors.find(item => item.id === hit.id);
+        if (a && selectedMode === "auto") presetChip.textContent = PRESET_LABELS[a.preset];
+        return;
+      }
+      const { yaw, pitch } = getWorldPose();
+      const effFovH = FOV_H / zoomLevel;
+      const effFovV = FOV_V / zoomLevel;
+      const normX = (x / r.width) - 0.5;
+      const preset = selectedMode === "auto" ? "thigh" : selectedMode;
+      const footRatio = PRESET_FOOT_OFFSET[preset] ?? 0.82;
+      const normY = (y / r.height) - footRatio;
+      const a = createAnchorAtWorld(yaw + normX * effFovH, pitch + normY * effFovV, Math.max(68, latestScan.score), preset, true);
+      a.footRatio = Math.max(0.45, Math.min(0.94, y / r.height));
+      displayedMsg = `Đã ghim đế tại điểm chạm — lia ra khỏi đây sẽ khuất.`;
+      coachMessage.textContent = displayedMsg;
     });
 
     let pinchStartDist = 0, pinchStartZoom = 1;
@@ -979,7 +1000,11 @@
     modeBtns.forEach(btn => btn.addEventListener("click", () => {
       modeBtns.forEach(b => b.classList.remove("active")); btn.classList.add("active"); selectedMode = btn.dataset.mode;
       const sel = anchors.find(a => a.id === selectedAnchorId);
-      if (sel && selectedMode !== "auto") { sel.preset = selectedMode; sel.footRatio = selectedMode === "fullbody" ? 0.90 : selectedMode === "portrait" ? 0.74 : 0.84; }
+      if (sel && selectedMode !== "auto") {
+        sel.preset = selectedMode;
+        sel.footRatio = PRESET_FOOT_OFFSET[selectedMode] ?? 0.82;
+        sel.targetSpan = PRESET_SPAN[selectedMode] ?? 0.66;
+      }
     }));
 
     startBtn.addEventListener("click", startCamera); stopBtn.addEventListener("click", stopCamera); switchBtn.addEventListener("click", switchCamera);
