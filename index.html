@@ -24,36 +24,18 @@
 
     .app { position: relative; width: 100%; height: 100dvh; display: flex; flex-direction: column; background: #000; }
 
-    /* TOP BAR - gọn để không tràn trên iPhone */
-    .top-bar {
-      position: relative; z-index: 25;
-      display: flex; align-items: center; justify-content: space-between;
-      padding: max(env(safe-area-inset-top), 8px) 10px 6px;
-      background: linear-gradient(to bottom, rgba(0,0,0,0.92), rgba(0,0,0,0));
-      gap: 6px;
-    }
+    /* TOP BAR */
+    .top-bar { position: relative; z-index: 25; display: flex; align-items: center; justify-content: space-between; padding: max(env(safe-area-inset-top), 8px) 10px 6px; background: linear-gradient(to bottom, rgba(0,0,0,0.92), rgba(0,0,0,0)); gap: 6px; }
     .top-group { display: flex; align-items: center; gap: 5px; }
-    .icon-btn {
-      height: 32px; padding: 0 9px; border-radius: 999px;
-      display: inline-flex; align-items: center; justify-content: center;
-      background: rgba(255, 255, 255, 0.16); backdrop-filter: blur(12px);
-      font-size: 10px; font-weight: 800; white-space: nowrap;
-      transition: transform 0.12s ease, background 0.18s ease, color 0.18s ease;
-    }
+    .icon-btn { height: 32px; padding: 0 9px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.16); backdrop-filter: blur(12px); font-size: 10px; font-weight: 800; white-space: nowrap; transition: transform 0.12s ease, background 0.18s ease, color 0.18s ease; }
     .icon-btn:active { transform: scale(0.92); }
     .icon-btn.active { background: var(--ios-yellow); color: #000; }
     .icon-btn.locked { background: var(--accent); color: #000; }
-    .icon-btn.standby { opacity: 0.78; border: 1px dashed rgba(255,255,255,0.35); }
     .icon-btn.ai-opt { background: rgba(183, 243, 107, 0.22); color: var(--accent); border: 1px solid rgba(183, 243, 107, 0.55); }
     .icon-btn.ai-opt.running { background: var(--accent); color: #000; }
     .icon-btn:disabled { opacity: 0.35; pointer-events: none; }
 
-    .status-pill {
-      display: flex; align-items: center; gap: 5px; padding: 5px 8px;
-      border-radius: 999px; background: rgba(20, 20, 22, 0.85);
-      border: 1px solid var(--glass-border); font-size: 10px; font-weight: 600;
-      min-width: 0; overflow: hidden;
-    }
+    .status-pill { display: flex; align-items: center; gap: 5px; padding: 5px 8px; border-radius: 999px; background: rgba(20, 20, 22, 0.85); border: 1px solid var(--glass-border); font-size: 10px; font-weight: 600; min-width: 0; overflow: hidden; }
     .status-pill span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #8e8e93; flex-shrink: 0; }
     .status-dot.active { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
@@ -64,7 +46,7 @@
     .zoom-stage { position: absolute; inset: 0; transform-origin: center center; will-change: transform; }
     #camera { width: 100%; height: 100%; object-fit: cover; display: none; background: #000; }
     #camera.mirrored { transform: scaleX(-1); }
-    #aiCanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
+    #aiCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 6; }
 
     /* 8-directional guidance arrows */
     .edge-arrows { position: absolute; inset: 0; z-index: 15; pointer-events: none; display: none; }
@@ -75,10 +57,10 @@
 
     .arrow-left  { left: 8px;  top: calc(50% - 19px); animation: pL 0.85s ease-in-out infinite; }
     .arrow-right { right: 8px; top: calc(50% - 19px); animation: pR 0.85s ease-in-out infinite; }
-    .arrow-up    { top: 46px; left: calc(50% - 19px); animation: pU 0.85s ease-in-out infinite; }
+    .arrow-up    { top: 48px; left: calc(50% - 19px); animation: pU 0.85s ease-in-out infinite; }
     .arrow-down  { bottom: 146px; left: calc(50% - 19px); animation: pD 0.85s ease-in-out infinite; }
-    .arrow-tl    { top: 46px; left: 8px; animation: pTL 0.85s ease-in-out infinite; }
-    .arrow-tr    { top: 46px; right: 8px; animation: pTR 0.85s ease-in-out infinite; }
+    .arrow-tl    { top: 48px; left: 8px; animation: pTL 0.85s ease-in-out infinite; }
+    .arrow-tr    { top: 48px; right: 8px; animation: pTR 0.85s ease-in-out infinite; }
     .arrow-bl    { bottom: 146px; left: 8px; animation: pBL 0.85s ease-in-out infinite; }
     .arrow-br    { bottom: 146px; right: 8px; animation: pBR 0.85s ease-in-out infinite; }
 
@@ -113,6 +95,11 @@
     .ev-slider { writing-mode: vertical-lr; direction: rtl; width: 24px; height: 120px; accent-color: var(--ios-yellow); cursor: pointer; }
     .ev-reset { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: rgba(255,255,255,0.18); color: #fff; }
 
+    /* Distance Pill (1-hand quick glance) */
+    .dist-pill { position: absolute; top: 46px; left: 50%; transform: translateX(-50%); z-index: 18; display: none; padding: 5px 12px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: 0.4px; pointer-events: none; background: rgba(15, 15, 18, 0.88); border: 1.5px solid var(--ios-yellow); color: var(--ios-yellow); }
+    .dist-pill.visible { display: block; }
+    .dist-pill.ok { border-color: var(--accent); color: var(--accent); }
+
     .countdown-overlay { position: absolute; inset: 0; z-index: 17; display: none; align-items: center; justify-content: center; font-size: 96px; font-weight: 800; color: var(--ios-yellow); text-shadow: 0 4px 24px rgba(0,0,0,0.7); pointer-events: none; }
     .countdown-overlay.visible { display: flex; }
     .flash-overlay { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 19; }
@@ -122,7 +109,7 @@
     .camera-placeholder { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 28px; background: radial-gradient(circle at center, #1c1c1e 0%, #000000 75%); }
     .brand-mark { font-size: 30px; font-weight: 800; letter-spacing: 3px; margin-bottom: 10px; }
     .brand-mark span { color: var(--ios-yellow); }
-    .camera-placeholder p { color: var(--muted); font-size: 14px; line-height: 1.5; margin: 0 0 22px; max-width: 310px; }
+    .camera-placeholder p { color: var(--muted); font-size: 14px; line-height: 1.5; margin: 0 0 22px; max-width: 320px; }
     .start-pill-btn { background: var(--ios-yellow); color: #000; font-weight: 700; font-size: 15px; padding: 13px 30px; border-radius: 999px; }
 
     /* Coach Card */
@@ -179,8 +166,8 @@
     <header class="top-bar">
       <div class="top-group">
         <button class="icon-btn active" id="gridBtn" title="Lưới 3x3">3x3</button>
-        <button class="icon-btn standby" id="lockBtn" title="Khóa / Mở khóa góc">LOCK</button>
-        <button class="icon-btn ai-opt" id="aiOptBtn" title="AI tự cân sáng & khung">AI OPT</button>
+        <button class="icon-btn" id="rescanBtn" title="Xóa neo & quét lại">QUÉT LẠI</button>
+        <button class="icon-btn ai-opt" id="aiOptBtn" title="AI tự cân sáng & chọn neo">AI OPT</button>
         <button class="icon-btn" id="autoBtn" title="Tự động chụp" disabled>AUTO</button>
       </div>
 
@@ -216,9 +203,11 @@
 
       <div class="hud-badges" id="hudBadges">
         <div class="hud-chip interactive" id="lightChip" title="Chạm để kéo sáng">☀ 0.0</div>
-        <div class="hud-chip" id="angleChip">0° Thẳng</div>
+        <div class="hud-chip" id="anchorCountChip">Neo 0/3</div>
         <div class="hud-chip" id="presetChip">Đùi trở lên</div>
       </div>
+
+      <div class="dist-pill" id="distPill">+TIẾN</div>
 
       <div class="ev-drawer" id="evDrawer">
         <span class="ev-value" id="evValue">0.0</span>
@@ -232,7 +221,7 @@
       <div class="camera-placeholder" id="cameraPlaceholder">
         <div class="brand-mark">FRAME <span>AI</span></div>
         <p>
-          Bấm <strong>AI OPT</strong> để tự cân sáng &amp; khung, zoom <strong>1x–3x</strong> hoặc pinch 2 ngón, chạm <strong>☀ 0.0</strong> để kéo sáng.
+          Lia bao quát để AI tự thả tối đa <strong>3 khung neo 3D</strong> bám địa hình. Chạm 1 khung để dẫn hướng lia &amp; <strong>+TIẾN / -LÙI</strong>.
         </p>
         <button class="start-pill-btn" id="startBtn">Bật Camera</button>
       </div>
@@ -240,12 +229,12 @@
       <div class="coach-overlay" id="coachOverlay">
         <div class="coach-top">
           <div style="display:flex;align-items:center;gap:6px;">
-            <span class="coach-badge" id="coachBadge">PHA 1 • SCOUT</span>
-            <span class="coach-meta" id="coachMeta">--/100</span>
+            <span class="coach-badge" id="coachBadge">QUÉT ĐA NEO</span>
+            <span class="coach-meta" id="coachMeta">0/3 neo</span>
           </div>
           <button class="pose-cycle-btn" id="changePoseBtn" type="button">Đổi dáng</button>
         </div>
-        <p id="coachMessage">Đang quét không gian...</p>
+        <p id="coachMessage">Lia chậm quanh khung cảnh để AI thả khung neo 3D...</p>
         <p id="poseTitleLine"></p>
         <p id="coachSub"></p>
       </div>
@@ -311,6 +300,7 @@
   <canvas id="lightCanvas" width="64" height="64" style="display:none;"></canvas>
 
   <script type="module">
+    const MAX_ANCHORS = 3;
     const video = document.getElementById("camera");
     const zoomStage = document.getElementById("zoomStage");
     const cameraView = document.getElementById("cameraView");
@@ -323,7 +313,7 @@
     const switchBtn = document.getElementById("switchBtn");
     const stopBtn = document.getElementById("stopBtn");
     const gridBtn = document.getElementById("gridBtn");
-    const lockBtn = document.getElementById("lockBtn");
+    const rescanBtn = document.getElementById("rescanBtn");
     const aiOptBtn = document.getElementById("aiOptBtn");
     const autoBtn = document.getElementById("autoBtn");
     const changePoseBtn = document.getElementById("changePoseBtn");
@@ -342,8 +332,9 @@
     const leveler = document.getElementById("leveler");
     const levelerBar = document.getElementById("levelerBar");
     const lightChip = document.getElementById("lightChip");
-    const angleChip = document.getElementById("angleChip");
+    const anchorCountChip = document.getElementById("anchorCountChip");
     const presetChip = document.getElementById("presetChip");
+    const distPill = document.getElementById("distPill");
 
     const evDrawer = document.getElementById("evDrawer");
     const evSlider = document.getElementById("evSlider");
@@ -374,7 +365,6 @@
     const POSE_LIBRARY = {
       thigh: [
         { name: "Lệch vai chạm tóc", face: "Nghiêng 25° đón sáng", hands: "1 tay chạm hờ tóc mai", legs: "Xoay vai 30°, trụ chân sau" },
-        { name: "Tựa mép bàn / lan can", face: "Nhìn nhẹ, cằm hạ 5°", hands: "Chống khuỷu/cổ tay nhẹ lên mép", legs: "Đùi trước nhấc nhẹ" },
         { name: "Đút túi hờ", face: "Cười mỉm tự nhiên", hands: "1 tay đút hờ túi", legs: "Đứng chéo 40°, mũi chân xoay" },
         { name: "Ngoái đầu candid", face: "Quay đầu nhìn lại qua vai", hands: "Giữ quai túi/dây đeo", legs: "Lưng hơi xoay, giữ trục cổ" }
       ],
@@ -392,33 +382,42 @@
       ]
     };
 
-    const PRESET_LABELS = { thigh: "Đùi trở lên", portrait: "Chân dung", fullbody: "Toàn thân", horizon: "Chân trời" };
-    const AUTO_LOCK_SCORE = 80;
+    const PRESET_LABELS = { thigh: "Đùi+", portrait: "Chân dung", fullbody: "Toàn thân", horizon: "Chân trời" };
 
     let cameraStream = null, videoTrack = null;
     let hwZoomSupported = false, hwZoomRange = { min: 1, max: 3 };
     let zoomLevel = 1, evBias = 0, lastRawCenterLum = 135;
     let interactPauseUntil = 0, facingMode = "environment";
-    let showGrid = true, angleLocked = false, lockedAnchor = null, unlockCooldownUntil = 0, highScoreSince = 0;
-    let autoShutter = false, selectedMode = "auto";
+    let showGrid = true, autoShutter = false, selectedMode = "auto";
     let poseLandmarker = null, poseReady = false, animationId = null;
     let lastSceneTime = 0, lastPoseTime = 0, lastVideoTime = -1;
     let currentPhoto = null, currentPhotoBlob = null;
     let sensor = { yaw: null, pitch: 90, roll: 0, levelOk: true, hasCompass: false }, orientationListening = false;
+    let virtualYaw = 0, lastFrameLum = null, flowYawOffset = 0, flowPitchOffset = 0;
+
+    // Multi-anchor 3D state (max 3)
+    let anchors = []; // { id, yaw, pitch, roll, preset, score, zoomAtCapture, targetSpan, footRatio, createdAt }
+    let selectedAnchorId = null;
+    let lastDropTime = 0;
+    let distState = "idle"; // "near" | "far" | "ok" | "idle"
+    let lastVibrateAt = 0;
+
     let goodSince = null, countdownTimer = null, isCountingDown = false;
-    let peakMemory = { score: 0, dirX: 0, dirY: 0, expiresAt: 0 };
     let ema = { left: 0, right: 0, up: 0, down: 0, tl: 0, tr: 0, bl: 0, br: 0 };
     let lastArrowSwitch = 0, activeArrows = { left: false, right: false, up: false, down: false, tl: false, tr: false, bl: false, br: false };
     let lastMsgChange = 0, displayedMsg = "", poseIndex = 0, currentPose = POSE_LIBRARY.thigh[0];
+    let hitBoxes = []; // { id, x, y, w, h } for tap selection
 
-    let sceneEval = {
-      score: 0, lightOk: true, bestSlot: "center", preset: "thigh", footRatio: 0.86,
-      mainMsg: "Đang quét không gian...", severeError: false, personAligned: false,
-      anchorOffsetX: 0, anchorOffsetY: 0, guideKind: "pan",
-      rawArrows: { left: false, right: false, up: false, down: false, tl: false, tr: false, bl: false, br: false }
-    };
+    let latestScan = { score: 0, lightOk: true, preset: "thigh", bestNormX: 0.5, footRatio: 0.86, msg: "Lia bao quát để thả khung neo 3D..." };
 
     const angleDiffDeg = (a, b) => ((a - b + 540) % 360) - 180;
+
+    function getEffectiveYaw() {
+      return sensor.hasCompass && sensor.yaw !== null ? sensor.yaw : (virtualYaw + flowYawOffset);
+    }
+    function getEffectivePitch() {
+      return (sensor.pitch ?? 90) + flowPitchOffset;
+    }
 
     function applyVisualTransforms() {
       const digiScale = hwZoomSupported ? 1 : zoomLevel;
@@ -455,53 +454,348 @@
       applyVisualTransforms();
     }
 
+    function resetAnchors() {
+      anchors = [];
+      selectedAnchorId = null;
+      distState = "idle";
+      distPill.classList.remove("visible", "ok");
+      edgeArrows.classList.remove("visible");
+      anchorCountChip.textContent = "Neo 0/3";
+      displayedMsg = "Đã xóa neo — lia bao quát để AI thả khung 3D mới.";
+      coachMessage.textContent = displayedMsg;
+    }
+
     async function runAiAutoTune() {
       if (!cameraStream) { await startCamera(); if (!cameraStream) return; }
       aiOptBtn.classList.add("running");
       const diff = (138 - lastRawCenterLum) / 55;
       await setEvBias(Math.round(Math.max(-1.4, Math.min(1.6, diff)) * 5) / 5);
-      selectedMode = "auto";
-      modeBtns.forEach(b => b.classList.toggle("active", b.dataset.mode === "auto"));
-      const preset = sceneEval.preset || "thigh";
-      const footRatio = preset === "fullbody" ? 0.92 : preset === "portrait" ? 0.74 : 0.86;
-      if (sceneEval.score >= AUTO_LOCK_SCORE && sceneEval.lightOk && sensor.levelOk) {
-        applyLockFrame({ bestSlot: sceneEval.bestSlot, preset, footRatio, score: sceneEval.score }, true);
+      if (anchors.length > 0) {
+        const best = [...anchors].sort((a, b) => b.score - a.score)[0];
+        selectedAnchorId = best.id;
+        displayedMsg = `AI OPT cân sáng ${evValue.textContent} & chọn Neo ${best.score}đ.`;
       } else {
-        unlockCooldownUntil = 0;
-        displayedMsg = `AI OPT đã cân sáng ${evValue.textContent} — lia tìm góc 80+.`;
-        coachMessage.textContent = displayedMsg;
+        displayedMsg = `AI OPT cân sáng ${evValue.textContent} — lia nhẹ để thả neo.`;
       }
+      coachMessage.textContent = displayedMsg;
       setTimeout(() => aiOptBtn.classList.remove("running"), 450);
     }
 
-    function applyLockFrame(frame, autoTriggered = false) {
-      angleLocked = true;
-      lockedAnchor = { ...frame, yaw: sensor.yaw, pitch: sensor.pitch, roll: sensor.roll };
-      poseIndex = 0;
-      currentPose = (POSE_LIBRARY[lockedAnchor.preset] || POSE_LIBRARY.thigh)[0];
-      lockBtn.classList.add("locked"); lockBtn.textContent = "UNLOCK";
-      edgeArrows.classList.remove("visible"); highScoreSince = 0;
-      if (autoTriggered) { displayedMsg = `Khóa khung ${frame.score}đ (${PRESET_LABELS[frame.preset]})`; coachMessage.textContent = displayedMsg; }
+    function updateOpticalFlow(lum) {
+      if (!lastFrameLum) { lastFrameLum = lum; return; }
+      // Coarse center-strip shift fallback when compass is absent or noisy
+      let bestDx = 0, bestErr = Infinity;
+      for (let dx = -3; dx <= 3; dx++) {
+        let err = 0, n = 0;
+        for (let y = 20; y < 44; y += 2) for (let x = 16; x < 48; x += 2) {
+          const sx = Math.max(1, Math.min(62, x + dx));
+          err += Math.abs(lum[y * 64 + x] - lastFrameLum[y * 64 + sx]);
+          n++;
+        }
+        err /= n;
+        if (err < bestErr) { bestErr = err; bestDx = dx; }
+      }
+      if (!sensor.hasCompass && bestErr < 26) {
+        flowYawOffset -= bestDx * 0.65;
+        virtualYaw += bestDx * 0.35;
+      }
+      lastFrameLum = lum;
     }
 
-    function unlockFrame() {
-      angleLocked = false; lockedAnchor = null; highScoreSince = 0;
-      unlockCooldownUntil = performance.now() + 2400;
-      lockBtn.classList.remove("locked"); lockBtn.textContent = "LOCK";
+    function tryDropAnchor(candidate, now) {
+      if (candidate.score < 74 || !candidate.lightOk) return;
+      if (now - lastDropTime < 950) return;
+
+      const yaw = getEffectiveYaw();
+      const pitch = getEffectivePitch();
+      const tooClose = anchors.find(a => Math.abs(angleDiffDeg(a.yaw, yaw)) < 18);
+
+      if (tooClose) {
+        if (candidate.score > tooClose.score + 5) {
+          tooClose.score = candidate.score;
+          tooClose.preset = candidate.preset;
+          tooClose.zoomAtCapture = zoomLevel;
+          lastDropTime = now;
+        }
+        return;
+      }
+
+      const footRatio = candidate.preset === "fullbody" ? 0.90 : candidate.preset === "portrait" ? 0.74 : 0.84;
+      const targetSpan = candidate.preset === "fullbody" ? 0.76 : candidate.preset === "portrait" ? 0.56 : 0.66;
+      const newAnchor = {
+        id: "a_" + now.toFixed(0) + "_" + Math.random().toString(36).slice(2, 5),
+        yaw, pitch, roll: sensor.roll,
+        preset: candidate.preset,
+        score: candidate.score,
+        zoomAtCapture: zoomLevel,
+        targetSpan,
+        footRatio
+      };
+
+      if (anchors.length < MAX_ANCHORS) {
+        anchors.push(newAnchor);
+      } else {
+        // Replace lowest-scoring non-selected anchor if new one is clearly better
+        let minIdx = -1, minScore = Infinity;
+        anchors.forEach((a, i) => { if (a.id !== selectedAnchorId && a.score < minScore) { minScore = a.score; minIdx = i; } });
+        if (minIdx >= 0 && candidate.score > minScore + 6) anchors[minIdx] = newAnchor;
+      }
+
+      if (!selectedAnchorId && anchors.length > 0) selectedAnchorId = anchors[0].id;
+      lastDropTime = now;
+      anchorCountChip.textContent = `Neo ${anchors.length}/3`;
     }
 
-    function cyclePose() {
-      const list = POSE_LIBRARY[sceneEval.preset] || POSE_LIBRARY.thigh;
-      poseIndex = (poseIndex + 1) % list.length;
-      currentPose = list[poseIndex];
-      renderPoseLines();
+    function buildArrowsFromVector(dx, dy, threshold = 0.22) {
+      const out = { left: false, right: false, up: false, down: false, tl: false, tr: false, bl: false, br: false };
+      const ax = Math.abs(dx) > threshold, ay = Math.abs(dy) > threshold;
+      if (ax && ay) { if (dx < 0 && dy < 0) out.tl = true; else if (dx > 0 && dy < 0) out.tr = true; else if (dx < 0 && dy > 0) out.bl = true; else out.br = true; }
+      else if (ax) { if (dx < 0) out.left = true; else out.right = true; }
+      else if (ay) { if (dy < 0) out.up = true; else out.down = true; }
+      return out;
+    }
+
+    function evaluateScene(points, now) {
+      lightCtx.drawImage(video, 0, 0, 64, 64);
+      const px = lightCtx.getImageData(0, 0, 64, 64).data;
+      const lum = new Float32Array(64 * 64);
+      let centerLum = 0, centerN = 0, outerLum = 0, outerN = 0;
+      for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) {
+        const v = 0.299 * px[(y * 64 + x) * 4] + 0.587 * px[(y * 64 + x) * 4 + 1] + 0.114 * px[(y * 64 + x) * 4 + 2];
+        lum[y * 64 + x] = v;
+        if (x >= 18 && x <= 46 && y >= 14 && y <= 48) { centerLum += v; centerN++; } else { outerLum += v; outerN++; }
+      }
+      centerLum /= centerN; outerLum /= outerN; lastRawCenterLum = centerLum;
+      updateOpticalFlow(lum);
+
+      const compCenter = Math.max(0, Math.min(255, centerLum * (1 + evBias * 0.22)));
+      const edgeMap = new Float32Array(64 * 64);
+      for (let y = 1; y < 63; y++) for (let x = 1; x < 63; x++) edgeMap[y * 64 + x] = Math.abs(lum[y * 64 + x + 1] - lum[y * 64 + x - 1]) + Math.abs(lum[(y + 1) * 64 + x] - lum[(y - 1) * 64 + x]);
+
+      let edgeSum = 0;
+      for (let y = 16; y < 56; y++) for (let x = 16; x < 48; x++) edgeSum += edgeMap[y * 64 + x];
+      const edgeAvg = edgeSum / (40 * 32);
+
+      let lightOk = true, lightPenalty = 0, chipCls = "ok";
+      if (compCenter < 52) { lightOk = false; lightPenalty = 22; chipCls = "bad"; }
+      else if (outerLum - compCenter > 58 || compCenter > 224) { lightOk = false; lightPenalty = 15; chipCls = "warn"; }
+      lightChip.className = `hud-chip interactive ${chipCls}`;
+
+      const lightFit = compCenter < 52 ? 30 : compCenter > 224 ? 50 : 100 - Math.abs(compCenter - 142) * 0.28;
+      const cleanFit = Math.max(0, 100 - edgeAvg * 1.15);
+      const score = Math.max(0, Math.min(100, Math.round(lightFit * 0.5 + cleanFit * 0.5 - lightPenalty - (sensor.levelOk ? 0 : 8))));
+      const preset = selectedMode === "auto" ? "thigh" : selectedMode;
+      const footRatio = preset === "fullbody" ? 0.90 : preset === "portrait" ? 0.74 : 0.84;
+
+      presetChip.textContent = PRESET_LABELS[preset];
+      tryDropAnchor({ score, lightOk, preset }, now);
+
+      const selected = anchors.find(a => a.id === selectedAnchorId) || null;
+      let rawArrows = { left: false, right: false, up: false, down: false, tl: false, tr: false, bl: false, br: false };
+      let guideKind = "pan", personAligned = false, msg = "";
+
+      if (selected) {
+        const dYaw = angleDiffDeg(selected.yaw, getEffectiveYaw());
+        const dPitch = selected.pitch - getEffectivePitch();
+        const yawAligned = Math.abs(dYaw) <= 10;
+        const pitchAligned = Math.abs(dPitch) <= 12;
+
+        if (!yawAligned || !pitchAligned) {
+          guideKind = Math.abs(dYaw) >= Math.abs(dPitch) ? "pan" : "tilt";
+          rawArrows = buildArrowsFromVector(dYaw / 26, dPitch / 22, 0.22);
+          msg = guideKind === "pan"
+            ? `Dịch khung ${dYaw > 0 ? "phải" : "trái"} về Neo ${selected.score}đ.`
+            : `${dPitch > 0 ? "Ngửa" : "Cúi"} máy khớp Neo ${selected.score}đ.`;
+          distState = "idle";
+        } else {
+          // Distance guidance (1-hand quick glance) using zoom/subject span ratio
+          const hasPerson = points && points.length >= 29 && (points[0]?.visibility ?? 0) > 0.45;
+          let measuredSpan = zoomLevel / Math.max(1, selected.zoomAtCapture);
+          if (hasPerson) {
+            const topY = points[0].y, botY = Math.max(points[27]?.y ?? 0.9, points[28]?.y ?? 0.9);
+            measuredSpan = Math.max(0.25, Math.min(1.6, (botY - topY) / selected.targetSpan));
+          }
+          if (measuredSpan < 0.82) distState = "near";
+          else if (measuredSpan > 1.24) distState = "far";
+          else {
+            if (distState !== "ok" && navigator.vibrate && now - lastVibrateAt > 1200) { navigator.vibrate(12); lastVibrateAt = now; }
+            distState = "ok";
+          }
+          personAligned = distState === "ok";
+          msg = distState === "near" ? "Tiến gần thêm để khớp khung 3D." : distState === "far" ? "Lùi xa nhẹ để không cắt khung." : "Đã khớp Neo 3D! Giữ dáng & chụp.";
+        }
+      } else {
+        msg = anchors.length === 0 ? "Lia bao quát để AI thả khung neo 3D (tối đa 3)..." : `Đã có ${anchors.length}/3 neo — chạm 1 khung để dẫn hướng.`;
+      }
+
+      latestScan = { score, lightOk, preset, bestNormX: 0.5, footRatio, msg, rawArrows, guideKind, personAligned, selected };
+    }
+
+    function updateArrowsFastEMA(rawArrows, now) {
+      const hidden = !cameraStream || previewModal.classList.contains("open") || isCountingDown;
+      if (hidden) { edgeArrows.classList.remove("visible"); distPill.classList.remove("visible"); return; }
+      const alpha = 0.78;
+      for (const k of Object.keys(ema)) ema[k] = alpha * (rawArrows[k] ? 1 : 0) + (1 - alpha) * ema[k];
+      if (now - lastArrowSwitch >= 85) {
+        const isTilt = latestScan.guideKind === "tilt";
+        for (const k of Object.keys(activeArrows)) {
+          activeArrows[k] = ema[k] > 0.42;
+          arrowEls[k].classList.toggle("on", activeArrows[k]);
+          arrowEls[k].classList.toggle("tilt-mode", isTilt);
+        }
+        lastArrowSwitch = now;
+      }
+      edgeArrows.classList.toggle("visible", Object.values(activeArrows).some(Boolean));
+
+      if (latestScan.selected && distState !== "idle") {
+        distPill.classList.add("visible");
+        distPill.classList.toggle("ok", distState === "ok");
+        distPill.textContent = distState === "near" ? "+TIẾN" : distState === "far" ? "-LÙI" : "KHỚP";
+      } else {
+        distPill.classList.remove("visible");
+      }
+    }
+
+    function draw3DAnchorBox(a, isSelected, w, h) {
+      const dYaw = angleDiffDeg(a.yaw, getEffectiveYaw());
+      const dPitch = a.pitch - getEffectivePitch();
+      const px = w * 0.5 + (dYaw / 46) * w;
+      const py = h * 0.56 + (dPitch / 38) * h;
+
+      // Edge pin if outside viewport
+      if (px < 16 || px > w - 16 || py < 30 || py > h - 120) {
+        const clampedX = Math.max(24, Math.min(w - 24, px));
+        const clampedY = Math.max(66, Math.min(h - 155, py));
+        ctx.save();
+        ctx.fillStyle = isSelected ? "#b7f36b" : "rgba(255,214,10,0.82)";
+        ctx.beginPath(); ctx.arc(clampedX, clampedY, isSelected ? 15 : 11, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#000"; ctx.font = "800 10px -apple-system, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(`${a.score}`, clampedX, clampedY);
+        ctx.restore();
+        return;
+      }
+
+      const scaleFactor = Math.max(0.62, Math.min(1.35, zoomLevel / Math.max(1, a.zoomAtCapture)));
+      const boxW = Math.min(w * 0.42, w * 0.28 * scaleFactor);
+      const boxH = Math.min(h * 0.62, h * (a.preset === "portrait" ? 0.42 : 0.56) * scaleFactor);
+      const tiltRad = (-sensor.roll * Math.PI) / 180;
+      const depthSkew = Math.max(-14, Math.min(14, (sensor.pitch - 90) * 0.35));
+
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(tiltRad);
+
+      // 3D ground footprint polygon
+      ctx.fillStyle = isSelected ? "rgba(183, 243, 107, 0.16)" : "rgba(255, 214, 10, 0.08)";
+      ctx.strokeStyle = isSelected ? "#b7f36b" : "rgba(255, 214, 10, 0.72)";
+      ctx.lineWidth = isSelected ? 2.6 : 1.5;
+
+      const x0 = -boxW / 2, y0 = -boxH;
+      ctx.beginPath();
+      ctx.moveTo(x0, y0); ctx.lineTo(x0 + boxW, y0); ctx.lineTo(x0 + boxW, 0); ctx.lineTo(x0, 0); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      // 3D back-face perspective lines
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(x0, y0); ctx.lineTo(x0 + depthSkew, y0 - 16);
+      ctx.moveTo(x0 + boxW, y0); ctx.lineTo(x0 + boxW + depthSkew, y0 - 16);
+      ctx.moveTo(x0 + depthSkew, y0 - 16); ctx.lineTo(x0 + boxW + depthSkew, y0 - 16);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Target ghost box for distance feedback (+TIẾN / -LÙI)
+      if (isSelected && distState !== "idle") {
+        const ghostScale = distState === "near" ? 1.18 : distState === "far" ? 0.84 : 1.0;
+        const gw = boxW * ghostScale, gh = boxH * ghostScale;
+        ctx.save();
+        ctx.setLineDash([7, 5]);
+        ctx.strokeStyle = distState === "ok" ? "#b7f36b" : "#ffd60a";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(-gw / 2, -gh, gw, gh);
+        ctx.restore();
+      }
+
+      // Label tag
+      ctx.fillStyle = isSelected ? "#b7f36b" : "#ffd60a";
+      ctx.fillRect(x0, y0 - 20, 82, 18);
+      ctx.fillStyle = "#000"; ctx.font = "800 10px -apple-system, sans-serif";
+      ctx.fillText(`${a.score}đ • ${PRESET_LABELS[a.preset]}`, x0 + 5, y0 - 7);
+
+      ctx.restore();
+      hitBoxes.push({ id: a.id, x: px - boxW / 2, y: py - boxH, w: boxW, h: boxH });
+    }
+
+    function drawOverlay() {
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      ctx.clearRect(0, 0, w, h);
+      hitBoxes = [];
+
+      if (showGrid) {
+        ctx.save(); ctx.strokeStyle = "rgba(255,255,255,0.3)"; ctx.lineWidth = 0.8;
+        for (let i = 1; i <= 2; i++) {
+          ctx.beginPath(); ctx.moveTo(w * i / 3, 0); ctx.lineTo(w * i / 3, h); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, h * i / 3); ctx.lineTo(w, h * i / 3); ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      for (const a of anchors) {
+        draw3DAnchorBox(a, a.id === selectedAnchorId, w, h);
+      }
     }
 
     function renderPoseLines() {
-      const list = POSE_LIBRARY[sceneEval.preset] || POSE_LIBRARY.thigh;
-      poseTitleLine.textContent = `Dáng (${poseIndex + 1}/${list.length}): ${currentPose.name}`;
-      coachSub.textContent = `Mặt: ${currentPose.face} • Tay: ${currentPose.hands} • Chân: ${currentPose.legs}`;
+      const list = POSE_LIBRARY[latestScan.preset] || POSE_LIBRARY.thigh;
+      const p = list[poseIndex % list.length];
+      poseTitleLine.textContent = `Dáng (${(poseIndex % list.length) + 1}/${list.length}): ${p.name}`;
+      coachSub.textContent = `Mặt: ${p.face} • Tay: ${p.hands} • Chân: ${p.legs}`;
     }
+
+    function updateCoachUI(allGood, now) {
+      coachOverlay.classList.add("visible");
+      coachOverlay.classList.toggle("good", allGood);
+      captureBtn.classList.toggle("ready", allGood);
+      coachBadge.textContent = latestScan.selected ? `NEO ${latestScan.selected.score}đ` : "QUÉT ĐA NEO";
+      coachMeta.textContent = `${anchors.length}/3 neo • ${zoomLevel.toFixed(1)}x`;
+      if (latestScan.msg !== displayedMsg && now - lastMsgChange > 200) { displayedMsg = latestScan.msg; lastMsgChange = now; coachMessage.textContent = displayedMsg; }
+      renderPoseLines();
+    }
+
+    function startLoop() {
+      if (animationId) cancelAnimationFrame(animationId);
+      let latestPoints = null;
+      const tick = () => {
+        if (!cameraStream || video.readyState < 2) { animationId = requestAnimationFrame(tick); return; }
+        const now = performance.now();
+        if (poseReady && poseLandmarker && latestScan.selected && now - lastPoseTime >= 120 && video.currentTime !== lastVideoTime) {
+          lastPoseTime = now; lastVideoTime = video.currentTime;
+          latestPoints = poseLandmarker.detectForVideo(video, now).landmarks?.[0] || null;
+        }
+        if (now - lastSceneTime >= 110) { lastSceneTime = now; evaluateScene(latestPoints, now); }
+        drawOverlay();
+        updateArrowsFastEMA(latestScan.rawArrows || {}, now);
+        const allGood = Boolean(latestScan.selected && latestScan.lightOk && sensor.levelOk && latestScan.personAligned);
+        updateCoachUI(allGood, now);
+        handleAutoShutter(allGood, now);
+        animationId = requestAnimationFrame(tick);
+      };
+      animationId = requestAnimationFrame(tick);
+    }
+
+    function handleAutoShutter(allGood, now) {
+      if (!autoShutter || previewModal.classList.contains("open") || now < interactPauseUntil) { cancelCountdown(); goodSince = null; return; }
+      if (allGood) { if (!goodSince) goodSince = now; if (!isCountingDown && now - goodSince >= 1500) startCountdown(); }
+      else { goodSince = null; cancelCountdown(); }
+    }
+
+    function startCountdown() {
+      isCountingDown = true; edgeArrows.classList.remove("visible"); distPill.classList.remove("visible");
+      let c = 3; countdownOverlay.textContent = c; countdownOverlay.classList.add("visible");
+      countdownTimer = setInterval(() => { c--; if (c > 0) countdownOverlay.textContent = c; else { cancelCountdown(); capturePhoto(); } }, 900);
+    }
+
+    function cancelCountdown() { if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; } isCountingDown = false; countdownOverlay.classList.remove("visible"); }
 
     async function enableOrientationSensor() {
       if (orientationListening) return;
@@ -519,12 +813,9 @@
       if (!cameraStream) return;
       const roll = Math.round(e.gamma || 0), pitch = Math.round(e.beta ?? 90);
       const yaw = typeof e.webkitCompassHeading === "number" && e.webkitCompassHeading >= 0 ? e.webkitCompassHeading : (typeof e.alpha === "number" ? e.alpha : null);
-      const levelOk = Math.abs(roll) <= 4;
-      sensor = { yaw, pitch, roll, levelOk, hasCompass: yaw !== null };
+      sensor = { yaw, pitch, roll, levelOk: Math.abs(roll) <= 4, hasCompass: yaw !== null };
       levelerBar.style.transform = `rotate(${-Math.max(-45, Math.min(45, roll))}deg)`;
-      leveler.classList.toggle("level", levelOk);
-      angleChip.textContent = levelOk ? "0° Thẳng" : `${roll > 0 ? "+" : ""}${roll}°`;
-      angleChip.className = "hud-chip " + (levelOk ? "ok" : "warn");
+      leveler.classList.toggle("level", sensor.levelOk);
     }
 
     async function loadPoseAI() {
@@ -547,178 +838,6 @@
       if (state === "error") cameraDot.classList.add("error");
     }
 
-    function buildArrowsFromVector(dx, dy, threshold = 0.22) {
-      const out = { left: false, right: false, up: false, down: false, tl: false, tr: false, bl: false, br: false };
-      const ax = Math.abs(dx) > threshold, ay = Math.abs(dy) > threshold;
-      if (ax && ay) { if (dx < 0 && dy < 0) out.tl = true; else if (dx > 0 && dy < 0) out.tr = true; else if (dx < 0 && dy > 0) out.bl = true; else out.br = true; }
-      else if (ax) { if (dx < 0) out.left = true; else out.right = true; }
-      else if (ay) { if (dy < 0) out.up = true; else out.down = true; }
-      return out;
-    }
-
-    function evaluateSceneRealtime(points, now) {
-      lightCtx.drawImage(video, 0, 0, 64, 64);
-      const px = lightCtx.getImageData(0, 0, 64, 64).data;
-      const lum = new Float32Array(64 * 64);
-      let centerLum = 0, centerN = 0, outerLum = 0, outerN = 0;
-      for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) {
-        const v = 0.299 * px[(y * 64 + x) * 4] + 0.587 * px[(y * 64 + x) * 4 + 1] + 0.114 * px[(y * 64 + x) * 4 + 2];
-        lum[y * 64 + x] = v;
-        if (x >= 18 && x <= 46 && y >= 14 && y <= 48) { centerLum += v; centerN++; } else { outerLum += v; outerN++; }
-      }
-      centerLum /= centerN; outerLum /= outerN; lastRawCenterLum = centerLum;
-      const compCenter = Math.max(0, Math.min(255, centerLum * (1 + evBias * 0.22)));
-
-      const edgeMap = new Float32Array(64 * 64);
-      for (let y = 1; y < 63; y++) for (let x = 1; x < 63; x++) edgeMap[y * 64 + x] = Math.abs(lum[y * 64 + x + 1] - lum[y * 64 + x - 1]) + Math.abs(lum[(y + 1) * 64 + x] - lum[(y - 1) * 64 + x]);
-
-      const zones = [{ key: "left", x0: 12, x1: 26 }, { key: "center", x0: 26, x1: 38 }, { key: "right", x0: 38, x1: 52 }];
-      let bestZone = zones[1], bestScore = -1;
-      const zoneScores = {};
-      for (const z of zones) {
-        let sum = 0, edge = 0, n = 0;
-        for (let y = 18; y < 58; y++) for (let x = z.x0; x < z.x1; x++) { sum += lum[y * 64 + x]; edge += edgeMap[y * 64 + x]; n++; }
-        const avg = Math.min(255, (sum / n) * (1 + evBias * 0.22));
-        const zScore = Math.max(0, (100 - Math.abs(avg - 142) * 0.28) * 0.45 + Math.max(0, 100 - (edge / n) * 1.25) * 0.35 + (z.key !== "center" ? 20 : 16));
-        zoneScores[z.key] = zScore;
-        if (zScore > bestScore) { bestScore = zScore; bestZone = z; }
-      }
-
-      let lightOk = true, lightPenalty = 0, chipCls = "ok";
-      if (compCenter < 52) { lightOk = false; lightPenalty = 22; chipCls = "bad"; }
-      else if (outerLum - compCenter > 58 || compCenter > 224) { lightOk = false; lightPenalty = 15; chipCls = "warn"; }
-      lightChip.className = `hud-chip interactive ${chipCls}`;
-
-      const score = Math.max(0, Math.min(100, Math.round(bestScore - lightPenalty - (sensor.levelOk ? 0 : 8))));
-      const activePreset = angleLocked && lockedAnchor ? lockedAnchor.preset : (selectedMode === "auto" ? "thigh" : selectedMode);
-      const activeSlot = angleLocked && lockedAnchor ? lockedAnchor.bestSlot : bestZone.key;
-      const footRatio = activePreset === "fullbody" ? 0.92 : activePreset === "portrait" ? 0.74 : 0.86;
-      presetChip.textContent = PRESET_LABELS[activePreset];
-
-      if (!angleLocked && lightOk && sensor.levelOk && score >= AUTO_LOCK_SCORE && now >= unlockCooldownUntil) {
-        if (!highScoreSince) highScoreSince = now;
-        if (now - highScoreSince >= 420) applyLockFrame({ bestSlot: bestZone.key, preset: activePreset, footRatio, score }, true);
-      } else if (score < AUTO_LOCK_SCORE - 4) highScoreSince = 0;
-
-      let anchorOffsetX = 0, anchorOffsetY = 0;
-      if (angleLocked && lockedAnchor) {
-        if (sensor.hasCompass && lockedAnchor.yaw !== null) anchorOffsetX = Math.max(-1.2, Math.min(1.2, angleDiffDeg(lockedAnchor.yaw, sensor.yaw) / 28));
-        anchorOffsetY = Math.max(-1.2, Math.min(1.2, ((lockedAnchor.pitch ?? 90) - (sensor.pitch ?? 90)) / 22));
-      }
-
-      const hasPerson = points && points.length >= 29 && (points[0]?.visibility ?? 0) > 0.45;
-      let personAligned = false, mainMsg = "", guideKind = "pan";
-      let rawArrows = { left: false, right: false, up: false, down: false, tl: false, tr: false, bl: false, br: false };
-
-      if (angleLocked) {
-        const drifted = Math.abs(anchorOffsetX) > 0.25 || Math.abs(anchorOffsetY) > 0.25;
-        if (drifted) {
-          guideKind = Math.abs(anchorOffsetX) >= Math.abs(anchorOffsetY) ? "pan" : "tilt";
-          rawArrows = buildArrowsFromVector(anchorOffsetX, anchorOffsetY, 0.23);
-          mainMsg = guideKind === "pan" ? "Dịch khung quay lại đúng vị trí neo." : "Cúi/ngửa máy chỉnh lại đường chân neo.";
-        } else if (!hasPerson) {
-          mainMsg = `Đã neo khung ${lockedAnchor.score}đ (${zoomLevel.toFixed(1)}x) — gọi bạn gái đứng vào đường chân.`;
-        } else {
-          personAligned = true; mainMsg = "Đã khớp đường chân neo! Giữ dáng & chụp.";
-        }
-      } else {
-        let dirX = 0;
-        if ((zoneScores.left ?? 0) > (zoneScores.right ?? 0) + 2) dirX = -0.75;
-        else if ((zoneScores.right ?? 0) > (zoneScores.left ?? 0) + 2) dirX = 0.75;
-        if (score > peakMemory.score || now > peakMemory.expiresAt) peakMemory = { score, dirX, dirY: 0, expiresAt: now + 2200 };
-        if (Math.abs(dirX) < 0.2 && score < AUTO_LOCK_SCORE && now < peakMemory.expiresAt) dirX = peakMemory.dirX;
-        guideKind = Math.abs(dirX) >= 0.25 || !lightOk ? "pan" : (!sensor.levelOk ? "tilt" : "pan");
-        rawArrows = guideKind === "tilt" ? buildArrowsFromVector(0, sensor.roll > 0 ? -0.55 : 0.55, 0.22) : buildArrowsFromVector(dirX || 0.5, 0, 0.22);
-        mainMsg = !lightOk ? "Chạm ☀ để kéo sáng hoặc bấm AI OPT." : `Dịch khung tìm 80+ (${score}đ • ${zoomLevel.toFixed(1)}x).`;
-      }
-
-      sceneEval = { score, lightOk, bestSlot: activeSlot, preset: activePreset, footRatio, mainMsg, severeError: !lightOk || !sensor.levelOk, personAligned, anchorOffsetX, anchorOffsetY, guideKind, rawArrows };
-    }
-
-    function updateArrowsFastEMA(rawArrows, now) {
-      const hidden = !cameraStream || previewModal.classList.contains("open") || isCountingDown;
-      if (hidden) { edgeArrows.classList.remove("visible"); return; }
-      const alpha = 0.78;
-      for (const k of Object.keys(ema)) ema[k] = alpha * (rawArrows[k] ? 1 : 0) + (1 - alpha) * ema[k];
-      if (now - lastArrowSwitch >= 85) {
-        const isTilt = sceneEval.guideKind === "tilt";
-        for (const k of Object.keys(activeArrows)) {
-          activeArrows[k] = ema[k] > 0.42;
-          arrowEls[k].classList.toggle("on", activeArrows[k]);
-          arrowEls[k].classList.toggle("tilt-mode", isTilt);
-        }
-        lastArrowSwitch = now;
-      }
-      edgeArrows.classList.toggle("visible", Object.values(activeArrows).some(Boolean));
-    }
-
-    function drawOverlay() {
-      const w = canvas.clientWidth, h = canvas.clientHeight;
-      ctx.clearRect(0, 0, w, h);
-      if (showGrid) {
-        ctx.save(); ctx.strokeStyle = "rgba(255,255,255,0.34)"; ctx.lineWidth = 0.8;
-        for (let i = 1; i <= 2; i++) {
-          ctx.beginPath(); ctx.moveTo(w * i / 3, 0); ctx.lineTo(w * i / 3, h); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(0, h * i / 3); ctx.lineTo(w, h * i / 3); ctx.stroke();
-        }
-        ctx.restore();
-      }
-      if (sceneEval.preset !== "horizon") {
-        const colW = w / 3, colIdx = sceneEval.bestSlot === "left" ? 0 : sceneEval.bestSlot === "right" ? 2 : 1;
-        const footY = h * sceneEval.footRatio;
-        ctx.save();
-        ctx.strokeStyle = angleLocked ? "#b7f36b" : "#ffd60a"; ctx.lineWidth = 2.5;
-        ctx.strokeRect(colIdx * colW + 4, h * 0.14, colW - 8, Math.max(80, footY - h * 0.14));
-        ctx.beginPath(); ctx.moveTo(colIdx * colW + 10, footY); ctx.lineTo((colIdx + 1) * colW - 10, footY); ctx.stroke();
-        ctx.restore();
-      }
-    }
-
-    function updateCoachUI(allGood, now) {
-      coachOverlay.classList.add("visible");
-      coachOverlay.classList.toggle("good", allGood);
-      captureBtn.classList.toggle("ready", allGood);
-      coachBadge.textContent = angleLocked ? "PHA 2 • NEO 80+" : `PHA 1 • ${sceneEval.guideKind === "tilt" ? "CÚI·NGHIÊNG" : "DỊCH KHUNG"}`;
-      coachMeta.textContent = `${sceneEval.score}/100 • ${PRESET_LABELS[sceneEval.preset]}`;
-      if (sceneEval.mainMsg !== displayedMsg && now - lastMsgChange > 200) { displayedMsg = sceneEval.mainMsg; lastMsgChange = now; coachMessage.textContent = displayedMsg; }
-      renderPoseLines();
-    }
-
-    function startLoop() {
-      if (animationId) cancelAnimationFrame(animationId);
-      let latestPoints = null;
-      const tick = () => {
-        if (!cameraStream || video.readyState < 2) { animationId = requestAnimationFrame(tick); return; }
-        const now = performance.now();
-        if (poseReady && poseLandmarker && angleLocked && now - lastPoseTime >= 120 && video.currentTime !== lastVideoTime) {
-          lastPoseTime = now; lastVideoTime = video.currentTime;
-          latestPoints = poseLandmarker.detectForVideo(video, now).landmarks?.[0] || null;
-        }
-        if (now - lastSceneTime >= 110) { lastSceneTime = now; evaluateSceneRealtime(latestPoints, now); }
-        drawOverlay();
-        updateArrowsFastEMA(sceneEval.rawArrows, now);
-        const allGood = !sceneEval.severeError && sceneEval.lightOk && sensor.levelOk && (angleLocked ? sceneEval.personAligned : sceneEval.score >= AUTO_LOCK_SCORE);
-        updateCoachUI(allGood, now);
-        handleAutoShutter(allGood, now);
-        animationId = requestAnimationFrame(tick);
-      };
-      animationId = requestAnimationFrame(tick);
-    }
-
-    function handleAutoShutter(allGood, now) {
-      if (!autoShutter || previewModal.classList.contains("open") || now < interactPauseUntil) { cancelCountdown(); goodSince = null; return; }
-      if (allGood) { if (!goodSince) goodSince = now; if (!isCountingDown && now - goodSince >= 1500) startCountdown(); }
-      else { goodSince = null; cancelCountdown(); }
-    }
-
-    function startCountdown() {
-      isCountingDown = true; edgeArrows.classList.remove("visible");
-      let c = 3; countdownOverlay.textContent = c; countdownOverlay.classList.add("visible");
-      countdownTimer = setInterval(() => { c--; if (c > 0) countdownOverlay.textContent = c; else { cancelCountdown(); capturePhoto(); } }, 900);
-    }
-
-    function cancelCountdown() { if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; } isCountingDown = false; countdownOverlay.classList.remove("visible"); }
-
     async function startCamera() {
       if (!navigator.mediaDevices?.getUserMedia) { updateCameraStatus("HTTPS", "error"); return; }
       try {
@@ -736,14 +855,14 @@
         applyVisualTransforms();
         await video.play();
         video.style.display = "block"; cameraPlaceholder.style.display = "none";
-        leveler.classList.add("visible"); lockBtn.classList.remove("standby");
+        leveler.classList.add("visible");
         [captureBtn, switchBtn, stopBtn, autoBtn].forEach(b => b.disabled = false);
         resizeCanvas(); await loadPoseAI(); startLoop();
       } catch { updateCameraStatus("Lỗi", "error"); startBtn.disabled = false; }
     }
 
     function stopCamera() {
-      cancelCountdown(); unlockFrame(); lockBtn.classList.add("standby"); evDrawer.classList.remove("open"); edgeArrows.classList.remove("visible");
+      cancelCountdown(); resetAnchors(); evDrawer.classList.remove("open"); edgeArrows.classList.remove("visible");
       if (animationId) { cancelAnimationFrame(animationId); animationId = null; }
       if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; }
       videoTrack = null; video.srcObject = null; video.style.display = "none";
@@ -791,6 +910,20 @@
       const a = document.createElement("a"); a.href = currentPhoto; a.download = `FRAME-AI-${Date.now()}.jpg`; document.body.appendChild(a); a.click(); a.remove();
     }
 
+    // Tap anchor box to select
+    canvas.style.pointerEvents = "auto";
+    canvas.addEventListener("click", (e) => {
+      const r = canvas.getBoundingClientRect();
+      const x = e.clientX - r.left, y = e.clientY - r.top;
+      const hit = hitBoxes.find(b => x >= b.x - 16 && x <= b.x + b.w + 16 && y >= b.y - 24 && y <= b.y + b.h + 16);
+      if (hit) {
+        selectedAnchorId = hit.id;
+        const a = anchors.find(item => item.id === hit.id);
+        if (a && selectedMode === "auto") presetChip.textContent = PRESET_LABELS[a.preset];
+      }
+    });
+
+    // Pinch-to-zoom
     let pinchStartDist = 0, pinchStartZoom = 1;
     cameraView.addEventListener("touchstart", (e) => {
       if (e.touches.length === 2) { pinchStartDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); pinchStartZoom = zoomLevel; }
@@ -810,17 +943,14 @@
 
     zoomBtns.forEach(btn => btn.addEventListener("click", () => setZoom(btn.dataset.zoom)));
     gridBtn.addEventListener("click", () => { showGrid = !showGrid; gridBtn.classList.toggle("active", showGrid); });
-    lockBtn.addEventListener("click", async () => {
-      if (!cameraStream) { await startCamera(); if (!cameraStream) return; }
-      if (angleLocked) unlockFrame();
-      else applyLockFrame({ bestSlot: sceneEval.bestSlot, preset: sceneEval.preset, footRatio: sceneEval.footRatio, score: sceneEval.score }, false);
-    });
+    rescanBtn.addEventListener("click", resetAnchors);
     aiOptBtn.addEventListener("click", runAiAutoTune);
-    changePoseBtn.addEventListener("click", cyclePose);
+    changePoseBtn.addEventListener("click", () => { poseIndex++; renderPoseLines(); });
     autoBtn.addEventListener("click", () => { autoShutter = !autoShutter; autoBtn.classList.toggle("active", autoShutter); if (!autoShutter) cancelCountdown(); });
     modeBtns.forEach(btn => btn.addEventListener("click", () => {
       modeBtns.forEach(b => b.classList.remove("active")); btn.classList.add("active"); selectedMode = btn.dataset.mode;
-      if (angleLocked && lockedAnchor && selectedMode !== "auto") { lockedAnchor.preset = selectedMode; lockedAnchor.footRatio = selectedMode === "fullbody" ? 0.92 : selectedMode === "portrait" ? 0.74 : 0.86; }
+      const sel = anchors.find(a => a.id === selectedAnchorId);
+      if (sel && selectedMode !== "auto") { sel.preset = selectedMode; sel.footRatio = selectedMode === "fullbody" ? 0.90 : selectedMode === "portrait" ? 0.74 : 0.84; }
     }));
 
     startBtn.addEventListener("click", startCamera); stopBtn.addEventListener("click", stopCamera); switchBtn.addEventListener("click", switchCamera);
