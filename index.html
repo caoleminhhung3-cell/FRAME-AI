@@ -10,13 +10,13 @@ html,body{height:100%;background:#000;color:#fff;font-family:system-ui,sans-seri
 body{display:flex;flex-direction:column;height:100dvh}
 #view{position:relative;flex:1;overflow:hidden}
 video,canvas.ov,#ghost,#result{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#ghost{opacity:.32;display:none;pointer-events:none}
+#ghost{opacity:.28;display:none;pointer-events:none}
 #result{object-fit:contain;background:#000;display:none}
 #msg{position:absolute;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;padding:10px 14px;border-radius:14px;background:#000c;font-weight:700;text-align:center;z-index:4}
 #msg.ok{background:#b7f36b;color:#000}
-#msg::after{content:" · MANNEQUIN v2.1";font-size:10px;opacity:.75;font-weight:600}
+#msg::after{content:" · SCENE v3.0";font-size:10px;opacity:.75;font-weight:600}
 #cands{position:absolute;bottom:8px;left:8px;right:8px;display:flex;gap:8px;justify-content:center;z-index:4}
-#cands button{width:31%;padding:0;overflow:hidden;background:#111;color:#fff;border:2px solid #ffd60a;border-radius:12px;font-size:11px;line-height:1.3}
+#cands button{width:31%;padding:0;overflow:hidden;background:#111;color:#fff;border:2px solid #ffd60a;border-radius:12px;font-size:10.5px;line-height:1.28}
 #cands img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
 #callouts{position:absolute;inset:0;pointer-events:none;z-index:3}
 .callout{position:absolute;transform:translate(-50%,-50%);max-width:136px;padding:5px 8px;border-radius:10px;background:rgba(12,14,12,.88);border:1.5px solid rgba(216,255,102,.65);font-size:10.5px;line-height:1.25;box-shadow:0 4px 14px rgba(0,0,0,.6)}
@@ -39,7 +39,7 @@ select{background:#2c2c2e;color:#fff;border:0;border-radius:14px;padding:0 8px;f
   <canvas class="ov" id="ov"></canvas>
   <div id="callouts" hidden></div>
   <img id="result" alt="Ảnh vừa chụp">
-  <div id="msg">Đứng tại chỗ định chụp, rồi bấm Bắt đầu.</div>
+  <div id="msg">Chĩa máy vào góc đẹp (bàn, hoa, tranh...), rồi bấm Quét góc.</div>
   <div id="hd" hidden></div>
   <div id="cands"></div>
 </div>
@@ -57,9 +57,10 @@ const small = document.createElement("canvas"); small.width = 72; small.height =
 const sg = small.getContext("2d", { willReadFrequently: true });
 let phase = "idle", pose = null, detector = null, photo = null;
 let dir = null, lastDir = null, speed = 0;      // hướng ống kính (độ)
-let cands = [], target = null, lastTick = 0, swept = new Set(), aligned = 0;
+let samples = [], cands = [], target = null, lastTick = 0, aligned = 0;
 let poseCursor = 0, activePose = null, lastLight = "any";
 let showFigure = true, poseGuideEnabled = true;
+let navHint = { dx: 0, dy: 0, dist: "ok", text: "" };
 
 const FRAMING_LABEL = {
   "1/3": "1/3",
@@ -70,8 +71,12 @@ const FRAMING_LABEL = {
   "hau-canh": "Hậu cảnh"
 };
 const PART_LABEL = { full: "Toàn thân", thigh: "Đùi+", half: "Bán thân", close: "Cận" };
+const OBJ_VI = {
+  chair: "Ghế", couch: "Sofa", dining_table: "Bàn", table: "Bàn",
+  potted_plant: "Chậu cây", vase: "Bình hoa", tv: "Tranh/Màn", book: "Đồ decor",
+  cup: "Ly/Cốc", bottle: "Chai/Lọ", bench: "Ghế dài", person: "Người"
+};
 
-// Rig chuẩn hoá [0..1] cho ma-nơ-canh phác thảo có khớp tròn
 const RIGS = {
   cross_legs: {
     badge: "Bắt chéo", headYaw: .15, back: false, pinHands: ["r"], kickLeg: null,
@@ -145,12 +150,12 @@ const POSES_REF = [
 ];
 
 const ST = [
- { n:"Đi dạo tự nhiên", framing:"1/3", part:"thigh", x:null, nose:.24, ref:.86, tip:"Máy ngang đùi/hông. Mẫu bước chậm, ngoái lại cười.", fit:f=>.4+.3*f.depth+.3*f.green },
- { n:"Kéo chân dài", framing:"chinh-dien", part:"full", x:.5, nose:.22, ref:.94, tip:"Hạ máy ngang gối, giữ thẳng đứng. Đưa một chân lên trước.", fit:f=>.4+.4*f.sky+.2*f.plain },
- { n:"Tối giản", framing:"hau-canh", part:"full", x:null, nose:.42, ref:.90, tip:"Chừa nhiều khoảng trống. Mẫu nhìn xa, tay thả lỏng.", fit:f=>.2+.6*f.plain+.3*f.sky },
- { n:"Khung trong khung", framing:"tien-canh", part:"full", x:.5, nose:.24, ref:.88, tip:"Mẫu đứng giữa cửa, vòm hoặc tán lá, tựa nhẹ.", fit:f=>.15+.85*f.frame },
- { n:"Điện ảnh", framing:"chan-dung", part:"half", x:null, nose:.22, ref:.84, tip:"Để sáng chiếu một bên mặt. Mẫu không nhìn ống kính.", fit:f=>.25+.45*f.warm+.4*f.side },
- { n:"Cận cảnh mộng mơ", framing:"can", part:"close", x:.5, nose:.32, ref:.74, tip:"Đưa lá hoa sát mép ống kính. Mẫu chạm tay lên tóc.", fit:f=>.2+.5*f.green+.3*f.color }
+ { n:"Đi dạo tự nhiên", framing:"1/3", part:"thigh", x:null, nose:.24, ref:.86, tip:"Lấy từ đùi lên, mẫu nghiêng nhẹ vào cụm cảnh.", fit:f=>.35+.3*f.depth+.35*f.green },
+ { n:"Kéo chân dài", framing:"chinh-dien", part:"full", x:.5, nose:.22, ref:.94, tip:"Lùi ra, hạ máy thấp, giữ thẳng đứng.", fit:f=>.35+.4*f.sky+.25*f.plain },
+ { n:"Tối giản", framing:"hau-canh", part:"full", x:null, nose:.42, ref:.90, tip:"Chừa khoảng trống rộng, mẫu nhìn xa.", fit:f=>.2+.55*f.plain+.25*f.sky },
+ { n:"Khung trong khung", framing:"tien-canh", part:"full", x:.5, nose:.24, ref:.88, tip:"Dùng bàn/cửa/cây làm tiền cảnh, mẫu tựa nhẹ.", fit:f=>.15+.85*f.frame },
+ { n:"Điện ảnh", framing:"chan-dung", part:"half", x:null, nose:.22, ref:.84, tip:"Sáng xiên 1 bên mặt, cắt ngang hông.", fit:f=>.25+.4*f.warm+.35*f.side },
+ { n:"Cận cảnh mộng mơ", framing:"can", part:"close", x:.5, nose:.32, ref:.74, tip:"Đưa hoa/lá sát mép, mẫu chạm tay lên tóc.", fit:f=>.2+.45*f.green+.35*f.color }
 ];
 const PARTS = { full:[27,28], thigh:[25,26], half:[23,24], close:[11,12] };
 ST.forEach((t, i) => $("style").add(new Option(t.n, i)));
@@ -193,7 +198,7 @@ function getCalloutItems(p, part, spot, topY, bottomY, w, h) {
 }
 function renderCallouts(rig, part, spot, topY, bottomY) {
   const box = $("callouts");
-  if (!target || !poseGuideEnabled || (phase !== "align" && phase !== "model")) {
+  if (!target || !poseGuideEnabled || phase !== "model") {
     box.hidden = true; box.innerHTML = ""; return;
   }
   const p = activePose || pickPose(ST[target.id], target.spot, lastLight, poseCursor);
@@ -209,11 +214,12 @@ function renderGuide() {
   const st = ST[target.id], p = activePose || pickPose(st, target.spot, lastLight, poseCursor);
   activePose = p;
   const typeText = shotTypeName(st, target.spot);
-  const standText = poseGuideEnabled
-    ? `${phase === "align" ? "Khớp góc rồi đứng" : "Vị trí"} ${spotLabel(target.spot).toLowerCase()} · ${p.stand}`
-    : `Đã tắt chỉ tạo dáng · ${spotLabel(target.spot).toLowerCase()} · ${p.stand}`;
+  const anchorText = target.anchor ? ` · Mốc: ${target.anchor.label}` : "";
+  const extraText = phase === "align"
+    ? (navHint.text || "Di chuyển & xoay máy theo mũi tên khớp khung mốc.")
+    : (poseGuideEnabled ? `${spotLabel(target.spot).toLowerCase()} · ${p.stand}` : "Đã tắt chỉ tạo dáng · chụp tự do.");
   $("hd").hidden = false;
-  $("hd").innerHTML = `<span class="tag">${typeText}</span><span class="pose-title">${poseGuideEnabled ? p.title : "Chụp tự do"}</span> · ${standText}`;
+  $("hd").innerHTML = `<span class="tag">${typeText}</span><span class="pose-title">${phase === "model" && poseGuideEnabled ? p.title : "Góc đề xuất"}</span>${anchorText} · ${extraText}`;
 }
 function syncGuideBtns() {
   const gBtn = $("guideBtn"), fBtn = $("silBtn");
@@ -257,7 +263,7 @@ async function loadAI() {
       baseOptions: { modelAssetPath: m + "object_detector/efficientdet_lite0/float16/1/efficientdet_lite0.tflite" } });
     pose = await v.PoseLandmarker.createFromOptions(files, {
       baseOptions: { modelAssetPath: m + "pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task" } });
-  } catch { say("Không tải được AI. Vẫn chấm được sáng và bố cục."); }
+  } catch { say("Không tải được AI. Vẫn quét được ánh sáng & bố cục."); }
 }
 
 async function start() {
@@ -289,11 +295,26 @@ function grab(width) {
 }
 
 function scan() {
-  phase = "scan"; cands = []; target = null; activePose = null; poseCursor = 0; swept.clear();
+  phase = "scan"; samples = []; cands = []; target = null; activePose = null; poseCursor = 0;
+  navHint = { dx: 0, dy: 0, dist: "ok", text: "" };
   $("hd").hidden = true; $("callouts").hidden = true; $("style").disabled = false;
   $("cands").innerHTML = ""; ghost.style.display = $("result").style.display = "none";
-  buttons("Xem góc đẹp");
-  say("Lia máy thật chậm quanh bạn.");
+  buttons("Đề xuất góc");
+  say("Quét nhẹ quanh góc đẹp (bàn, hoa, tranh, sáng)...");
+}
+
+function pickAnchor(found) {
+  const nonPerson = found.filter(d => d.categories[0].categoryName !== "person");
+  if (!nonPerson.length) return null;
+  nonPerson.sort((a, b) => (b.boundingBox.width * b.boundingBox.height) - (a.boundingBox.width * a.boundingBox.height));
+  const d = nonPerson[0], b = d.boundingBox, name = d.categories[0].categoryName;
+  return {
+    label: OBJ_VI[name] || name,
+    cx: (b.originX + b.width / 2) / 320,
+    cy: (b.originY + b.height / 2) / 320,
+    w: b.width / 320,
+    h: b.height / 320
+  };
 }
 
 function rate() {
@@ -321,56 +342,62 @@ function rate() {
   };
   const all = area(0, 71, 0, 95), upper = area(0, 71, 0, 32), left = area(0, 36, 0, 95), right = area(36, 71, 0, 95);
   const spots = [1 / 3, .5, 2 / 3].map(x => ({ x, ...area(Math.round(x * W) - 11, Math.round(x * W) + 11, 26, 84) }));
-  let hy = 0, hv = 0;
-  for (let y = 15; y < 80; y++) {
-    let d = 0; for (let x = 0; x < W; x++) d += L[(y + 1) * W + x] - L[(y - 1) * W + x];
-    if (Math.abs(d) / W > hv) { hv = Math.abs(d) / W; hy = y / H; }
-  }
-  const horizon = hv < 18 ? 0 : (Math.abs(hy - .33) < .06 || Math.abs(hy - .67) < .06) ? 6 : Math.abs(hy - .5) < .05 ? -6 : 0;
   const center = area(18, 54, 20, 76), sides = (area(0, 9, 0, 95).light + area(62, 71, 0, 95).light) / 2;
-  const f = { plain: Math.max(0, 1 - all.edge / 25), depth: Math.min(1, Math.max(0, all.edge - upper.edge) / 10),
-    green: Math.min(1, all.green * 2.5), sky: Math.min(1, upper.sky * 1.5), warm: Math.min(1, all.warm * 2),
-    side: Math.min(1, Math.abs(left.light - right.light) / 50), color: Math.min(1, color / 70),
-    frame: Math.min(1, Math.max(0, center.light - sides - 15) / 60) };
+  const f = {
+    plain: Math.max(0, 1 - all.edge / 30),
+    depth: Math.min(1, Math.max(0, all.edge - upper.edge) / 10),
+    green: Math.min(1, all.green * 2.5),
+    sky: Math.min(1, upper.sky * 1.5),
+    warm: Math.min(1, all.warm * 2),
+    side: Math.min(1, Math.abs(left.light - right.light) / 50),
+    color: Math.min(1, color / 70),
+    frame: Math.min(1, Math.max(0, center.light - sides - 12) / 60)
+  };
   const found = detector?.detect(grab(320)).detections || [];
-  const base = 70 - Math.abs(mean - 130) * .3 - clip * 90 - Math.max(0, Math.abs(dir?.roll || 0) - 3) * 1.5 + horizon;
-  const lightTag = (top - mean > 35) ? "back" : (f.side > .45) ? "side" : (mean > 115 && mean < 190 && all.edge < 16) ? "soft" : "any";
-  return { f, base, spots, found, top, lightTag };
+  const anchor = pickAnchor(found);
+  const base = 72 - Math.abs(mean - 130) * .25 - clip * 80 - Math.max(0, Math.abs(dir?.roll || 0) - 4) * 1.2;
+  const lightTag = (top - mean > 35) ? "back" : (f.side > .45) ? "side" : (mean > 115 && mean < 190 && all.edge < 18) ? "soft" : "any";
+  return { f, base, spots, found, top, lightTag, anchor };
 }
 
 function judge(r, id) {
   const t = ST[id];
-  const spot = r.spots.filter(o => t.x ? o.x === .5 : o.x !== .5).sort((a, b) => (a.edge - a.light * .08) - (b.edge - b.light * .08))[0];
+  const spotObj = r.spots.filter(o => t.x ? o.x === .5 : o.x !== .5).sort((a, b) => (a.edge - a.light * .08) - (b.edge - b.light * .08))[0];
   const bad = r.found.filter(d => {
     const b = d.boundingBox, cx = (b.originX + b.width / 2) / 320;
-    return d.categories[0].categoryName === "person" || Math.abs(cx - spot.x) < .2;
+    return d.categories[0].categoryName === "person" && Math.abs(cx - spotObj.x) < .18;
   }).length;
-  const back = Math.max(0, r.top - spot.light - 40);
-  const score = r.base + t.fit(r.f) * 30 - Math.max(0, spot.edge - 12) - bad * 10 - back * .3;
-  const why = bad ? "Có vật chen" : back ? "Ngược sáng" : spot.edge < 14 ? "Nền thoáng" : "Hợp cảnh";
-  return { id, spot: spot.x, lightTag: r.lightTag, why, score: Math.round(Math.max(0, Math.min(100, score))) };
+  const back = Math.max(0, r.top - spotObj.light - 45);
+  const anchorBonus = r.anchor ? 8 : 0;
+  const score = r.base + t.fit(r.f) * 28 + anchorBonus - bad * 10 - back * .25;
+  const why = r.anchor ? `Mốc ${r.anchor.label}` : back ? "Ngược sáng" : spotObj.edge < 16 ? "Nền thoáng" : "Hợp cụm";
+  return { id, spot: spotObj.x, lightTag: r.lightTag, why, anchor: r.anchor, score: Math.round(Math.max(0, Math.min(100, score))) };
 }
 
 function collect() {
-  if (speed > 25) return say("Lia chậm lại để ảnh không nhoè.");
+  if (speed > 28) return say("Lia chậm lại để gom đủ thông tin góc.");
   const r = rate(), pick = $("style").value;
-  if (dir) swept.add(Math.round(dir.yaw / 20));
   let img;
-  for (const id of pick === "auto" ? ST.keys() : [+pick]) {
-    const c = judge(r, id), old = cands.findIndex(o => o.id === id);
-    if (old >= 0 && cands[old].score >= c.score) continue;
+  const ids = pick === "auto" ? [...ST.keys()] : [+pick];
+  for (const id of ids) {
+    const c = judge(r, id);
     img ||= grab(480).toDataURL("image/jpeg", .75);
-    const item = { ...c, img, dir: dir && { ...dir } };
-    if (old >= 0) cands[old] = item; else cands.push(item);
+    samples.push({ ...c, img, dir: dir && { ...dir } });
   }
-  cands.sort((a, b) => b.score - a.score);
+  const bestById = new Map();
+  for (const s of samples) {
+    const prev = bestById.get(s.id);
+    if (!prev || s.score > prev.score) bestById.set(s.id, s);
+  }
+  cands = [...bestById.values()].sort((a, b) => b.score - a.score);
   const top = cands[0];
-  say(`Quét ${Math.min(360, swept.size * 20)}° · Hợp nhất: ${shotTypeName(ST[top.id], top.spot)}`);
+  const m = top.anchor ? ` · Mốc: ${top.anchor.label}` : "";
+  say(`Đã gom ${samples.length} mẫu cụm · Đề xuất: ${shotTypeName(ST[top.id], top.spot)}${m}`);
 }
 
 function showChoices() {
-  if (!cands.length) return say("Chưa có khung nào, lia thêm chút.");
-  phase = "choose"; buttons("Quét lại"); say("Chọn góc đẹp (đã báo kiểu chụp).");
+  if (!cands.length) return say("Chưa có mẫu góc, giữ máy 1–2 giây quanh góc.");
+  phase = "choose"; buttons("Quét lại"); say("Chọn 1 phương án — app sẽ vẽ mũi tên & khung mốc dẫn đường.");
   $("cands").innerHTML = "";
   cands.slice(0, 3).forEach((c, i) => {
     const st = ST[c.id], p = pickPose(st, c.spot, c.lightTag || "any", 0);
@@ -380,33 +407,54 @@ function showChoices() {
       target = c; lastLight = c.lightTag || "any"; poseCursor = 0; activePose = pickPose(st, c.spot, lastLight, 0);
       phase = "align"; aligned = 0; $("style").disabled = true; $("cands").innerHTML = "";
       ghost.src = c.img; ghost.style.display = "block";
-      buttons("Đã khớp góc", "Quét lại", true);
+      buttons("Vào tạo dáng", "Quét lại", true);
       renderGuide();
-      say(`Kiểu: ${shotTypeName(st, c.spot)} — đưa máy khớp ảnh mờ.`);
+      say(`Dẫn góc: ${shotTypeName(st, c.spot)} — đi & xoay theo mũi tên.`);
     };
     $("cands").append(b);
   });
 }
 
-function align(now) {
-  if (!dir || !target.dir) return say("Đưa máy cho cảnh khớp ảnh mờ rồi bấm Đã khớp góc.");
-  const y = diff(target.dir.yaw, dir.yaw), p = target.dir.pitch - dir.pitch;
-  if (Math.abs(y) > 5) say(`${y > 0 ? "Xoay phải →" : "← Xoay trái"} ${Math.round(Math.abs(y))}°`);
-  else if (Math.abs(p) > 5) say(p > 0 ? "↑ Ngửa máy lên" : "↓ Cúi máy xuống");
-  else if (Math.abs(dir.roll) > 4) say("Giữ máy thẳng.");
-  else { say("Khớp rồi, giữ yên.", true); aligned ||= now; if (now - aligned > 800) toModel(); return; }
-  aligned = 0;
+function updateAnchorNav() {
+  if (!target.anchor || !detector) { navHint = { dx: 0, dy: 0, dist: "ok", text: "" }; return; }
+  const found = detector.detect(grab(320)).detections || [];
+  const match = found.find(d => d.categories[0].categoryName !== "person");
+  if (!match) { navHint = { dx: 0, dy: 0, dist: "search", text: `Tìm lại mốc ${target.anchor.label}` }; return; }
+  const b = match.boundingBox, cx = (b.originX + b.width / 2) / 320, cy = (b.originY + b.height / 2) / 320;
+  const area = b.width * b.height, prevArea = target.anchor.w * target.anchor.h || area;
+  const ratio = area / prevArea;
+  const dx = target.anchor.cx - cx, dy = target.anchor.cy - cy;
+  let dist = "ok", text = "Cự ly mốc ổn";
+  if (ratio > 1.38) { dist = "back"; text = "Lùi lại ~1 bước"; }
+  else if (ratio < 0.68) { dist = "fwd"; text = "Tiến tới ~1 bước"; }
+  navHint = { dx, dy, dist, text, liveBox: { cx, cy, w: b.width / 320, h: b.height / 320, label: target.anchor.label } };
 }
+
+function align(now) {
+  updateAnchorNav();
+  if (dir && target.dir) {
+    const y = diff(target.dir.yaw, dir.yaw), p = target.dir.pitch - dir.pitch;
+    if (Math.abs(y) > 6) { navHint.text = `${y > 0 ? "Xoay phải →" : "← Xoay trái"} ${Math.round(Math.abs(y))}°`; say(navHint.text); aligned = 0; renderGuide(); return; }
+    if (Math.abs(p) > 6) { navHint.text = p > 0 ? "↑ Ngửa máy lên" : "↓ Úp máy xuống"; say(navHint.text); aligned = 0; renderGuide(); return; }
+    if (Math.abs(dir.roll) > 5) { navHint.text = "Cân bằng máy ngang"; say(navHint.text); aligned = 0; renderGuide(); return; }
+  }
+  if (navHint.dist === "back" || navHint.dist === "fwd") { say(navHint.text); aligned = 0; renderGuide(); return; }
+  say("Khớp góc & mốc rồi, giữ yên…", true);
+  aligned ||= now;
+  if (now - aligned > 700) toModel();
+  renderGuide();
+}
+
 function toModel() {
   phase = "model"; ghost.style.display = "none";
   buttons("Chụp", "Chỉnh lại góc", true);
   renderGuide();
-  say(poseGuideEnabled ? `Kiểu ${shotTypeName(ST[target.id], target.spot)}: tạo dáng theo mẫu.` : "Đã tắt chỉ tạo dáng — căn và chụp.");
+  say(poseGuideEnabled ? `Tạo dáng: ${shotTypeName(ST[target.id], target.spot)}.` : "Đã tắt chỉ tạo dáng — căn và chụp.");
 }
 
 function guideModel() {
-  const moved = dir && target.dir && (Math.abs(diff(target.dir.yaw, dir.yaw)) > 9 || Math.abs(target.dir.pitch - dir.pitch) > 9);
-  if (moved) return say("Máy lệch khỏi góc đã chọn.");
+  const moved = dir && target.dir && (Math.abs(diff(target.dir.yaw, dir.yaw)) > 11 || Math.abs(target.dir.pitch - dir.pitch) > 11);
+  if (moved) return say("Máy lệch góc — bấm Chỉnh lại góc để dẫn lại.");
   if (!poseGuideEnabled) return say("Chế độ chụp tự do — bấm Chụp khi sẵn sàng.");
   if (!pose) return say("Cho mẫu đứng khớp ma-nơ-canh rồi chụp.");
   const t = ST[target.id], ids = PARTS[t.part] || PARTS.full;
@@ -420,6 +468,44 @@ function guideModel() {
   else if (size > 1.18) say("Mẫu lùi ra một chút.");
   else if (Math.abs(y - t.ref) > .07) say(y < t.ref ? "Ngửa máy lên nhẹ để mẫu thấp xuống." : "Cúi máy nhẹ để mẫu cao lên.");
   else say("Đẹp rồi, chụp thôi!", true);
+}
+
+// Vẽ khung mốc vật thể + mũi tên chỉ dẫn di chuyển & góc máy
+function drawAnchorAndArrows(w, h) {
+  if (phase !== "align" || !target) return;
+  g.save();
+  const box = navHint.liveBox || target.anchor;
+  if (box) {
+    const bw = box.w * w, bh = box.h * h;
+    const bx = box.cx * w - bw / 2, by = box.cy * h - bh / 2;
+    g.strokeStyle = "#ffd60a"; g.lineWidth = 2.2; g.setLineDash([8, 6]);
+    g.strokeRect(bx, by, bw, bh);
+    g.setLineDash([]);
+    g.fillStyle = "#ffd60a"; g.fillRect(bx, by - 18, 92, 16);
+    g.fillStyle = "#000"; g.font = "800 10px system-ui,sans-serif"; g.textAlign = "left";
+    g.fillText(`MỐC: ${box.label}`, bx + 5, by - 6);
+  }
+  // Mũi tên hướng dẫn trung tâm
+  const cx = w * .5, cy = h * .46;
+  const yDiff = dir && target.dir ? diff(target.dir.yaw, dir.yaw) : 0;
+  const pDiff = dir && target.dir ? (target.dir.pitch - dir.pitch) : 0;
+  g.strokeStyle = "#b7f36b"; g.fillStyle = "#b7f36b"; g.lineWidth = 4;
+  if (Math.abs(yDiff) > 6) {
+    const s = yDiff > 0 ? 1 : -1;
+    g.beginPath(); g.moveTo(cx - s * 45, cy); g.lineTo(cx + s * 45, cy); g.stroke();
+    g.beginPath(); g.moveTo(cx + s * 62, cy); g.lineTo(cx + s * 36, cy - 16); g.lineTo(cx + s * 36, cy + 16); g.closePath(); g.fill();
+  } else if (Math.abs(pDiff) > 6) {
+    const s = pDiff > 0 ? -1 : 1;
+    g.beginPath(); g.moveTo(cx, cy - s * 45); g.lineTo(cx, cy + s * 45); g.stroke();
+    g.beginPath(); g.moveTo(cx, cy + s * 62); g.lineTo(cx - 16, cy + s * 36); g.lineTo(cx + 16, cy + s * 36); g.closePath(); g.fill();
+  } else if (navHint.dist === "back" || navHint.dist === "fwd") {
+    const label = navHint.dist === "back" ? "↓ LÙI LẠI" : "↑ TIẾN TỚI";
+    g.fillStyle = "rgba(0,0,0,.78)"; g.fillRect(cx - 56, cy - 22, 112, 34);
+    g.strokeStyle = "#ffd60a"; g.lineWidth = 2; g.strokeRect(cx - 56, cy - 22, 112, 34);
+    g.fillStyle = "#ffd60a"; g.font = "800 14px system-ui,sans-serif"; g.textAlign = "center";
+    g.fillText(label, cx, cy);
+  }
+  g.restore();
 }
 
 // Vẽ ma-nơ-canh phác thảo có khớp tròn + clip theo preset (full / thigh / half / close)
@@ -443,7 +529,7 @@ function drawMannequin(rig, part, spot, cx, topY, bottomY, ok) {
     const near = zNear(a) && zNear(b);
     const [x1, y1] = pt(a), [x2, y2] = pt(b);
     const ang = Math.atan2(y2 - y1, x2 - x1) + Math.PI / 2;
-    const alpha = phase === "model" ? (near ? .96 : .62) : (near ? .75 : .45);
+    const alpha = phase === "model" ? (near ? .96 : .62) : (near ? .65 : .38);
     g.save();
     g.globalAlpha = alpha;
     g.beginPath();
@@ -463,7 +549,7 @@ function drawMannequin(rig, part, spot, cx, topY, bottomY, ok) {
   const waistY = ny + (hy - ny) * .56;
   const waistX = nx + (hx - nx) * .56;
   g.save();
-  g.globalAlpha = phase === "model" ? .92 : .66;
+  g.globalAlpha = phase === "model" ? .92 : .58;
   g.beginPath();
   g.moveTo(nx - shW, ny + 4);
   g.quadraticCurveTo(waistX - shW * .66, waistY, hx - shW * .78, hy);
@@ -530,7 +616,6 @@ function drawMannequin(rig, part, spot, cx, topY, bottomY, ok) {
     g.strokeStyle = "#fff"; g.lineWidth = 2.4; g.stroke();
   }
 
-  // Dây nối từ các thẻ chú thích 5 trục tới đúng vùng cơ thể
   if (phase === "model") {
     const p = activePose || pickPose(ST[target.id], target.spot, lastLight, poseCursor);
     const items = getCalloutItems(p, part, spot, topY, bottomY, ov.clientWidth || 1, ov.clientHeight || 1);
@@ -541,7 +626,6 @@ function drawMannequin(rig, part, spot, cx, topY, bottomY, ok) {
     }
   }
   g.restore();
-  return pt;
 }
 
 function draw() {
@@ -549,6 +633,9 @@ function draw() {
   if (ov.width !== w || ov.height !== h) { ov.width = w; ov.height = h; }
   g.clearRect(0, 0, w, h);
   if (phase !== "align" && phase !== "model") { $("callouts").hidden = true; return; }
+
+  drawAnchorAndArrows(w, h);
+
   const t = ST[target.id], p = activePose || pickPose(t, target.spot, lastLight, poseCursor);
   const rig = RIGS[p.rig] || RIGS.cross_legs;
   const cx = target.spot * w, y0 = t.nose * h, y1 = t.ref * h;
@@ -652,7 +739,7 @@ extra("poseBtn", "Đổi dáng", () => {
 }).hidden = true;
 extra("guideBtn", "Chỉ dáng: Bật", () => {
   poseGuideEnabled = !poseGuideEnabled;
-  buttons(phase === "model" ? "Chụp" : "Đã khớp góc", phase === "model" ? "Chỉnh lại góc" : "Quét lại", true);
+  buttons(phase === "model" ? "Chụp" : "Vào tạo dáng", phase === "model" ? "Chỉnh lại góc" : "Quét lại", true);
   renderGuide();
 }).hidden = true;
 extra("silBtn", "Mẫu: Bật", () => {
@@ -675,7 +762,7 @@ $("native").onchange = async e => {
 $("b1").onclick = () => ({ idle: start, scan: showChoices, choose: scan, align: toModel, model: capture, result: save })[phase]();
 $("b2").onclick = () => {
   if (phase === "align") scan();
-  else if (phase === "model") { phase = "align"; aligned = 0; ghost.style.display = "block"; buttons("Đã khớp góc", "Quét lại", true); renderGuide(); }
+  else if (phase === "model") { phase = "align"; aligned = 0; ghost.style.display = "block"; buttons("Vào tạo dáng", "Quét lại", true); renderGuide(); }
   else if (phase === "result") {
     $("result").style.display = "none"; $("film").hidden = true; $("film").disabled = false; $("sys").hidden = false;
     if (cam.srcObject) { toModel(); } else location.reload();
