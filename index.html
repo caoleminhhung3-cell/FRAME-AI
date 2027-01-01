@@ -12,20 +12,22 @@ body{display:flex;flex-direction:column;height:100dvh}
 video,canvas.ov,#ghost,#result{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #ghost{opacity:.35;display:none;pointer-events:none}
 #result{object-fit:contain;background:#000;display:none}
-#msg{position:absolute;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;padding:10px 14px;border-radius:14px;background:#000b;font-weight:700;text-align:center;z-index:2}
+#msg{position:absolute;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;padding:10px 14px;border-radius:14px;background:#000b;font-weight:700;text-align:center;z-index:3}
 #msg.ok{background:#b7f36b;color:#000}
-#cands{position:absolute;bottom:8px;left:8px;right:8px;display:flex;gap:8px;justify-content:center;z-index:2}
+#cands{position:absolute;bottom:8px;left:8px;right:8px;display:flex;gap:8px;justify-content:center;z-index:3}
 #cands button{width:31%;padding:0;overflow:hidden;background:#111;color:#fff;border:2px solid #ffd60a;border-radius:12px;font-size:11px;line-height:1.3}
 #cands img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
-#bar{display:flex;gap:6px;padding:12px 10px max(14px,env(safe-area-inset-bottom));justify-content:center;flex-wrap:wrap}
-#bar button{flex:1 1 76px;min-height:50px;border:0;border-radius:14px;background:#2c2c2e;color:#fff;font-size:13px;font-weight:700;padding:0 6px}
+#callouts{position:absolute;inset:0;pointer-events:none;z-index:2}
+.callout{position:absolute;transform:translate(-50%,-50%);max-width:138px;padding:5px 8px;border-radius:10px;background:rgba(16,18,16,.78);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.22);font-size:10.5px;line-height:1.25;box-shadow:0 4px 12px rgba(0,0,0,.45)}
+.callout b{display:block;color:#ffd60a;font-size:10px;letter-spacing:.2px}
+#bar{display:flex;gap:6px;padding:10px 10px max(14px,env(safe-area-inset-bottom));justify-content:center;flex-wrap:wrap;z-index:3}
+#bar button{flex:1 1 74px;min-height:48px;border:0;border-radius:14px;background:#2c2c2e;color:#fff;font-size:12.5px;font-weight:700;padding:0 6px}
 #bar button.main{background:#ffd60a;color:#000}
 #bar button.on{background:#b7f36b;color:#000}
-select{background:#2c2c2e;color:#fff;border:0;border-radius:14px;padding:0 8px;font-size:13px;max-width:34%;min-height:50px}
-#hd{position:absolute;bottom:8px;left:10px;right:10px;text-align:left;font-size:12px;line-height:1.38;background:#000b;border:1px solid #fff2;border-radius:14px;padding:9px 12px;text-shadow:0 1px 3px #000;z-index:1}
-#hd .tag{display:inline-block;background:#ffd60a;color:#000;font-weight:800;font-size:11px;padding:2px 7px;border-radius:999px;margin-right:6px}
+select{background:#2c2c2e;color:#fff;border:0;border-radius:14px;padding:0 8px;font-size:13px;max-width:34%;min-height:48px}
+#hd{position:absolute;bottom:8px;left:10px;right:10px;text-align:left;font-size:11.5px;line-height:1.32;background:#000b;border:1px solid #fff2;border-radius:14px;padding:7px 11px;text-shadow:0 1px 3px #000;z-index:2}
+#hd .tag{display:inline-block;background:#ffd60a;color:#000;font-weight:800;font-size:10.5px;padding:2px 7px;border-radius:999px;margin-right:6px}
 #hd .pose-title{font-weight:800;color:#b7f36b}
-#hd .body-grid{margin-top:4px;color:#eee}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -34,6 +36,7 @@ select{background:#2c2c2e;color:#fff;border:0;border-radius:14px;padding:0 8px;f
   <video id="cam" playsinline muted></video>
   <img id="ghost" alt="">
   <canvas class="ov" id="ov"></canvas>
+  <div id="callouts" hidden></div>
   <img id="result" alt="Ảnh vừa chụp">
   <div id="msg">Đứng tại chỗ định chụp, rồi bấm Bắt đầu.</div>
   <div id="hd" hidden></div>
@@ -54,7 +57,8 @@ const sg = small.getContext("2d", { willReadFrequently: true });
 let phase = "idle", pose = null, detector = null, photo = null;
 let dir = null, lastDir = null, speed = 0;      // hướng ống kính (độ)
 let cands = [], target = null, lastTick = 0, swept = new Set(), aligned = 0;
-let poseCursor = 0, activePose = null, lastLight = "any", showStick = true;
+let poseCursor = 0, activePose = null, lastLight = "any";
+let showFigure = true, poseGuideEnabled = true;
 
 const FRAMING_LABEL = {
   "1/3": "1/3",
@@ -66,8 +70,7 @@ const FRAMING_LABEL = {
 };
 const PART_LABEL = { full: "Toàn thân", thigh: "Đùi+", half: "Bán thân", close: "Cận" };
 
-// Rig chuẩn hoá [0..1] kèm độ sâu tương đối (z: "near" | "far"), hướng đầu (headYaw: -1..1, back: bool),
-// điểm chạm tay (pinHands: ["l"|"r"]) và nhịp chân (kickLeg: "l"|"r"|null)
+// Rig chuẩn hoá [0..1] cho ma-nơ-canh phác thảo có khớp tròn
 const RIGS = {
   cross_legs: {
     badge: "Bắt chéo", headYaw: .15, back: false, pinHands: ["r"], kickLeg: null,
@@ -127,21 +130,20 @@ const RIGS = {
   }
 };
 
-// Bộ dáng rút gọn học từ các collage đã tải lên (thêm preset thigh: đùi trở lên)
+// Bộ dáng rút gọn học từ các collage đã tải lên
 const POSES_REF = [
-  { rig:"lean_post", framing:"tien-canh", part:"full", spots:["left","right","center"], light:["soft","any"], title:"Tựa cột / khung xanh", stand:"Đứng sát mép cột hoặc vòm cây.", body:{ head:"Nghiêng nhẹ về phía cột", eyes:"Nhìn thẳng hoặc lệch nhẹ", hands:"1 tay cầm túi nhỏ, tay kia buông", legs:"Chân bắt chéo hoặc trụ 1 bên", hips:"Dồn lực vào bên tựa" } },
-  { rig:"cross_legs", framing:"1/3", part:"thigh", spots:["left","right"], light:["any","soft"], title:"Bắt chéo chân · Đùi trở lên", stand:"Đứng cột 1/3, cắt ngang đùi.", body:{ head:"Nghiêng nhẹ 10°", eyes:"Cười nhẹ vào ống kính", hands:"Giữ quai túi bằng 1 tay", legs:"Bắt chéo nhẹ từ đùi xuống", hips:"Xoay nhẹ 15°" } },
-  { rig:"raise_arm", framing:"1/3", part:"thigh", spots:["left","right","center"], light:["any"], title:"Giơ 1 tay che nắng / vẫy", stand:"Đứng lệch 1/3, lấy từ đùi.", body:{ head:"Hơi hạ cằm", eyes:"Nhìn thẳng", hands:"1 tay chạm trán/mũ hoặc vẫy", legs:"Mở chân nhẹ ngoài vùng cắt", hips:"Mở nhẹ về phía máy" } },
-  { rig:"kick_leg", framing:"1/3", part:"full", spots:["left","right"], light:["any"], title:"Đá chân nhẹ tạo nhịp", stand:"Lệch 1/3, chừa khoảng trống bên cạnh.", body:{ head:"Nghiêng 12°", eyes:"Cười tươi", hands:"1 tay chạm tóc/nón, tay kia thả", legs:"Trụ 1 chân, đá nhẹ chân kia ra biên", hips:"Xoay theo chân trụ" } },
-  { rig:"sun_back", framing:"hau-canh", part:"full", spots:["left","right","center"], light:["back","soft"], title:"Dang tay đón nắng chiều", stand:"Đứng giữa lối đi thoáng hoặc đường cong.", body:{ head:"Ngoái nhẹ về máy", eyes:"Mỉm cười", hands:"Dang rộng 1–2 tay tự nhiên", legs:"Mở chân vừa phải", hips:"Giữ cân bằng" } },
-  { rig:"back_turn", framing:"1/3", part:"thigh", spots:["left","right"], light:["back","side"], title:"Quay lưng 3/4 ngoái đầu", stand:"Đứng dọc bờ kè, cắt ngang đùi.", body:{ head:"Quay đầu nhìn lại qua vai", eyes:"Nhìn ống kính", hands:"Buông hờ hoặc giữ dây đeo", legs:"Bước đi chầm chậm", hips:"Quay lưng 50–70%" } },
-  { rig:"lean_post", framing:"tien-canh", part:"half", spots:["left","right","center"], light:["soft","side"], title:"Nép hờ mép xe / cửa gỗ", stand:"Lấy từ ngang hông trở lên.", body:{ head:"Nghiêng đầu 12°", eyes:"Nhìn thẳng", hands:"1 tay tựa mép chắn, tay kia giữ đồ", legs:"Co/nhón nhẹ ngoài khung", hips:"Hơi nghiêng" } },
-  { rig:"cheek_pose", framing:"chan-dung", part:"half", spots:["center","left","right"], light:["soft","side"], title:"Chống cằm / chạm má candid", stand:"Tiến gần, lấy ngang ngực/hông lên.", body:{ head:"Nghiêng vào bàn tay", eyes:"Nhìn thẳng hoặc hơi lơ đãng", hands:"1 tay chạm má/cằm, tay kia hạ", legs:"Ngoài khung", hips:"Ổn định" } },
-  { rig:"sit_low", framing:"hau-canh", part:"full", spots:["center","left","right"], light:["soft","back"], title:"Ngồi bệt / ngồi xổm đường phố", stand:"Hạ thấp người trên vỉa hè hoặc bậc thềm.", body:{ head:"Hơi cúi hoặc ngước đón nắng", eyes:"Nhìn máy hoặc xa", hands:"Tì nhẹ gối hoặc ôm đồ uống", legs:"Co gối / ngồi xổm gọn", hips:"Hạ thấp sát nền" } },
-  { rig:"cheek_pose", framing:"can", part:"close", spots:["center","left","right"], light:["back","soft"], title:"Cận mặt chạm tóc / ngược sáng", stand:"Máy sát mặt, lấy vai + cổ.", body:{ head:"Nghiêng 10–15°", eyes:"Nhìn thẳng hoặc khép hờ", hands:"Chạm tóc mai / vành mũ", legs:"Ngoài khung", hips:"Giữ yên" } }
+  { rig:"lean_post", framing:"tien-canh", part:"full", spots:["left","right","center"], light:["soft","any"], title:"Tựa cột / khung xanh", stand:"Đứng sát mép cột hoặc vòm cây.", body:{ head:"Nghiêng nhẹ về cột", eyes:"Nhìn thẳng / lệch", hands:"1 tay giữ túi, 1 buông", legs:"Bắt chéo / trụ 1 bên", hips:"Dồn lực bên tựa" } },
+  { rig:"cross_legs", framing:"1/3", part:"thigh", spots:["left","right"], light:["any","soft"], title:"Bắt chéo chân · Đùi+", stand:"Đứng cột 1/3, cắt đùi.", body:{ head:"Nghiêng nhẹ 10°", eyes:"Cười nhẹ vào máy", hands:"Giữ quai túi 1 tay", legs:"Bắt chéo nhẹ từ đùi", hips:"Xoay nhẹ 15°" } },
+  { rig:"raise_arm", framing:"1/3", part:"thigh", spots:["left","right","center"], light:["any"], title:"Giơ tay che nắng / vẫy", stand:"Lệch 1/3, lấy từ đùi.", body:{ head:"Hơi hạ cằm", eyes:"Nhìn thẳng", hands:"Chạm trán/mũ hoặc vẫy", legs:"Mở nhẹ ngoài cắt", hips:"Mở nhẹ về máy" } },
+  { rig:"kick_leg", framing:"1/3", part:"full", spots:["left","right"], light:["any"], title:"Đá chân nhẹ tạo nhịp", stand:"Lệch 1/3, chừa khoảng.", body:{ head:"Nghiêng 12°", eyes:"Cười tươi", hands:"1 tay chạm tóc/nón", legs:"Trụ 1 chân, đá nhẹ", hips:"Xoay theo chân trụ" } },
+  { rig:"sun_back", framing:"hau-canh", part:"full", spots:["left","right","center"], light:["back","soft"], title:"Dang tay đón nắng", stand:"Giữa lối đi thoáng.", body:{ head:"Ngoái nhẹ về máy", eyes:"Mỉm cười", hands:"Dang rộng 1–2 tay", legs:"Mở vừa phải", hips:"Cân bằng" } },
+  { rig:"back_turn", framing:"1/3", part:"thigh", spots:["left","right"], light:["back","side"], title:"Quay lưng 3/4 ngoái lại", stand:"Dọc bờ kè, cắt đùi.", body:{ head:"Quay đầu qua vai", eyes:"Nhìn ống kính", hands:"Buông / giữ dây đeo", legs:"Bước chầm chậm", hips:"Quay lưng 50–70%" } },
+  { rig:"lean_post", framing:"tien-canh", part:"half", spots:["left","right","center"], light:["soft","side"], title:"Nép hờ mép xe / cửa", stand:"Lấy từ ngang hông lên.", body:{ head:"Nghiêng 12°", eyes:"Nhìn thẳng", hands:"1 tay tựa mép chắn", legs:"Ngoài khung", hips:"Hơi nghiêng" } },
+  { rig:"cheek_pose", framing:"chan-dung", part:"half", spots:["center","left","right"], light:["soft","side"], title:"Chạm má candid", stand:"Tiến gần, lấy hông lên.", body:{ head:"Nghiêng vào tay", eyes:"Nhìn thẳng / lơ đãng", hands:"1 tay chạm má/cằm", legs:"Ngoài khung", hips:"Ổn định" } },
+  { rig:"sit_low", framing:"hau-canh", part:"full", spots:["center","left","right"], light:["soft","back"], title:"Ngồi bệt / xổm phố", stand:"Hạ thấp trên nền/bậc.", body:{ head:"Cúi / ngước nắng", eyes:"Nhìn máy / xa", hands:"Tì gối / ôm đồ", legs:"Co gối / xổm gọn", hips:"Hạ thấp sát nền" } },
+  { rig:"cheek_pose", framing:"can", part:"close", spots:["center","left","right"], light:["back","soft"], title:"Cận mặt chạm tóc", stand:"Máy sát mặt, lấy vai.", body:{ head:"Nghiêng 10–15°", eyes:"Nhìn / khép hờ", hands:"Chạm tóc / vành mũ", legs:"Ngoài khung", hips:"Giữ yên" } }
 ];
 
-// x: null = app tự chọn trái/phải; nose, ref: vị trí mũi và mốc cắt trong khung
 const ST = [
  { n:"Đi dạo tự nhiên", framing:"1/3", part:"thigh", x:null, nose:.24, ref:.86, tip:"Máy ngang đùi/hông. Mẫu bước chậm, ngoái lại cười.", fit:f=>.4+.3*f.depth+.3*f.green },
  { n:"Kéo chân dài", framing:"chinh-dien", part:"full", x:.5, nose:.22, ref:.94, tip:"Hạ máy ngang gối, giữ thẳng đứng. Đưa một chân lên trước.", fit:f=>.4+.4*f.sky+.2*f.plain },
@@ -172,31 +174,62 @@ function pickPose(st, spot, light, step = 0) {
   if (!pool.length) pool = POSES_REF;
   return pool[step % pool.length];
 }
+function clampPct(v, min = 14, max = 86) { return Math.max(min, Math.min(max, v)); }
+function renderCallouts(rig, part, spot, topY, bottomY) {
+  const box = $("callouts");
+  if (!target || !poseGuideEnabled || (phase !== "align" && phase !== "model")) {
+    box.hidden = true; box.innerHTML = ""; return;
+  }
+  const p = activePose || pickPose(ST[target.id], target.spot, lastLight, poseCursor);
+  const w = ov.clientWidth || 1, h = ov.clientHeight || 1;
+  const cxPct = spot * 100, leftSide = spot > .52;
+  const xOuter = leftSide ? clampPct(cxPct - 27, 18, 72) : clampPct(cxPct + 27, 28, 82);
+  const yHead = clampPct((topY / h) * 100 + 4, 15, 38);
+  const yArm = clampPct(((topY + bottomY) * .5 / h) * 100 - 8, 28, 65);
+  const yHip = clampPct(((topY + bottomY) * .5 / h) * 100 + 12, 42, 76);
+  const yLeg = clampPct((bottomY / h) * 100 - 8, 56, 84);
+
+  const items = [
+    { k: "Đầu", v: p.body.head, x: leftSide ? clampPct(cxPct + 24, 24, 80) : clampPct(cxPct - 24, 20, 76), y: yHead },
+    { k: "Mắt", v: p.body.eyes, x: xOuter, y: clampPct(yHead + 13, 22, 52) },
+    { k: "Tay", v: p.body.hands, x: xOuter, y: yArm },
+    { k: "Hông", v: p.body.hips, x: leftSide ? clampPct(cxPct + 26, 26, 82) : clampPct(cxPct - 26, 18, 74), y: yHip }
+  ];
+  if (part === "full" || part === "thigh") {
+    items.push({ k: "Chân", v: p.body.legs, x: xOuter, y: yLeg });
+  }
+  box.hidden = false;
+  box.innerHTML = items.map(it =>
+    `<div class="callout" style="left:${it.x}%;top:${it.y}%"><b>${it.k}</b>${it.v}</div>`
+  ).join("");
+}
 function renderGuide() {
-  if (!target || (phase !== "align" && phase !== "model")) { $("hd").hidden = true; return; }
+  if (!target || (phase !== "align" && phase !== "model")) { $("hd").hidden = true; $("callouts").hidden = true; return; }
   const st = ST[target.id], p = activePose || pickPose(st, target.spot, lastLight, poseCursor);
   activePose = p;
   const typeText = shotTypeName(st, target.spot);
-  const standText = phase === "align"
-    ? `Khớp góc trước, rồi đứng ${spotLabel(target.spot).toLowerCase()} (${p.stand}).`
-    : `Vào vị trí: ${spotLabel(target.spot).toLowerCase()} · ${p.stand}`;
+  const standText = poseGuideEnabled
+    ? `${phase === "align" ? "Khớp góc rồi đứng" : "Vị trí"} ${spotLabel(target.spot).toLowerCase()} · ${p.stand}`
+    : `Đã tắt chỉ tạo dáng · ${spotLabel(target.spot).toLowerCase()} · ${p.stand}`;
   $("hd").hidden = false;
-  $("hd").innerHTML =
-    `<div><span class="tag">${typeText}</span><span class="pose-title">${p.title}</span></div>` +
-    `<div>${standText}</div>` +
-    `<div class="body-grid">Đầu: ${p.body.head} · Mắt: ${p.body.eyes} · Tay: ${p.body.hands} · Chân: ${p.body.legs} · Hông: ${p.body.hips}</div>`;
+  $("hd").innerHTML = `<span class="tag">${typeText}</span><span class="pose-title">${poseGuideEnabled ? p.title : "Chụp tự do"}</span> · ${standText}`;
 }
-function syncStickBtn() {
-  const b = $("silBtn");
-  if (!b) return;
-  b.classList.toggle("on", showStick);
-  b.textContent = showStick ? "Người que: Bật" : "Người que: Tắt";
+function syncGuideBtns() {
+  const gBtn = $("guideBtn"), fBtn = $("silBtn");
+  if (gBtn) { gBtn.classList.toggle("on", poseGuideEnabled); gBtn.textContent = poseGuideEnabled ? "Chỉ dáng: Bật" : "Chỉ dáng: Tắt"; }
+  if (fBtn) {
+    fBtn.disabled = !poseGuideEnabled;
+    fBtn.classList.toggle("on", poseGuideEnabled && showFigure);
+    fBtn.textContent = showFigure ? "Mẫu: Bật" : "Mẫu: Tắt";
+  }
 }
-function buttons(main, second, third) {
+function buttons(main, second, showPoseTools) {
   $("b1").textContent = main;
   $("b2").hidden = !second; $("b2").textContent = second || "";
-  if ($("poseBtn")) { $("poseBtn").hidden = !third; $("poseBtn").textContent = third || ""; }
-  if ($("silBtn")) { $("silBtn").hidden = !third; syncStickBtn(); }
+  if ($("poseBtn")) { $("poseBtn").hidden = !showPoseTools || !poseGuideEnabled; $("poseBtn").textContent = "Đổi dáng"; }
+  if ($("silBtn")) { $("silBtn").hidden = !showPoseTools; }
+  if ($("guideBtn")) { $("guideBtn").hidden = !showPoseTools; }
+  syncGuideBtns();
 }
 
 function onOrient(e) {
@@ -256,7 +289,7 @@ function grab(width) {
 
 function scan() {
   phase = "scan"; cands = []; target = null; activePose = null; poseCursor = 0; swept.clear();
-  $("hd").hidden = true; $("style").disabled = false;
+  $("hd").hidden = true; $("callouts").hidden = true; $("style").disabled = false;
   $("cands").innerHTML = ""; ghost.style.display = $("result").style.display = "none";
   buttons("Xem góc đẹp");
   say("Lia máy thật chậm quanh bạn.");
@@ -346,7 +379,7 @@ function showChoices() {
       target = c; lastLight = c.lightTag || "any"; poseCursor = 0; activePose = pickPose(st, c.spot, lastLight, 0);
       phase = "align"; aligned = 0; $("style").disabled = true; $("cands").innerHTML = "";
       ghost.src = c.img; ghost.style.display = "block";
-      buttons("Đã khớp góc", "Quét lại", "Đổi dáng");
+      buttons("Đã khớp góc", "Quét lại", true);
       renderGuide();
       say(`Kiểu: ${shotTypeName(st, c.spot)} — đưa máy khớp ảnh mờ.`);
     };
@@ -365,15 +398,16 @@ function align(now) {
 }
 function toModel() {
   phase = "model"; ghost.style.display = "none";
-  buttons("Chụp", "Chỉnh lại góc", "Đổi dáng");
+  buttons("Chụp", "Chỉnh lại góc", true);
   renderGuide();
-  say(`Kiểu ${shotTypeName(ST[target.id], target.spot)}: mẫu tạo hình theo người que.`);
+  say(poseGuideEnabled ? `Kiểu ${shotTypeName(ST[target.id], target.spot)}: tạo dáng theo mẫu.` : "Đã tắt chỉ tạo dáng — căn và chụp.");
 }
 
 function guideModel() {
   const moved = dir && target.dir && (Math.abs(diff(target.dir.yaw, dir.yaw)) > 9 || Math.abs(target.dir.pitch - dir.pitch) > 9);
   if (moved) return say("Máy lệch khỏi góc đã chọn.");
-  if (!pose) return say("Cho mẫu đứng khớp người que rồi chụp.");
+  if (!poseGuideEnabled) return say("Chế độ chụp tự do — bấm Chụp khi sẵn sàng.");
+  if (!pose) return say("Cho mẫu đứng khớp ma-nơ-canh rồi chụp.");
   const t = ST[target.id], ids = PARTS[t.part] || PARTS.full;
   const pts = pose.detect(grab(360)).landmarks?.[0];
   if (!pts) return say("Chưa thấy mẫu. Mời bước vào khung.");
@@ -387,94 +421,118 @@ function guideModel() {
   else say("Đẹp rồi, chụp thôi!", true);
 }
 
-function drawStickPose(rig, part, spot, cx, topY, bottomY, ok) {
-  const flip = spot < .42 ? -1 : 1; // Lật trái/phải để hướng nhìn mở vào giữa khung
-  const hBox = Math.max(90, bottomY - topY);
-  const wBox = part === "close" ? hBox * 1.15 : part === "half" ? hBox * 0.85 : hBox * 0.62;
+// Vẽ ma-nơ-canh phác thảo có khớp tròn + clip theo preset (full / thigh / half / close)
+function drawMannequin(rig, part, spot, cx, topY, bottomY, ok) {
+  const flip = spot < .42 ? -1 : 1;
+  const hBox = Math.max(100, bottomY - topY);
+  const wBox = part === "close" ? hBox * 1.12 : part === "half" ? hBox * 0.82 : hBox * 0.62;
   const pt = k => [cx + flip * (rig[k][0] - .5) * wBox, topY + rig[k][1] * hBox];
-  const color = ok ? "#b7f36b" : "#ffd60a";
+  const stroke = ok ? "#b7f36b" : "#dce89a";
+  const fillTone = ok ? "rgba(183,243,107,.20)" : "rgba(218,236,146,.22)";
   const zNear = k => (rig.z?.[k] || "near") === "near";
 
-  const drawBone = (a, b) => {
+  g.save();
+  g.beginPath();
+  g.rect(0, 0, ov.width, bottomY + 12);
+  g.clip();
+  g.lineCap = "round"; g.lineJoin = "round";
+
+  const drawLimb = (a, b, rA, rB) => {
     const near = zNear(a) && zNear(b);
-    g.save();
-    g.strokeStyle = color;
-    g.globalAlpha = phase === "model" ? (near ? .98 : .52) : (near ? .75 : .38);
-    g.lineWidth = phase === "model" ? (near ? 5.5 : 3) : (near ? 3.8 : 2.2);
-    g.setLineDash(near ? [] : [5, 5]);
     const [x1, y1] = pt(a), [x2, y2] = pt(b);
-    g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+    const ang = Math.atan2(y2 - y1, x2 - x1) + Math.PI / 2;
+    const alpha = phase === "model" ? (near ? .92 : .55) : (near ? .65 : .38);
+    g.save();
+    g.globalAlpha = alpha;
+    g.beginPath();
+    g.moveTo(x1 + Math.cos(ang) * rA, y1 + Math.sin(ang) * rA);
+    g.lineTo(x2 + Math.cos(ang) * rB, y2 + Math.sin(ang) * rB);
+    g.lineTo(x2 - Math.cos(ang) * rB, y2 - Math.sin(ang) * rB);
+    g.lineTo(x1 - Math.cos(ang) * rA, y1 - Math.sin(ang) * rA);
+    g.closePath();
+    g.fillStyle = fillTone; g.fill();
+    g.strokeStyle = stroke; g.lineWidth = near ? 2.2 : 1.5; g.stroke();
     g.restore();
   };
 
-  g.save();
-  g.lineCap = "round"; g.lineJoin = "round";
-  g.shadowColor = "rgba(0,0,0,.78)"; g.shadowBlur = 7;
-
-  // Trục ngang vai & hông (lộ độ nghiêng/vặn thân)
-  g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = 1.6; g.setLineDash([4, 4]);
+  // Thân khối (vai -> eo -> hông)
+  const [nx, ny] = pt("neck"), [hx, hy] = pt("hip");
   const [lsx, lsy] = pt("lSh"), [rsx, rsy] = pt("rSh");
-  g.beginPath(); g.moveTo(lsx, lsy); g.lineTo(rsx, rsy); g.stroke();
-  if (part !== "close") {
-    const [lhx, lhy] = [cx + flip * (rig.hip[0] - .62) * wBox, pt("hip")[1]];
-    const [rhx, rhy] = [cx + flip * (rig.hip[0] - .38) * wBox, pt("hip")[1]];
-    g.beginPath(); g.moveTo(lhx, lhy); g.lineTo(rhx, rhy); g.stroke();
+  const shW = Math.hypot(rsx - lsx, rsy - lsy) * .56;
+  const waistY = ny + (hy - ny) * .56;
+  const waistX = nx + (hx - nx) * .56;
+  g.save();
+  g.globalAlpha = phase === "model" ? .88 : .58;
+  g.beginPath();
+  g.moveTo(nx - shW, ny + 4);
+  g.quadraticCurveTo(waistX - shW * .66, waistY, hx - shW * .78, hy);
+  g.lineTo(hx + shW * .78, hy);
+  g.quadraticCurveTo(waistX + shW * .66, waistY, nx + shW, ny + 4);
+  g.closePath();
+  g.fillStyle = fillTone; g.fill();
+  g.strokeStyle = stroke; g.lineWidth = 2.4; g.stroke();
+  g.restore();
+
+  // Tay
+  const limbScale = Math.max(8, hBox * 0.055);
+  drawLimb("lSh", "lEl", limbScale * .95, limbScale * .72);
+  drawLimb("lEl", "lWr", limbScale * .70, limbScale * .52);
+  drawLimb("rSh", "rEl", limbScale * .95, limbScale * .72);
+  drawLimb("rEl", "rWr", limbScale * .70, limbScale * .52);
+
+  // Chân theo preset
+  if (part === "thigh") {
+    drawLimb("hip", "lTh", limbScale * 1.15, limbScale * .95);
+    drawLimb("hip", "rTh", limbScale * 1.15, limbScale * .95);
+  } else if (part === "full") {
+    drawLimb("hip", "lKn", limbScale * 1.18, limbScale * .82);
+    drawLimb("lKn", "lAn", limbScale * .80, limbScale * .52);
+    drawLimb("hip", "rKn", limbScale * 1.18, limbScale * .82);
+    drawLimb("rKn", "rAn", limbScale * .80, limbScale * .52);
   }
-  g.setLineDash([]);
 
-  // Thân & tay theo preset
-  drawBone("neck", "lSh"); drawBone("neck", "rSh");
-  drawBone("lSh", "lEl"); drawBone("lEl", "lWr");
-  drawBone("rSh", "rEl"); drawBone("rEl", "rWr");
-  if (part !== "close") {
-    drawBone("neck", "hip");
-    if (part === "thigh") {
-      drawBone("hip", "lTh"); drawBone("hip", "rTh");
-    } else if (part === "full") {
-      drawBone("hip", "lKn"); drawBone("lKn", "lAn");
-      drawBone("hip", "rKn"); drawBone("rKn", "rAn");
-    }
+  // Khớp tròn (vai, khuỷu, cổ tay, gối)
+  const joints = ["lSh","rSh","lEl","rEl","lWr","rWr"];
+  if (part === "full") joints.push("lKn","rKn");
+  for (const k of joints) {
+    if (part === "close" && (k === "lEl" || k === "rEl")) continue;
+    const [jx, jy] = pt(k);
+    g.beginPath(); g.arc(jx, jy, Math.max(5, limbScale * .52), 0, Math.PI * 2);
+    g.fillStyle = "rgba(0,0,0,.35)"; g.fill();
+    g.strokeStyle = stroke; g.lineWidth = 1.8; g.stroke();
   }
 
-  // Đầu + mũi/hướng nhìn + phân biệt gáy
-  const [hx, hy] = pt("head");
-  const headR = Math.max(12, Math.min(34, hBox * (part === "close" ? 0.16 : 0.085)));
-  g.strokeStyle = color; g.lineWidth = phase === "model" ? 4.2 : 3;
-  g.globalAlpha = rig.back ? .62 : .98;
-  g.beginPath(); g.arc(hx, hy, headR, 0, Math.PI * 2); g.stroke();
+  // Đầu + trục tâm + tia nhìn
+  const [ex, ey] = pt("head");
+  const rx = Math.max(13, Math.min(36, hBox * (part === "close" ? 0.16 : 0.082)));
+  const ry = rx * 1.24;
+  g.save();
+  g.globalAlpha = rig.back ? .68 : .96;
+  g.beginPath(); g.ellipse(ex, ey, rx, ry, 0, 0, Math.PI * 2);
+  g.fillStyle = fillTone; g.fill();
+  g.strokeStyle = stroke; g.lineWidth = 2.5; g.stroke();
 
-  // Tia nhìn (gaze) & cung mũi
   const yaw = flip * rig.headYaw;
-  const gazeX = hx + yaw * headR * 2.2;
-  const gazeY = hy + (rig.back ? -headR * .2 : headR * .15);
-  g.globalAlpha = .95; g.lineWidth = 2.4;
-  g.beginPath(); g.moveTo(hx + yaw * headR * .6, hy); g.lineTo(gazeX, gazeY); g.stroke();
-  g.beginPath(); g.arc(gazeX, gazeY, 3.5, 0, Math.PI * 2); g.fillStyle = color; g.fill();
+  g.strokeStyle = "rgba(255,255,255,.65)"; g.lineWidth = 1.3;
+  g.beginPath();
+  g.moveTo(ex + yaw * rx * .45, ey - ry * .85);
+  g.lineTo(ex + yaw * rx * .45, ey + ry * .85);
+  g.moveTo(ex - rx * .7, ey + ry * .08);
+  g.lineTo(ex + rx * .7, ey + ry * .08);
+  g.stroke();
 
-  // Vòng neo tay (chạm tóc/má/cột/túi)
+  const gx = ex + yaw * rx * 2.1, gy = ey + (rig.back ? -ry * .2 : ry * .1);
+  g.strokeStyle = "#ffd60a"; g.lineWidth = 2.2;
+  g.beginPath(); g.moveTo(ex + yaw * rx * .6, ey); g.lineTo(gx, gy); g.stroke();
+  g.beginPath(); g.arc(gx, gy, 3.5, 0, Math.PI * 2); g.fillStyle = "#ffd60a"; g.fill();
+  g.restore();
+
+  // Vòng neo tay chạm tóc/túi/cột
   for (const side of rig.pinHands || []) {
     const [wx, wy] = pt(side === "l" ? "lWr" : "rWr");
-    g.beginPath(); g.arc(wx, wy, 7, 0, Math.PI * 2);
-    g.strokeStyle = "#fff"; g.lineWidth = 2.2; g.stroke();
+    g.beginPath(); g.arc(wx, wy, 8, 0, Math.PI * 2);
+    g.strokeStyle = "#fff"; g.lineWidth = 2; g.stroke();
   }
-
-  // Chân trụ (chấm gót) & chân đá/bước (mũi tên nhỏ)
-  if (part === "full") {
-    const [lx, ly] = pt("lAn"), [rx, ry] = pt("rAn");
-    const trụ = rig.kickLeg === "r" ? [lx, ly] : rig.kickLeg === "l" ? [rx, ry] : null;
-    if (trụ) { g.beginPath(); g.arc(trụ[0], trụ[1], 6, 0, Math.PI * 2); g.fillStyle = color; g.fill(); }
-    if (rig.kickLeg) {
-      const [kx, ky] = rig.kickLeg === "r" ? [rx, ry] : [lx, ly];
-      g.beginPath(); g.moveTo(kx, ky); g.lineTo(kx + flip * 14, ky - 8); g.stroke();
-    }
-  }
-
-  // Huy hiệu ngắn trên đỉnh
-  g.shadowBlur = 0;
-  g.fillStyle = color;
-  g.fillRect(cx - 34, topY - 20, 68, 16);
-  g.fillStyle = "#000"; g.font = "800 10px system-ui,sans-serif"; g.textAlign = "center";
-  g.fillText(`${rig.badge}${rig.back ? " · Gáy" : ""}`, cx, topY - 8);
   g.restore();
 }
 
@@ -482,17 +540,22 @@ function draw() {
   const w = ov.clientWidth, h = ov.clientHeight;
   if (ov.width !== w || ov.height !== h) { ov.width = w; ov.height = h; }
   g.clearRect(0, 0, w, h);
-  if (phase !== "align" && phase !== "model") return;
+  if (phase !== "align" && phase !== "model") { $("callouts").hidden = true; return; }
   const t = ST[target.id], p = activePose || pickPose(t, target.spot, lastLight, poseCursor);
   const rig = RIGS[p.rig] || RIGS.cross_legs;
   const cx = target.spot * w, y0 = t.nose * h, y1 = t.ref * h;
   const ok = $("msg").classList.contains("ok");
-  const topY = Math.max(44, y0 - (y1 - y0) * 0.14);
+  const topY = Math.max(46, y0 - (y1 - y0) * 0.14);
 
-  if (showStick) drawStickPose(rig, t.part, target.spot, cx, topY, y1, ok);
+  if (poseGuideEnabled && showFigure) {
+    drawMannequin(rig, t.part, target.spot, cx, topY, y1, ok);
+    if (phase === "model") renderCallouts(rig, t.part, target.spot, topY, y1);
+    else $("callouts").hidden = true;
+  } else {
+    $("callouts").hidden = true;
+  }
 
-  // Vạch cắt khung theo preset (thigh / half / full)
-  if (t.part !== "close") {
+  if (poseGuideEnabled && t.part !== "close") {
     g.save();
     g.strokeStyle = ok ? "#b7f36b" : "rgba(255,214,10,.78)";
     g.lineWidth = 2; g.setLineDash([7, 5]);
@@ -525,8 +588,9 @@ function show(c) {
   c.toBlob(blob => {
     photo = blob; phase = "result";
     URL.revokeObjectURL($("result").src);
-    $("result").src = URL.createObjectURL(blob); $("result").style.display = "block"; $("hd").hidden = true;
-    buttons("Lưu ảnh", "Chụp tiếp"); say(`Ảnh ${c.width} × ${c.height}`);
+    $("result").src = URL.createObjectURL(blob); $("result").style.display = "block";
+    $("hd").hidden = true; $("callouts").hidden = true;
+    buttons("Lưu ảnh", "Chụp tiếp", false); say(`Ảnh ${c.width} × ${c.height}`);
     $("film").hidden = false; $("sys").hidden = true;
   }, "image/jpeg", .97);
 }
@@ -573,14 +637,20 @@ async function save() {
 
 const extra = (id, label, fn) => { const b = document.createElement("button"); b.id = id; b.textContent = label; b.onclick = fn; $("bar").append(b); return b; };
 extra("poseBtn", "Đổi dáng", () => {
-  if (!target) return;
+  if (!target || !poseGuideEnabled) return;
   poseCursor++;
   activePose = pickPose(ST[target.id], target.spot, lastLight, poseCursor);
   renderGuide();
 }).hidden = true;
-extra("silBtn", "Người que: Bật", () => {
-  showStick = !showStick;
-  syncStickBtn();
+extra("guideBtn", "Chỉ dáng: Bật", () => {
+  poseGuideEnabled = !poseGuideEnabled;
+  buttons(phase === "model" ? "Chụp" : "Đã khớp góc", phase === "model" ? "Chỉnh lại góc" : "Quét lại", true);
+  renderGuide();
+}).hidden = true;
+extra("silBtn", "Mẫu: Bật", () => {
+  if (!poseGuideEnabled) return;
+  showFigure = !showFigure;
+  syncGuideBtns();
 }).hidden = true;
 extra("film", "Màu phim", () => { $("film").disabled = true; film(); }).hidden = true;
 extra("sys", "Camera gốc", () => $("native").click());
@@ -597,7 +667,7 @@ $("native").onchange = async e => {
 $("b1").onclick = () => ({ idle: start, scan: showChoices, choose: scan, align: toModel, model: capture, result: save })[phase]();
 $("b2").onclick = () => {
   if (phase === "align") scan();
-  else if (phase === "model") { phase = "align"; aligned = 0; ghost.style.display = "block"; buttons("Đã khớp góc", "Quét lại", "Đổi dáng"); renderGuide(); }
+  else if (phase === "model") { phase = "align"; aligned = 0; ghost.style.display = "block"; buttons("Đã khớp góc", "Quét lại", true); renderGuide(); }
   else if (phase === "result") {
     $("result").style.display = "none"; $("film").hidden = true; $("film").disabled = false; $("sys").hidden = false;
     if (cam.srcObject) { toModel(); } else location.reload();
