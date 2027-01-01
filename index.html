@@ -14,21 +14,24 @@ video,canvas.ov,#ghost,#result{position:absolute;inset:0;width:100%;height:100%;
 #result{object-fit:contain;background:#000;display:none}
 #msg{position:absolute;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;padding:10px 14px;border-radius:14px;background:#000c;font-weight:700;text-align:center;z-index:4}
 #msg.ok{background:#b7f36b;color:#000}
-#msg::after{content:" · SCENE v3.0";font-size:10px;opacity:.75;font-weight:600}
+#msg::after{content:"";font-size:10px;opacity:.75;font-weight:600}
 #cands{position:absolute;bottom:8px;left:8px;right:8px;display:flex;gap:8px;justify-content:center;z-index:4}
 #cands button{width:31%;padding:0;overflow:hidden;background:#111;color:#fff;border:2px solid #ffd60a;border-radius:12px;font-size:10.5px;line-height:1.28}
 #cands img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
 #callouts{position:absolute;inset:0;pointer-events:none;z-index:3}
 .callout{position:absolute;transform:translate(-50%,-50%);max-width:136px;padding:5px 8px;border-radius:10px;background:rgba(12,14,12,.88);border:1.5px solid rgba(216,255,102,.65);font-size:10.5px;line-height:1.25;box-shadow:0 4px 14px rgba(0,0,0,.6)}
 .callout b{display:block;color:#d8ff66;font-size:10px;letter-spacing:.2px}
-#bar{display:flex;gap:6px;padding:10px 10px max(14px,env(safe-area-inset-bottom));justify-content:center;flex-wrap:wrap;z-index:4}
-#bar button{flex:1 1 74px;min-height:48px;border:0;border-radius:14px;background:#2c2c2e;color:#fff;font-size:12.5px;font-weight:700;padding:0 6px}
+#bar{display:flex;gap:6px;padding:10px 10px max(14px,env(safe-area-inset-bottom));justify-content:center;flex-wrap:nowrap;overflow-x:auto;z-index:4}
+#bar button{flex:1 0 auto;white-space:nowrap;min-height:48px;border:0;border-radius:14px;background:#2c2c2e;color:#fff;font-size:12.5px;font-weight:700;padding:0 6px}
 #bar button.main{background:#ffd60a;color:#000}
 #bar button.on{background:#b7f36b;color:#000}
 select{background:#2c2c2e;color:#fff;border:0;border-radius:14px;padding:0 8px;font-size:13px;max-width:34%;min-height:48px}
 #hd{position:absolute;bottom:8px;left:10px;right:10px;text-align:left;font-size:11.5px;line-height:1.32;background:#000c;border:1px solid #fff3;border-radius:14px;padding:7px 11px;text-shadow:0 1px 3px #000;z-index:3}
 #hd .tag{display:inline-block;background:#ffd60a;color:#000;font-weight:800;font-size:10.5px;padding:2px 7px;border-radius:999px;margin-right:6px}
 #hd .pose-title{font-weight:800;color:#b7f36b}
+#gc{position:absolute;right:8px;top:64px;z-index:5;background:#000b;border-radius:12px;padding:6px;display:flex;flex-direction:column;gap:6px;width:112px;font-size:11px}
+#gc button{background:#ffd60a;border:0;border-radius:8px;padding:8px;font-weight:700}
+#callouts .card{position:absolute;left:8px;top:64px;width:138px;background:#000a;border-radius:10px;padding:6px 8px;font-size:10.5px;line-height:1.35}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -42,6 +45,7 @@ select{background:#2c2c2e;color:#fff;border:0;border-radius:14px;padding:0 8px;f
   <div id="msg">Chĩa máy vào góc đẹp (bàn, hoa, tranh...), rồi bấm Quét góc.</div>
   <div id="hd" hidden></div>
   <div id="cands"></div>
+  <div id="gc" hidden><button id="gm">Kiểu: Viền</button><label>Độ đậm<input id="go" type="range" min="10" max="100" value="80" style="width:100%"></label><b id="gs"></b></div>
 </div>
 <input id="native" type="file" accept="image/*" capture="environment" hidden>
 <div id="bar">
@@ -60,6 +64,9 @@ let dir = null, lastDir = null, speed = 0;      // hướng ống kính (độ)
 let samples = [], cands = [], target = null, lastTick = 0, aligned = 0;
 let poseCursor = 0, activePose = null, lastLight = "any";
 let showFigure = true, poseGuideEnabled = true;
+const VFOV = 66, R = Math.PI / 180;
+let covered = new Set(), yaw0 = null, ghostMode = 0, tSig = null, edgeURL = "", match = null;
+let voice = true, autoShot = true, goodSince = 0, lastSpoken = 0, lastText = "", original = null, filmed = null, cardHTML = "";
 let navHint = { dx: 0, dy: 0, dist: "ok", text: "" };
 
 const FRAMING_LABEL = {
@@ -162,7 +169,14 @@ ST.forEach((t, i) => $("style").add(new Option(t.n, i)));
 $("style").add(new Option("Tự gợi ý", "auto"), 0); $("style").value = "auto";
 
 const diff = (a, b) => ((a - b + 540) % 360) - 180;
-const say = (t, ok = false) => { $("msg").textContent = t; $("msg").classList.toggle("ok", ok); };
+const say = (t, ok = false) => {
+  $("msg").textContent = t; $("msg").classList.toggle("ok", ok);
+  const now = Date.now();
+  if (voice && window.speechSynthesis && (phase === "align" || phase === "model") && t !== lastText && now - lastSpoken > 2800) {
+    const u = new SpeechSynthesisUtterance(t.replace(/[←→↑↓°]/g, "")); u.lang = "vi-VN";
+    speechSynthesis.cancel(); speechSynthesis.speak(u); lastSpoken = now; lastText = t;
+  }
+};
 const spotSide = x => x < .42 ? "left" : x > .58 ? "right" : "center";
 const spotLabel = x => x < .42 ? "1/3 Trái" : x > .58 ? "1/3 Phải" : "Giữa";
 function shotTypeName(st, spot) {
@@ -179,35 +193,13 @@ function pickPose(st, spot, light, step = 0) {
   if (!pool.length) pool = POSES_REF;
   return pool[step % pool.length];
 }
-function clampPct(v, min = 14, max = 86) { return Math.max(min, Math.min(max, v)); }
-function getCalloutItems(p, part, spot, topY, bottomY, w, h) {
-  const cxPct = spot * 100, leftSide = spot > .52;
-  const xOuter = leftSide ? clampPct(cxPct - 28, 18, 72) : clampPct(cxPct + 28, 28, 82);
-  const yHead = clampPct((topY / h) * 100 + 5, 16, 38);
-  const yArm = clampPct(((topY + bottomY) * .5 / h) * 100 - 8, 28, 65);
-  const yHip = clampPct(((topY + bottomY) * .5 / h) * 100 + 12, 42, 76);
-  const yLeg = clampPct((bottomY / h) * 100 - 8, 56, 84);
-  const items = [
-    { k: "Đầu", v: p.body.head, x: leftSide ? clampPct(cxPct + 25, 24, 80) : clampPct(cxPct - 25, 20, 76), y: yHead, anchor: "head" },
-    { k: "Mắt", v: p.body.eyes, x: xOuter, y: clampPct(yHead + 13, 22, 52), anchor: "head" },
-    { k: "Tay", v: p.body.hands, x: xOuter, y: yArm, anchor: "rWr" },
-    { k: "Hông", v: p.body.hips, x: leftSide ? clampPct(cxPct + 27, 26, 82) : clampPct(cxPct - 27, 18, 74), y: yHip, anchor: "hip" }
-  ];
-  if (part === "full" || part === "thigh") items.push({ k: "Chân", v: p.body.legs, x: xOuter, y: yLeg, anchor: part === "thigh" ? "lTh" : "lKn" });
-  return items.map(it => ({ ...it, px: (it.x / 100) * w, py: (it.y / 100) * h }));
-}
-function renderCallouts(rig, part, spot, topY, bottomY) {
+function renderCallouts(rig, part) {
   const box = $("callouts");
-  if (!target || !poseGuideEnabled || phase !== "model") {
-    box.hidden = true; box.innerHTML = ""; return;
-  }
-  const p = activePose || pickPose(ST[target.id], target.spot, lastLight, poseCursor);
-  const w = ov.clientWidth || 1, h = ov.clientHeight || 1;
-  const items = getCalloutItems(p, part, spot, topY, bottomY, w, h);
+  if (!target || !poseGuideEnabled || phase !== "model") { box.hidden = true; return; }
+  const b = (activePose || pickPose(ST[target.id], target.spot, lastLight, poseCursor)).body;
+  const html = `<div class="card">Đầu: ${b.head}<br>Mắt: ${b.eyes}<br>Tay: ${b.hands}<br>Hông: ${b.hips}${part === "full" || part === "thigh" ? "<br>Chân: " + b.legs : ""}</div>`;
+  if (html !== cardHTML) box.innerHTML = cardHTML = html;
   box.hidden = false;
-  box.innerHTML = items.map(it =>
-    `<div class="callout" style="left:${it.x}%;top:${it.y}%"><b>${it.k}</b>${it.v}</div>`
-  ).join("");
 }
 function renderGuide() {
   if (!target || (phase !== "align" && phase !== "model")) { $("hd").hidden = true; $("callouts").hidden = true; return; }
@@ -295,7 +287,7 @@ function grab(width) {
 }
 
 function scan() {
-  phase = "scan"; samples = []; cands = []; target = null; activePose = null; poseCursor = 0;
+  phase = "scan"; covered = new Set(); yaw0 = null; tSig = null; goodSince = 0; samples = []; cands = []; target = null; activePose = null; poseCursor = 0;
   navHint = { dx: 0, dy: 0, dist: "ok", text: "" };
   $("hd").hidden = true; $("callouts").hidden = true; $("style").disabled = false;
   $("cands").innerHTML = ""; ghost.style.display = $("result").style.display = "none";
@@ -303,20 +295,14 @@ function scan() {
   say("Quét nhẹ quanh góc đẹp (bàn, hoa, tranh, sáng)...");
 }
 
-function pickAnchor(found) {
-  const nonPerson = found.filter(d => d.categories[0].categoryName !== "person");
-  if (!nonPerson.length) return null;
-  nonPerson.sort((a, b) => (b.boundingBox.width * b.boundingBox.height) - (a.boundingBox.width * a.boundingBox.height));
-  const d = nonPerson[0], b = d.boundingBox, name = d.categories[0].categoryName;
-  return {
-    label: OBJ_VI[name] || name,
-    cx: (b.originX + b.width / 2) / 320,
-    cy: (b.originY + b.height / 2) / 320,
-    w: b.width / 320,
-    h: b.height / 320
-  };
+function boxOf(d, c) {
+  const b = d.boundingBox;
+  return { name: d.categories[0].categoryName, cx: (b.originX + b.width / 2) / c.width, cy: (b.originY + b.height / 2) / c.height, w: b.width / c.width, h: b.height / c.height };
 }
-
+function pickAnchor(found, c) {
+  const a = found.map(d => boxOf(d, c)).filter(b => b.name !== "person").sort((a, b) => b.w * b.h - a.w * a.h)[0];
+  return a ? { ...a, label: OBJ_VI[a.name.replace(/ /g, "_")] || a.name } : null;
+}
 function rate() {
   const s = crop(), W = 72, H = 96;
   sg.drawImage(cam, s.sx, s.sy, s.sw, s.sh, 0, 0, W, H);
@@ -353,8 +339,8 @@ function rate() {
     color: Math.min(1, color / 70),
     frame: Math.min(1, Math.max(0, center.light - sides - 12) / 60)
   };
-  const found = detector?.detect(grab(320)).detections || [];
-  const anchor = pickAnchor(found);
+  const shotC = grab(320), found = detector?.detect(shotC).detections || [];
+  const anchor = pickAnchor(found, shotC);
   const base = 72 - Math.abs(mean - 130) * .25 - clip * 80 - Math.max(0, Math.abs(dir?.roll || 0) - 4) * 1.2;
   const lightTag = (top - mean > 35) ? "back" : (f.side > .45) ? "side" : (mean > 115 && mean < 190 && all.edge < 18) ? "soft" : "any";
   return { f, base, spots, found, top, lightTag, anchor };
@@ -389,24 +375,28 @@ function collect() {
     const prev = bestById.get(s.id);
     if (!prev || s.score > prev.score) bestById.set(s.id, s);
   }
-  cands = [...bestById.values()].sort((a, b) => b.score - a.score);
+  samples = [...bestById.values()];
+  cands = [...samples].sort((a, b) => b.score - a.score);
   const top = cands[0];
   const m = top.anchor ? ` · Mốc: ${top.anchor.label}` : "";
-  say(`Đã gom ${samples.length} mẫu cụm · Đề xuất: ${shotTypeName(ST[top.id], top.spot)}${m}`);
+  say(`${detector ? "" : "Đang tải AI… "}Đề xuất: ${shotTypeName(ST[top.id], top.spot)}${m}`);
 }
 
 function showChoices() {
   if (!cands.length) return say("Chưa có mẫu góc, giữ máy 1–2 giây quanh góc.");
   phase = "choose"; buttons("Quét lại"); say("Chọn 1 phương án — app sẽ vẽ mũi tên & khung mốc dẫn đường.");
   $("cands").innerHTML = "";
-  cands.slice(0, 3).forEach((c, i) => {
+  const picks = [];
+  for (const c of cands) if (picks.length < 3 && picks.every(o => !c.dir || !o.dir || Math.abs(diff(c.dir.yaw, o.dir.yaw)) > 12)) picks.push(c);
+  for (const c of cands) if (picks.length < 3 && !picks.includes(c)) picks.push(c);
+  picks.forEach((c, i) => {
     const st = ST[c.id], p = pickPose(st, c.spot, c.lightTag || "any", 0);
     const b = document.createElement("button");
     b.innerHTML = `<img src="${c.img}" alt="">${i ? "" : "★ "}<b>${shotTypeName(st, c.spot)}</b><br>${c.score}đ · ${c.why}<br>${p.title}`;
     b.onclick = () => {
       target = c; lastLight = c.lightTag || "any"; poseCursor = 0; activePose = pickPose(st, c.spot, lastLight, 0);
       phase = "align"; aligned = 0; $("style").disabled = true; $("cands").innerHTML = "";
-      ghost.src = c.img; ghost.style.display = "block";
+      ghost.style.display = "block"; tSig = null; edgeURL = c.img; setGhost(); prepareGhost(c.img);
       buttons("Vào tạo dáng", "Quét lại", true);
       renderGuide();
       say(`Dẫn góc: ${shotTypeName(st, c.spot)} — đi & xoay theo mũi tên.`);
@@ -416,33 +406,135 @@ function showChoices() {
 }
 
 function updateAnchorNav() {
-  if (!target.anchor || !detector) { navHint = { dx: 0, dy: 0, dist: "ok", text: "" }; return; }
-  const found = detector.detect(grab(320)).detections || [];
-  const match = found.find(d => d.categories[0].categoryName !== "person");
-  if (!match) { navHint = { dx: 0, dy: 0, dist: "search", text: `Tìm lại mốc ${target.anchor.label}` }; return; }
-  const b = match.boundingBox, cx = (b.originX + b.width / 2) / 320, cy = (b.originY + b.height / 2) / 320;
-  const area = b.width * b.height, prevArea = target.anchor.w * target.anchor.h || area;
-  const ratio = area / prevArea;
-  const dx = target.anchor.cx - cx, dy = target.anchor.cy - cy;
-  let dist = "ok", text = "Cự ly mốc ổn";
-  if (ratio > 1.38) { dist = "back"; text = "Lùi lại ~1 bước"; }
-  else if (ratio < 0.68) { dist = "fwd"; text = "Tiến tới ~1 bước"; }
-  navHint = { dx, dy, dist, text, liveBox: { cx, cy, w: b.width / 320, h: b.height / 320, label: target.anchor.label } };
+  navHint = { dx: 0, dy: 0, dist: "ok", text: "" };
+  const a = target.anchor; if (!a || !detector) return;
+  const c = grab(320), far = b => Math.hypot(b.cx - a.cx, b.cy - a.cy);
+  const m = (detector.detect(c).detections || []).map(d => boxOf(d, c)).filter(b => b.name === a.name).sort((x, y) => far(x) - far(y))[0];
+  if (!m) { navHint.dist = "search"; navHint.text = `Tìm lại mốc ${a.label}`; return; }
+  const ratio = (m.w * m.h) / (a.w * a.h);
+  if (ratio > 1.38) { navHint.dist = "back"; navHint.text = "Lùi lại một bước"; }
+  else if (ratio < .68) { navHint.dist = "fwd"; navHint.text = "Tiến tới một bước"; }
+  navHint.liveBox = { ...m, label: a.label };
 }
+// So khớp hình ảnh: tương quan đường nét, thử dịch khung để biết cần xoay hướng nào
+const sc = document.createElement("canvas"); sc.width = 38; sc.height = 50;
+const sx2 = sc.getContext("2d", { willReadFrequently: true });
+function signature(src, x, y, w, h) {
+  sx2.drawImage(src, x, y, w, h, 0, 0, 38, 50);
+  const d = sx2.getImageData(0, 0, 38, 50).data, L = i => d[i * 4] + d[i * 4 + 1] + d[i * 4 + 2], out = new Float32Array(36 * 48);
+  for (let j = 0; j < 48; j++) for (let i = 0; i < 36; i++) { const k = j * 38 + i; out[j * 36 + i] = Math.abs(L(k + 1) - L(k)) + Math.abs(L(k + 38) - L(k)); }
+  return out;
+}
+function compare(t, l) {
+  let best = { v: -1, dx: 0, dy: 0 };
+  for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) {
+    let n = 0, a = 0, b = 0, aa = 0, bb = 0, ab = 0;
+    for (let y = 6; y < 42; y++) for (let x = 6; x < 30; x++) {
+      const p = t[y * 36 + x], q = l[(y + dy) * 36 + x + dx];
+      n++; a += p; b += q; aa += p * p; bb += q * q; ab += p * q;
+    }
+    const v = (ab - a * b / n) / (Math.sqrt((aa - a * a / n) * (bb - b * b / n)) || 1);
+    if (v > best.v) best = { v, dx, dy };
+  }
+  return best;
+}
+function prepareGhost(url) {
+  const im = new Image();
+  im.onload = () => {
+    tSig = signature(im, 0, 0, im.width, im.height);
+    const c = document.createElement("canvas"), W = c.width = im.width, H = c.height = im.height, x = c.getContext("2d");
+    x.drawImage(im, 0, 0);
+    const d = x.getImageData(0, 0, W, H).data, out = x.createImageData(W, H), L = i => (d[i] + d[i + 1] + d[i + 2]) / 3;
+    for (let y = 0; y < H - 1; y++) for (let X = 0; X < W - 1; X++) {
+      const i = (y * W + X) * 4;
+      if (Math.abs(L(i + 4) - L(i)) + Math.abs(L(i + W * 4) - L(i)) > 32) out.data.set([255, 214, 10, 255], i);
+    }
+    x.putImageData(out, 0, 0); edgeURL = c.toDataURL(); setGhost();
+  };
+  im.src = url;
+}
+function setGhost() {
+  ghost.src = ghostMode === 0 ? edgeURL : target.img;
+  ghost.style.opacity = $("go").value / 100;
+  $("gm").textContent = "Kiểu: " + ["Viền", "Mờ", "Nháy"][ghostMode];
+}
+$("gm").onclick = () => { ghostMode = (ghostMode + 1) % 3; setGhost(); };
+$("go").oninput = setGhost;
 
 function align(now) {
   updateAnchorNav();
-  if (dir && target.dir) {
-    const y = diff(target.dir.yaw, dir.yaw), p = target.dir.pitch - dir.pitch;
-    if (Math.abs(y) > 6) { navHint.text = `${y > 0 ? "Xoay phải →" : "← Xoay trái"} ${Math.round(Math.abs(y))}°`; say(navHint.text); aligned = 0; renderGuide(); return; }
-    if (Math.abs(p) > 6) { navHint.text = p > 0 ? "↑ Ngửa máy lên" : "↓ Úp máy xuống"; say(navHint.text); aligned = 0; renderGuide(); return; }
-    if (Math.abs(dir.roll) > 5) { navHint.text = "Cân bằng máy ngang"; say(navHint.text); aligned = 0; renderGuide(); return; }
-  }
-  if (navHint.dist === "back" || navHint.dist === "fwd") { say(navHint.text); aligned = 0; renderGuide(); return; }
-  say("Khớp góc & mốc rồi, giữ yên…", true);
-  aligned ||= now;
-  if (now - aligned > 700) toModel();
+  const s = crop(); match = tSig && compare(tSig, signature(cam, s.sx, s.sy, s.sw, s.sh));
+  const pct = match ? Math.round(Math.max(0, match.v) * 100) : 0;
+  $("gs").textContent = `Khớp ảnh: ${pct}%`;
+  const y = dir && target.dir ? diff(target.dir.yaw, dir.yaw) : 0, p = dir && target.dir ? target.dir.pitch - dir.pitch : 0;
+  let text = "";
+  if (Math.abs(y) > 8) text = y > 0 ? "Xoay phải →" : "← Xoay trái";
+  else if (Math.abs(p) > 8) text = p > 0 ? "↑ Ngửa máy lên" : "↓ Úp máy xuống";
+  else if (dir && Math.abs(dir.roll) > 5) text = "Giữ máy thẳng";
+  else if (navHint.dist !== "ok") text = navHint.text;
+  else if (pct < 45) text = "Di chuyển để đường viền trùng cảnh thật";
+  else if (Math.abs(match.dx) > 2) text = match.dx > 0 ? "Xoay nhẹ sang phải →" : "← Xoay nhẹ sang trái";
+  else if (Math.abs(match.dy) > 2) text = match.dy > 0 ? "↓ Úp nhẹ" : "↑ Ngửa nhẹ";
+  navHint.text = text;
+  if (text) { aligned = 0; say(text); }
+  else { say("Khớp rồi, giữ yên", true); aligned ||= now; if (now - aligned > 700) toModel(); }
   renderGuide();
+}
+
+// Bản đồ vùng đã quét (theo hướng máy, mỗi ô 10 độ)
+const col = yaw => ((Math.round(yaw / 10) % 36) + 36) % 36;
+function markCoverage() {
+  if (!dir || speed > 28) return;
+  yaw0 ??= dir.yaw;
+  for (let a = -10; a <= 10; a += 10) for (let b = -20; b <= 20; b += 10) covered.add(col(dir.yaw + a) + "," + Math.round((dir.pitch + b) / 10));
+}
+function drawCoverage(w, h) {
+  if (!dir || yaw0 === null) return;
+  const f = h / 2 / Math.tan(VFOV / 2 * R);
+  g.fillStyle = "rgba(183,243,107,.25)";
+  for (const key of covered) {
+    const [c, r] = key.split(",").map(Number), dy = diff(c * 10, dir.yaw), dp = r * 10 - dir.pitch;
+    if (Math.abs(dy) > 50 || Math.abs(dp) > 50) continue;
+    const x = a => w / 2 + f * Math.tan(a * R), y = a => h / 2 - f * Math.tan(a * R);
+    g.fillRect(x(dy - 5), y(dp + 5), x(dy + 5) - x(dy - 5), y(dp - 5) - y(dp + 5));
+  }
+  const cw = Math.min(8, (w - 24) / 36), mx = (w - cw * 36) / 2, my = 66, now = col(dir.yaw), start = col(yaw0);
+  g.fillStyle = "#000b"; g.fillRect(mx - 6, my - 4, cw * 36 + 12, 72);
+  const done = new Set();
+  for (let i = 0; i < 36; i++) for (let r = -3; r <= 3; r++) {
+    const c = (start + i - 18 + 36) % 36, hit = covered.has(c + "," + r);
+    if (hit) done.add(c);
+    g.fillStyle = hit ? "#b7f36b" : "#fff2"; g.fillRect(mx + i * cw, my + (3 - r) * 6, cw - 1, 5);
+  }
+  g.strokeStyle = "#ffd60a"; g.lineWidth = 2; g.strokeRect(mx + ((now - start + 54) % 36) * cw - cw, my - 2, cw * 3, 46);
+  let tip = "Đã quét đủ một vòng";
+  for (let k = 1; k <= 18; k++) {
+    if (!done.has((now + k) % 36)) { tip = "Quét tiếp bên phải →"; break; }
+    if (!done.has((now - k + 36) % 36)) { tip = "← Quét tiếp bên trái"; break; }
+  }
+  g.fillStyle = "#fff"; g.font = "700 11px system-ui"; g.textAlign = "center";
+  g.fillText(`${Math.round(done.size / 36 * 100)}% · ${tip}`, w / 2, my + 60);
+}
+
+// Chấm độ khớp dáng: so góc tay, chân với dáng mẫu
+function poseScore(pts, vw, vh, part) {
+  const rig = RIGS[activePose.rig], flip = target.spot < .42 ? -1 : 1;
+  const ang = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]) / R;
+  const P = i => [pts[i].x * vw, pts[i].y * vh], Q = k => [flip * rig[k][0] * .62, rig[k][1]];
+  let A = [11, 13, 15, 23, 25, 27], B = [12, 14, 16, 24, 26, 28];
+  if (pts[11].x > pts[12].x) [A, B] = [B, A];
+  let L = ["lSh", "lEl", "lWr", "hip", "lKn", "lAn"], M = ["rSh", "rEl", "rWr", "hip", "rKn", "rAn"];
+  if (flip < 0) [L, M] = [M, L];
+  const out = [];
+  for (const [ids, ks, side] of [[A, L, "trái"], [B, M, "phải"]])
+    for (const [i, j, name, need] of [[0, 1, "bắp tay", 0], [1, 2, "cẳng tay", 0], [3, 4, "đùi", 1], [4, 5, "cẳng chân", 2]]) {
+      if ((need === 1 && part !== "full" && part !== "thigh") || (need === 2 && part !== "full")) continue;
+      if (pts[ids[i]].visibility < .5 || pts[ids[j]].visibility < .5) continue;
+      out.push({ d: Math.abs(diff(ang(P(ids[i]), P(ids[j])), ang(Q(ks[i]), Q(ks[j])))), tip: `Chỉnh ${name} bên ${side} màn hình` });
+    }
+  if (!out.length) return null;
+  out.sort((a, b) => b.d - a.d);
+  return { score: Math.max(0, Math.round(100 - out.reduce((s, o) => s + o.d, 0) / out.length / .9)), tip: out[0].tip };
 }
 
 function toModel() {
@@ -458,7 +550,7 @@ function guideModel() {
   if (!poseGuideEnabled) return say("Chế độ chụp tự do — bấm Chụp khi sẵn sàng.");
   if (!pose) return say("Cho mẫu đứng khớp ma-nơ-canh rồi chụp.");
   const t = ST[target.id], ids = PARTS[t.part] || PARTS.full;
-  const pts = pose.detect(grab(360)).landmarks?.[0];
+  const frame = grab(360), pts = pose.detect(frame).landmarks?.[0];
   if (!pts) return say("Chưa thấy mẫu. Mời bước vào khung.");
   if ([0, ...ids].some(i => pts[i].visibility < .5 || pts[i].y > 1)) return say("Chưa thấy đủ người, mẫu lùi ra.");
   const x = (pts[ids[0]].x + pts[ids[1]].x) / 2, y = (pts[ids[0]].y + pts[ids[1]].y) / 2;
@@ -467,7 +559,15 @@ function guideModel() {
   else if (size < .85) say("Mẫu tiến lại gần.");
   else if (size > 1.18) say("Mẫu lùi ra một chút.");
   else if (Math.abs(y - t.ref) > .07) say(y < t.ref ? "Ngửa máy lên nhẹ để mẫu thấp xuống." : "Cúi máy nhẹ để mẫu cao lên.");
-  else say("Đẹp rồi, chụp thôi!", true);
+  else {
+    const m = poseScore(pts, frame.width, frame.height, t.part);
+    if (m && m.score < 65) { goodSince = 0; return say(`${m.tip} (khớp ${m.score}%)`); }
+    say(autoShot ? "Đẹp rồi, giữ yên để tự chụp" : "Đẹp rồi, chụp thôi!", true);
+    goodSince ||= Date.now();
+    if (autoShot && Date.now() - goodSince > 1500) { goodSince = 0; capture(); }
+    return;
+  }
+  goodSince = 0;
 }
 
 // Vẽ khung mốc vật thể + mũi tên chỉ dẫn di chuyển & góc máy
@@ -512,7 +612,7 @@ function drawAnchorAndArrows(w, h) {
 function drawMannequin(rig, part, spot, cx, topY, bottomY, ok) {
   const flip = spot < .42 ? -1 : 1;
   const hBox = Math.max(100, bottomY - topY);
-  const wBox = part === "close" ? hBox * 1.12 : part === "half" ? hBox * 0.82 : hBox * 0.62;
+  const wBox = part === "close" ? hBox * .45 : part === "half" ? hBox * .7 : hBox * 0.62;
   const pt = k => [cx + flip * (rig[k][0] - .5) * wBox, topY + rig[k][1] * hBox];
   const stroke = ok ? "#b7f36b" : "#e6ff73";
   const fillTone = ok ? "rgba(183,243,107,.32)" : "rgba(216,255,102,.30)";
@@ -560,15 +660,15 @@ function drawMannequin(rig, part, spot, cx, topY, bottomY, ok) {
   g.strokeStyle = stroke; g.lineWidth = 3; g.stroke();
   g.restore();
 
-  const limbScale = Math.max(8, hBox * 0.055);
+  const limbScale = Math.max(8, Math.min(30, hBox * 0.055));
   drawLimb("lSh", "lEl", limbScale * .95, limbScale * .72);
   drawLimb("lEl", "lWr", limbScale * .70, limbScale * .52);
   drawLimb("rSh", "rEl", limbScale * .95, limbScale * .72);
   drawLimb("rEl", "rWr", limbScale * .70, limbScale * .52);
 
   if (part === "thigh") {
-    drawLimb("hip", "lTh", limbScale * 1.15, limbScale * .95);
-    drawLimb("hip", "rTh", limbScale * 1.15, limbScale * .95);
+    drawLimb("hip", "lKn", limbScale * 1.15, limbScale * .82);
+    drawLimb("hip", "rKn", limbScale * 1.15, limbScale * .82);
   } else if (part === "full") {
     drawLimb("hip", "lKn", limbScale * 1.18, limbScale * .82);
     drawLimb("lKn", "lAn", limbScale * .80, limbScale * .52);
@@ -616,15 +716,6 @@ function drawMannequin(rig, part, spot, cx, topY, bottomY, ok) {
     g.strokeStyle = "#fff"; g.lineWidth = 2.4; g.stroke();
   }
 
-  if (phase === "model") {
-    const p = activePose || pickPose(ST[target.id], target.spot, lastLight, poseCursor);
-    const items = getCalloutItems(p, part, spot, topY, bottomY, ov.clientWidth || 1, ov.clientHeight || 1);
-    g.shadowBlur = 0; g.strokeStyle = "rgba(216,255,102,.65)"; g.lineWidth = 1.4; g.setLineDash([4, 4]);
-    for (const it of items) {
-      const [ax, ay] = pt(it.anchor === "head" ? "head" : it.anchor);
-      g.beginPath(); g.moveTo(it.px, it.py); g.lineTo(ax, ay); g.stroke();
-    }
-  }
   g.restore();
 }
 
@@ -632,6 +723,9 @@ function draw() {
   const w = ov.clientWidth, h = ov.clientHeight;
   if (ov.width !== w || ov.height !== h) { ov.width = w; ov.height = h; }
   g.clearRect(0, 0, w, h);
+  $("gc").hidden = phase !== "align";
+  if (phase === "align" && ghostMode === 2) ghost.style.opacity = performance.now() % 900 < 450 ? $("go").value / 100 : 0;
+  if (phase === "scan") drawCoverage(w, h);
   if (phase !== "align" && phase !== "model") { $("callouts").hidden = true; return; }
 
   drawAnchorAndArrows(w, h);
@@ -640,10 +734,11 @@ function draw() {
   const rig = RIGS[p.rig] || RIGS.cross_legs;
   const cx = target.spot * w, y0 = t.nose * h, y1 = t.ref * h;
   const ok = $("msg").classList.contains("ok");
-  const topY = Math.max(46, y0 - (y1 - y0) * 0.14);
+  const key = { full: "lAn", thigh: "lKn", half: "hip", close: "lSh" }[t.part];
+  const hBox = (y1 - y0) / (rig[key][1] - rig.head[1]), topY = y0 - rig.head[1] * hBox;
 
   if (poseGuideEnabled && showFigure) {
-    drawMannequin(rig, t.part, target.spot, cx, topY, y1, ok);
+    drawMannequin(rig, t.part, target.spot, cx, topY, topY + hBox, ok);
     if (phase === "model") renderCallouts(rig, t.part, target.spot, topY, y1);
     else $("callouts").hidden = true;
   } else {
@@ -666,7 +761,7 @@ function loop(now) {
   if (cam.videoWidth && now - lastTick > 350) {
     lastTick = now;
     try {
-      if (phase === "scan") collect();
+      if (phase === "scan") { markCoverage(); collect(); }
       else if (phase === "align") align(now);
       else if (phase === "model") guideModel();
     } catch (e) { console.error(e); }
@@ -711,10 +806,11 @@ async function capture() {
         await new Promise(r => setTimeout(r, 120));
       }
     }
-    shot = best; show(best);
+    shot = best; filmed = null; show(best);
   } finally { busy = false; }
 }
 function film() {
+  original = shot;
   const c = document.createElement("canvas"); c.width = shot.width; c.height = shot.height;
   const x = c.getContext("2d"); x.drawImage(shot, 0, 0);
   const img = x.getImageData(0, 0, c.width, c.height), d = img.data;
@@ -722,7 +818,7 @@ function film() {
     const n = (Math.random() - .5) * 10;
     d[i] = d[i] * .93 + 18 + n; d[i + 1] = d[i + 1] * .92 + 13 + n; d[i + 2] = d[i + 2] * .86 + 14 + n;
   }
-  x.putImageData(img, 0, 0); show(c);
+  x.putImageData(img, 0, 0); filmed = c; shot = c; show(c);
 }
 async function save() {
   const file = new File([photo], `frame-ai-${Date.now()}.jpg`, { type: "image/jpeg" });
@@ -747,7 +843,13 @@ extra("silBtn", "Mẫu: Bật", () => {
   showFigure = !showFigure;
   syncGuideBtns();
 }).hidden = true;
-extra("film", "Màu phim", () => { $("film").disabled = true; film(); }).hidden = true;
+extra("film", "Màu phim / Gốc", () => {
+  if (filmed && shot === filmed) { shot = original; show(shot); }
+  else if (filmed) { shot = filmed; show(shot); }
+  else film();
+}).hidden = true;
+const v = extra("voiceBtn", "Giọng: Bật", () => { voice = !voice; v.textContent = voice ? "Giọng: Bật" : "Giọng: Tắt"; if (!voice) speechSynthesis?.cancel(); });
+const au = extra("autoBtn", "Tự chụp: Bật", () => { autoShot = !autoShot; au.textContent = autoShot ? "Tự chụp: Bật" : "Tự chụp: Tắt"; });
 extra("sys", "Camera gốc", () => $("native").click());
 $("native").onchange = async e => {
   const file = e.target.files[0]; if (!file) return;
@@ -757,15 +859,15 @@ $("native").onchange = async e => {
   shot.getContext("2d").drawImage(bmp, 0, 0, shot.width, shot.height); e.target.value = "";
   if (cam.srcObject) cam.play().catch(() => {});
   if (!target) target = { id: 0, spot: .5 };
-  show(shot);
+  filmed = null; show(shot);
 };
 $("b1").onclick = () => ({ idle: start, scan: showChoices, choose: scan, align: toModel, model: capture, result: save })[phase]();
 $("b2").onclick = () => {
   if (phase === "align") scan();
   else if (phase === "model") { phase = "align"; aligned = 0; ghost.style.display = "block"; buttons("Vào tạo dáng", "Quét lại", true); renderGuide(); }
   else if (phase === "result") {
-    $("result").style.display = "none"; $("film").hidden = true; $("film").disabled = false; $("sys").hidden = false;
-    if (cam.srcObject) { toModel(); } else location.reload();
+    $("result").style.display = "none"; $("film").hidden = true; $("sys").hidden = false;
+    if (cam.srcObject) { target.dir ? toModel() : scan(); } else location.reload();
   }
 };
 </script>
