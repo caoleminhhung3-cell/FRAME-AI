@@ -8,54 +8,70 @@
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;background:#000;color:#fff;font-family:system-ui,sans-serif;overflow:hidden}
 body{display:flex;flex-direction:column;height:100dvh}
-#view{position:relative;flex:1;overflow:hidden}
+#view{position:relative;flex:1;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#000}
+#stage{position:relative;width:100%;height:100%;overflow:hidden;background:#050505}
 video,canvas.ov,#ghost,#result{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #ghost{opacity:.28;display:none;pointer-events:none}
 #result{object-fit:contain;background:#000;display:none}
-#msg{position:absolute;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;padding:10px 14px;border-radius:14px;background:#000c;font-weight:700;text-align:center;z-index:4}
+#grid{position:absolute;inset:0;pointer-events:none;z-index:2;
+  background:
+    linear-gradient(to right,transparent 33.2%,rgba(255,255,255,.22) 33.3%,rgba(255,255,255,.22) 33.6%,transparent 33.7%,transparent 66.5%,rgba(255,255,255,.22) 66.6%,rgba(255,255,255,.22) 66.9%,transparent 67%),
+    linear-gradient(to bottom,transparent 33.2%,rgba(255,255,255,.22) 33.3%,rgba(255,255,255,.22) 33.6%,transparent 33.7%,transparent 66.5%,rgba(255,255,255,.22) 66.6%,rgba(255,255,255,.22) 66.9%,transparent 67%)}
+#ratioBadge{position:absolute;top:max(58px,calc(env(safe-area-inset-top) + 46px));left:10px;z-index:4;
+  padding:3px 8px;border-radius:999px;background:rgba(0,0,0,.72);border:1px solid rgba(255,214,10,.55);
+  color:#ffd60a;font-size:10.5px;font-weight:800;pointer-events:none}
+#msg{position:absolute;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;padding:10px 14px;border-radius:14px;background:#000c;font-weight:700;text-align:center;z-index:5}
 #msg.ok{background:#b7f36b;color:#000}
-#cands{position:absolute;bottom:8px;left:8px;right:8px;display:flex;gap:8px;justify-content:center;z-index:4}
+#cands{position:absolute;bottom:8px;left:8px;right:8px;display:flex;gap:8px;justify-content:center;z-index:5}
 #cands button{width:31%;padding:0;overflow:hidden;background:#111;color:#fff;border:2px solid #ffd60a;border-radius:12px;font-size:10.5px;line-height:1.28}
 #cands img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
 #callouts{position:absolute;inset:0;pointer-events:none;z-index:3}
-.callout{position:absolute;transform:translate(-50%,-50%);max-width:136px;padding:5px 8px;border-radius:10px;background:rgba(12,14,12,.88);border:1.5px solid rgba(216,255,102,.65);font-size:10.5px;line-height:1.25;box-shadow:0 4px 14px rgba(0,0,0,.6)}
-.callout b{display:block;color:#d8ff66;font-size:10px;letter-spacing:.2px}
-#callouts .card{position:absolute;left:8px;top:64px;width:142px;background:#000c;border:1px solid #fff2;border-radius:10px;padding:6px 8px;font-size:10.5px;line-height:1.35}
-#bar{display:flex;gap:6px;padding:10px 10px max(14px,env(safe-area-inset-bottom));justify-content:center;flex-wrap:nowrap;overflow-x:auto;z-index:4}
+#callouts .card{position:absolute;left:8px;top:88px;width:144px;background:#000c;border:1px solid #fff2;border-radius:10px;padding:6px 8px;font-size:10.5px;line-height:1.35}
+#bar{display:flex;gap:6px;padding:10px 10px max(14px,env(safe-area-inset-bottom));justify-content:center;flex-wrap:nowrap;overflow-x:auto;z-index:5}
 #bar button{flex:0 0 auto;white-space:nowrap;min-height:48px;border:0;border-radius:14px;background:#2c2c2e;color:#fff;font-size:12.5px;font-weight:700;padding:0 11px}
 #bar button.main{flex:1 1 auto;background:#ffd60a;color:#000}
 #bar button.on{background:#b7f36b;color:#000}
-select{background:#2c2c2e;color:#fff;border:0;border-radius:14px;padding:0 8px;font-size:13px;max-width:34%;min-height:48px;flex:0 0 auto}
-#hd{position:absolute;bottom:8px;left:10px;right:10px;text-align:left;font-size:11.5px;line-height:1.32;background:#000c;border:1px solid #fff3;border-radius:14px;padding:7px 11px;text-shadow:0 1px 3px #000;z-index:3}
+select{background:#2c2c2e;color:#fff;border:0;border-radius:14px;padding:0 8px;font-size:12.5px;max-width:30%;min-height:48px;flex:0 0 auto}
+#hd{position:absolute;bottom:8px;left:10px;right:10px;text-align:left;font-size:11.5px;line-height:1.32;background:#000c;border:1px solid #fff3;border-radius:14px;padding:7px 11px;text-shadow:0 1px 3px #000;z-index:4}
 #hd .tag{display:inline-block;background:#ffd60a;color:#000;font-weight:800;font-size:10.5px;padding:2px 7px;border-radius:999px;margin-right:6px}
 #hd .pose-title{font-weight:800;color:#b7f36b}
-#gc{position:absolute;right:8px;top:64px;z-index:5;background:#000c;border:1px solid #fff2;border-radius:12px;padding:6px;display:flex;flex-direction:column;gap:6px;width:112px;font-size:11px}
+#gc{position:absolute;right:8px;top:88px;z-index:6;background:#000c;border:1px solid #fff2;border-radius:12px;padding:6px;display:flex;flex-direction:column;gap:6px;width:112px;font-size:11px}
 #gc button{background:#ffd60a;color:#000;border:0;border-radius:8px;padding:8px;font-weight:700}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <div id="view">
-  <video id="cam" playsinline muted></video>
-  <img id="ghost" alt="">
-  <canvas class="ov" id="ov"></canvas>
-  <div id="callouts" hidden></div>
-  <img id="result" alt="Ảnh vừa chụp từ Camera iPhone">
+  <div id="stage">
+    <video id="cam" playsinline muted></video>
+    <img id="ghost" alt="">
+    <canvas class="ov" id="ov"></canvas>
+    <div id="grid"></div>
+    <div id="ratioBadge">Khung 3:4 · Cam gốc</div>
+    <img id="result" alt="Ảnh vừa chụp từ Camera iPhone">
+    <div id="callouts" hidden></div>
+    <div id="hd" hidden></div>
+    <div id="cands"></div>
+    <div id="gc" hidden><button id="gm">Kiểu: Viền</button><label>Độ đậm<input id="go" type="range" min="10" max="100" value="80" style="width:100%"></label><b id="gs"></b></div>
+  </div>
   <div id="msg">Chĩa máy vào góc đẹp (bàn, hoa, tranh...), rồi bấm Quét góc.</div>
-  <div id="hd" hidden></div>
-  <div id="cands"></div>
-  <div id="gc" hidden><button id="gm">Kiểu: Viền</button><label>Độ đậm<input id="go" type="range" min="10" max="100" value="80" style="width:100%"></label><b id="gs"></b></div>
 </div>
 <input id="native" type="file" accept="image/*" capture="environment" hidden>
 <div id="bar">
   <select id="style" aria-label="Phong cách"></select>
+  <select id="ratio" aria-label="Tỉ lệ Camera iPhone">
+    <option value="auto">Khung: Auto</option>
+    <option value="3:4">iPhone 3:4</option>
+    <option value="4:3">iPhone 4:3</option>
+    <option value="9:16">iPhone 9:16</option>
+  </select>
   <button id="b2" hidden></button>
   <button id="b1" class="main">Bắt đầu</button>
 </div>
 
 <script type="module">
 const $ = id => document.getElementById(id);
-const cam = $("cam"), ov = $("ov"), g = ov.getContext("2d"), ghost = $("ghost");
+const view = $("view"), stage = $("stage"), cam = $("cam"), ov = $("ov"), g = ov.getContext("2d"), ghost = $("ghost");
 const small = document.createElement("canvas"); small.width = 72; small.height = 96;
 const sg = small.getContext("2d", { willReadFrequently: true });
 let phase = "idle", pose = null, detector = null, photoBlob = null, photoName = "";
@@ -79,118 +95,22 @@ const OBJ_VI = {
 };
 
 const RIGS = {
-  cross_legs: {
-    badge: "Bắt chéo", headYaw: .15, back: false, pinHands: ["r"], kickLeg: null,
-    head:[.50,.10], neck:[.50,.19], lSh:[.37,.24], rSh:[.63,.24],
-    lEl:[.29,.39], rEl:[.70,.38], lWr:[.28,.53], rWr:[.66,.48],
-    hip:[.50,.50], lTh:[.46,.63], rTh:[.54,.63], lKn:[.44,.73], rKn:[.56,.72], lAn:[.56,.96], rAn:[.44,.95],
-    z:{ lSh:"far", rSh:"near", lWr:"far", rWr:"near", lKn:"far", rKn:"near" }
-  },
-  lean_post: {
-    badge: "Tựa cột", headYaw: -.22, back: false, pinHands: ["l","r"], kickLeg: null,
-    head:[.44,.11], neck:[.46,.20], lSh:[.35,.25], rSh:[.59,.25],
-    lEl:[.27,.37], rEl:[.65,.40], lWr:[.29,.47], rWr:[.62,.54],
-    hip:[.52,.50], lTh:[.48,.63], rTh:[.56,.63], lKn:[.46,.74], rKn:[.58,.74], lAn:[.54,.96], rAn:[.46,.96],
-    z:{ lSh:"near", rSh:"far", lWr:"near", rWr:"far", lKn:"near", rKn:"far" }
-  },
-  raise_arm: {
-    badge: "Giơ tay", headYaw: .12, back: false, pinHands: ["l"], kickLeg: null,
-    head:[.50,.10], neck:[.50,.19], lSh:[.36,.24], rSh:[.64,.24],
-    lEl:[.23,.15], rEl:[.73,.39], lWr:[.14,.07], rWr:[.71,.54],
-    hip:[.50,.50], lTh:[.44,.63], rTh:[.56,.63], lKn:[.41,.74], rKn:[.59,.74], lAn:[.38,.96], rAn:[.62,.96],
-    z:{ lSh:"near", rSh:"far", lWr:"near", rWr:"far", lKn:"near", rKn:"far" }
-  },
-  kick_leg: {
-    badge: "Đá chân", headYaw: .25, back: false, pinHands: ["l"], kickLeg: "r",
-    head:[.51,.10], neck:[.50,.19], lSh:[.37,.24], rSh:[.63,.24],
-    lEl:[.26,.16], rEl:[.73,.40], lWr:[.35,.11], rWr:[.69,.53],
-    hip:[.50,.50], lTh:[.45,.63], rTh:[.59,.61], lKn:[.44,.73], rKn:[.69,.68], lAn:[.42,.96], rAn:[.86,.80],
-    z:{ lSh:"far", rSh:"near", lWr:"far", rWr:"near", lKn:"far", rKn:"near" }
-  },
-  back_turn: {
-    badge: "Ngoái vai", headYaw: .65, back: true, pinHands: ["r"], kickLeg: null,
-    head:[.57,.10], neck:[.50,.19], lSh:[.38,.25], rSh:[.62,.25],
-    lEl:[.31,.40], rEl:[.69,.41], lWr:[.36,.52], rWr:[.65,.53],
-    hip:[.49,.50], lTh:[.44,.63], rTh:[.56,.63], lKn:[.42,.74], rKn:[.58,.74], lAn:[.37,.96], rAn:[.63,.95],
-    z:{ lSh:"far", rSh:"near", lWr:"far", rWr:"near", lKn:"far", rKn:"near" }
-  },
-  sit_low: {
-    badge: "Ngồi thấp", headYaw: -.1, back: false, pinHands: ["l","r"], kickLeg: null,
-    head:[.50,.22], neck:[.50,.31], lSh:[.37,.36], rSh:[.63,.36],
-    lEl:[.29,.53], rEl:[.71,.52], lWr:[.37,.67], rWr:[.63,.66],
-    hip:[.50,.64], lTh:[.38,.74], rTh:[.62,.74], lKn:[.28,.82], rKn:[.72,.82], lAn:[.38,.96], rAn:[.62,.96],
-    z:{ lSh:"near", rSh:"near", lWr:"near", rWr:"near", lKn:"near", rKn:"near" }
-  },
-  cheek_pose: {
-    badge: "Chạm má", headYaw: .28, back: false, pinHands: ["r"], kickLeg: null,
-    head:[.52,.13], neck:[.50,.24], lSh:[.34,.31], rSh:[.66,.31],
-    lEl:[.25,.48], rEl:[.75,.32], lWr:[.35,.62], rWr:[.62,.20],
-    hip:[.50,.68], lTh:[.43,.78], rTh:[.57,.78], lKn:[.40,.86], rKn:[.60,.86], lAn:[.38,.98], rAn:[.62,.98],
-    z:{ lSh:"far", rSh:"near", lWr:"far", rWr:"near", lKn:"far", rKn:"near" }
-  },
-  sun_back: {
-    badge: "Dang tay", headYaw: .35, back: true, pinHands: [], kickLeg: null,
-    head:[.46,.11], neck:[.49,.20], lSh:[.35,.25], rSh:[.63,.25],
-    lEl:[.21,.33], rEl:[.75,.32], lWr:[.13,.44], rWr:[.85,.41],
-    hip:[.50,.50], lTh:[.44,.63], rTh:[.56,.63], lKn:[.42,.74], rKn:[.58,.74], lAn:[.39,.96], rAn:[.61,.96],
-    z:{ lSh:"near", rSh:"near", lWr:"near", rWr:"near", lKn:"near", rKn:"near" }
-  },
-  prop_hug: {
-    badge: "Ôm hoa/đồ", headYaw: .18, back: false, pinHands: ["l","r"], kickLeg: null,
-    head:[.50,.11], neck:[.50,.20], lSh:[.36,.25], rSh:[.64,.25],
-    lEl:[.28,.41], rEl:[.71,.42], lWr:[.44,.47], rWr:[.57,.45],
-    hip:[.50,.52], lTh:[.45,.65], rTh:[.55,.65], lKn:[.43,.76], rKn:[.57,.76], lAn:[.41,.96], rAn:[.59,.96],
-    z:{ lSh:"far", rSh:"near", lWr:"far", rWr:"near", lKn:"far", rKn:"near" }
-  },
-  hand_shade: {
-    badge: "Che nắng", headYaw: .14, back: false, pinHands: ["r"], kickLeg: null,
-    head:[.50,.12], neck:[.50,.21], lSh:[.36,.26], rSh:[.64,.26],
-    lEl:[.28,.43], rEl:[.73,.21], lWr:[.33,.57], rWr:[.55,.07],
-    hip:[.50,.52], lTh:[.45,.65], rTh:[.55,.65], lKn:[.43,.76], rKn:[.58,.76], lAn:[.40,.96], rAn:[.60,.96],
-    z:{ lSh:"far", rSh:"near", lWr:"far", rWr:"near", lKn:"far", rKn:"near" }
-  },
-  reach_high: {
-    badge: "Vươn tay", headYaw: .10, back: false, pinHands: ["r"], kickLeg: "r",
-    head:[.50,.13], neck:[.50,.22], lSh:[.36,.27], rSh:[.64,.27],
-    lEl:[.28,.44], rEl:[.71,.14], lWr:[.34,.58], rWr:[.78,.03],
-    hip:[.50,.53], lTh:[.44,.65], rTh:[.58,.64], lKn:[.42,.76], rKn:[.66,.72], lAn:[.39,.96], rAn:[.76,.88],
-    z:{ lSh:"far", rSh:"near", lWr:"far", rWr:"near", lKn:"far", rKn:"near" }
-  },
-  walk_stride: {
-    badge: "Sải bước", headYaw: .22, back: false, pinHands: [], kickLeg: "r",
-    head:[.51,.10], neck:[.50,.19], lSh:[.38,.24], rSh:[.62,.24],
-    lEl:[.30,.38], rEl:[.72,.36], lWr:[.27,.52], rWr:[.77,.48],
-    hip:[.50,.50], lTh:[.43,.63], rTh:[.58,.62], lKn:[.38,.76], rKn:[.67,.73], lAn:[.32,.96], rAn:[.78,.91],
-    z:{ lSh:"far", rSh:"near", lWr:"far", rWr:"near", lKn:"far", rKn:"near" }
-  },
-  rail_lean: {
-    badge: "Tựa lan can", headYaw: -.16, back: false, pinHands: ["l","r"], kickLeg: null,
-    head:[.48,.14], neck:[.49,.23], lSh:[.35,.28], rSh:[.63,.28],
-    lEl:[.24,.42], rEl:[.72,.43], lWr:[.34,.52], rWr:[.64,.52],
-    hip:[.51,.53], lTh:[.46,.66], rTh:[.56,.66], lKn:[.44,.77], rKn:[.58,.77], lAn:[.42,.96], rAn:[.60,.96],
-    z:{ lSh:"near", rSh:"near", lWr:"near", rWr:"near", lKn:"near", rKn:"near" }
-  },
-  hair_both: {
-    badge: "Chạm tóc", headYaw: .15, back: false, pinHands: ["l","r"], kickLeg: null,
-    head:[.50,.15], neck:[.50,.24], lSh:[.35,.29], rSh:[.65,.29],
-    lEl:[.22,.22], rEl:[.78,.22], lWr:[.38,.09], rWr:[.62,.09],
-    hip:[.50,.55], lTh:[.45,.67], rTh:[.55,.67], lKn:[.43,.78], rKn:[.57,.78], lAn:[.41,.97], rAn:[.59,.97],
-    z:{ lSh:"near", rSh:"near", lWr:"near", rWr:"near", lKn:"near", rKn:"near" }
-  },
-  arms_crossed: {
-    badge: "Khoanh tay", headYaw: .12, back: false, pinHands: ["l","r"], kickLeg: null,
-    head:[.50,.11], neck:[.50,.20], lSh:[.37,.25], rSh:[.63,.25],
-    lEl:[.30,.40], rEl:[.70,.40], lWr:[.58,.43], rWr:[.42,.44],
-    hip:[.50,.52], lTh:[.45,.65], rTh:[.55,.65], lKn:[.43,.76], rKn:[.57,.76], lAn:[.41,.96], rAn:[.59,.96],
-    z:{ lSh:"far", rSh:"near", lWr:"far", rWr:"near", lKn:"far", rKn:"near" }
-  },
-  tilt_sun: {
-    badge: "Đón nắng", headYaw: .32, back: false, pinHands: ["r"], kickLeg: null,
-    head:[.53,.11], neck:[.50,.20], lSh:[.37,.25], rSh:[.63,.25],
-    lEl:[.29,.40], rEl:[.71,.36], lWr:[.33,.54], rWr:[.63,.24],
-    hip:[.50,.52], lTh:[.45,.65], rTh:[.55,.65], lKn:[.43,.76], rKn:[.57,.76], lAn:[.41,.96], rAn:[.59,.96],
-    z:{ lSh:"far", rSh:"near", lWr:"far", rWr:"near", lKn:"far", rKn:"near" }
-  }
+  cross_legs: { badge:"Bắt chéo", headYaw:.15, back:false, pinHands:["r"], kickLeg:null, head:[.50,.10], neck:[.50,.19], lSh:[.37,.24], rSh:[.63,.24], lEl:[.29,.39], rEl:[.70,.38], lWr:[.28,.53], rWr:[.66,.48], hip:[.50,.50], lTh:[.46,.63], rTh:[.54,.63], lKn:[.44,.73], rKn:[.56,.72], lAn:[.56,.96], rAn:[.44,.95], z:{lSh:"far",rSh:"near",lWr:"far",rWr:"near",lKn:"far",rKn:"near"} },
+  lean_post: { badge:"Tựa cột", headYaw:-.22, back:false, pinHands:["l","r"], kickLeg:null, head:[.44,.11], neck:[.46,.20], lSh:[.35,.25], rSh:[.59,.25], lEl:[.27,.37], rEl:[.65,.40], lWr:[.29,.47], rWr:[.62,.54], hip:[.52,.50], lTh:[.48,.63], rTh:[.56,.63], lKn:[.46,.74], rKn:[.58,.74], lAn:[.54,.96], rAn:[.46,.96], z:{lSh:"near",rSh:"far",lWr:"near",rWr:"far",lKn:"near",rKn:"far"} },
+  raise_arm: { badge:"Giơ tay", headYaw:.12, back:false, pinHands:["l"], kickLeg:null, head:[.50,.10], neck:[.50,.19], lSh:[.36,.24], rSh:[.64,.24], lEl:[.23,.15], rEl:[.73,.39], lWr:[.14,.07], rWr:[.71,.54], hip:[.50,.50], lTh:[.44,.63], rTh:[.56,.63], lKn:[.41,.74], rKn:[.59,.74], lAn:[.38,.96], rAn:[.62,.96], z:{lSh:"near",rSh:"far",lWr:"near",rWr:"far",lKn:"near",rKn:"far"} },
+  kick_leg: { badge:"Đá chân", headYaw:.25, back:false, pinHands:["l"], kickLeg:"r", head:[.51,.10], neck:[.50,.19], lSh:[.37,.24], rSh:[.63,.24], lEl:[.26,.16], rEl:[.73,.40], lWr:[.35,.11], rWr:[.69,.53], hip:[.50,.50], lTh:[.45,.63], rTh:[.59,.61], lKn:[.44,.73], rKn:[.69,.68], lAn:[.42,.96], rAn:[.86,.80], z:{lSh:"far",rSh:"near",lWr:"far",rWr:"near",lKn:"far",rKn:"near"} },
+  back_turn: { badge:"Ngoái vai", headYaw:.65, back:true, pinHands:["r"], kickLeg:null, head:[.57,.10], neck:[.50,.19], lSh:[.38,.25], rSh:[.62,.25], lEl:[.31,.40], rEl:[.69,.41], lWr:[.36,.52], rWr:[.65,.53], hip:[.49,.50], lTh:[.44,.63], rTh:[.56,.63], lKn:[.42,.74], rKn:[.58,.74], lAn:[.37,.96], rAn:[.63,.95], z:{lSh:"far",rSh:"near",lWr:"far",rWr:"near",lKn:"far",rKn:"near"} },
+  sit_low: { badge:"Ngồi thấp", headYaw:-.1, back:false, pinHands:["l","r"], kickLeg:null, head:[.50,.22], neck:[.50,.31], lSh:[.37,.36], rSh:[.63,.36], lEl:[.29,.53], rEl:[.71,.52], lWr:[.37,.67], rWr:[.63,.66], hip:[.50,.64], lTh:[.38,.74], rTh:[.62,.74], lKn:[.28,.82], rKn:[.72,.82], lAn:[.38,.96], rAn:[.62,.96], z:{lSh:"near",rSh:"near",lWr:"near",rWr:"near",lKn:"near",rKn:"near"} },
+  cheek_pose: { badge:"Chạm má", headYaw:.28, back:false, pinHands:["r"], kickLeg:null, head:[.52,.13], neck:[.50,.24], lSh:[.34,.31], rSh:[.66,.31], lEl:[.25,.48], rEl:[.75,.32], lWr:[.35,.62], rWr:[.62,.20], hip:[.50,.68], lTh:[.43,.78], rTh:[.57,.78], lKn:[.40,.86], rKn:[.60,.86], lAn:[.38,.98], rAn:[.62,.98], z:{lSh:"far",rSh:"near",lWr:"far",rWr:"near",lKn:"far",rKn:"near"} },
+  sun_back: { badge:"Dang tay", headYaw:.35, back:true, pinHands:[], kickLeg:null, head:[.46,.11], neck:[.49,.20], lSh:[.35,.25], rSh:[.63,.25], lEl:[.21,.33], rEl:[.75,.32], lWr:[.13,.44], rWr:[.85,.41], hip:[.50,.50], lTh:[.44,.63], rTh:[.56,.63], lKn:[.42,.74], rKn:[.58,.74], lAn:[.39,.96], rAn:[.61,.96], z:{lSh:"near",rSh:"near",lWr:"near",rWr:"near",lKn:"near",rKn:"near"} },
+  prop_hug: { badge:"Ôm hoa/đồ", headYaw:.18, back:false, pinHands:["l","r"], kickLeg:null, head:[.50,.11], neck:[.50,.20], lSh:[.36,.25], rSh:[.64,.25], lEl:[.28,.41], rEl:[.71,.42], lWr:[.44,.47], rWr:[.57,.45], hip:[.50,.52], lTh:[.45,.65], rTh:[.55,.65], lKn:[.43,.76], rKn:[.57,.76], lAn:[.41,.96], rAn:[.59,.96], z:{lSh:"far",rSh:"near",lWr:"far",rWr:"near",lKn:"far",rKn:"near"} },
+  hand_shade: { badge:"Che nắng", headYaw:.14, back:false, pinHands:["r"], kickLeg:null, head:[.50,.12], neck:[.50,.21], lSh:[.36,.26], rSh:[.64,.26], lEl:[.28,.43], rEl:[.73,.21], lWr:[.33,.57], rWr:[.55,.07], hip:[.50,.52], lTh:[.45,.65], rTh:[.55,.65], lKn:[.43,.76], rKn:[.58,.76], lAn:[.40,.96], rAn:[.60,.96], z:{lSh:"far",rSh:"near",lWr:"far",rWr:"near",lKn:"far",rKn:"near"} },
+  reach_high: { badge:"Vươn tay", headYaw:.10, back:false, pinHands:["r"], kickLeg:"r", head:[.50,.13], neck:[.50,.22], lSh:[.36,.27], rSh:[.64,.27], lEl:[.28,.44], rEl:[.71,.14], lWr:[.34,.58], rWr:[.78,.03], hip:[.50,.53], lTh:[.44,.65], rTh:[.58,.64], lKn:[.42,.76], rKn:[.66,.72], lAn:[.39,.96], rAn:[.76,.88], z:{lSh:"far",rSh:"near",lWr:"far",rWr:"near",lKn:"far",rKn:"near"} },
+  walk_stride: { badge:"Sải bước", headYaw:.22, back:false, pinHands:[], kickLeg:"r", head:[.51,.10], neck:[.50,.19], lSh:[.38,.24], rSh:[.62,.24], lEl:[.30,.38], rEl:[.72,.36], lWr:[.27,.52], rWr:[.77,.48], hip:[.50,.50], lTh:[.43,.63], rTh:[.58,.62], lKn:[.38,.76], rKn:[.67,.73], lAn:[.32,.96], rAn:[.78,.91], z:{lSh:"far",rSh:"near",lWr:"far",rWr:"near",lKn:"far",rKn:"near"} },
+  rail_lean: { badge:"Tựa lan can", headYaw:-.16, back:false, pinHands:["l","r"], kickLeg:null, head:[.48,.14], neck:[.49,.23], lSh:[.35,.28], rSh:[.63,.28], lEl:[.24,.42], rEl:[.72,.43], lWr:[.34,.52], rWr:[.64,.52], hip:[.51,.53], lTh:[.46,.66], rTh:[.56,.66], lKn:[.44,.77], rKn:[.58,.77], lAn:[.42,.96], rAn:[.60,.96], z:{lSh:"near",rSh:"near",lWr:"near",rWr:"near",lKn:"near",rKn:"near"} },
+  hair_both: { badge:"Chạm tóc", headYaw:.15, back:false, pinHands:["l","r"], kickLeg:null, head:[.50,.15], neck:[.50,.24], lSh:[.35,.29], rSh:[.65,.29], lEl:[.22,.22], rEl:[.78,.22], lWr:[.38,.09], rWr:[.62,.09], hip:[.50,.55], lTh:[.45,.67], rTh:[.55,.67], lKn:[.43,.78], rKn:[.57,.78], lAn:[.41,.97], rAn:[.59,.97], z:{lSh:"near",rSh:"near",lWr:"near",rWr:"near",lKn:"near",rKn:"near"} },
+  arms_crossed: { badge:"Khoanh tay", headYaw:.12, back:false, pinHands:["l","r"], kickLeg:null, head:[.50,.11], neck:[.50,.20], lSh:[.37,.25], rSh:[.63,.25], lEl:[.30,.40], rEl:[.70,.40], lWr:[.58,.43], rWr:[.42,.44], hip:[.50,.52], lTh:[.45,.65], rTh:[.55,.65], lKn:[.43,.76], rKn:[.57,.76], lAn:[.41,.96], rAn:[.59,.96], z:{lSh:"far",rSh:"near",lWr:"far",rWr:"near",lKn:"far",rKn:"near"} },
+  tilt_sun: { badge:"Đón nắng", headYaw:.32, back:false, pinHands:["r"], kickLeg:null, head:[.53,.11], neck:[.50,.20], lSh:[.37,.25], rSh:[.63,.25], lEl:[.29,.40], rEl:[.71,.36], lWr:[.33,.54], rWr:[.63,.24], hip:[.50,.52], lTh:[.45,.65], rTh:[.55,.65], lKn:[.43,.76], rKn:[.57,.76], lAn:[.41,.96], rAn:[.59,.96], z:{lSh:"far",rSh:"near",lWr:"far",rWr:"near",lKn:"far",rKn:"near"} }
 };
 
 const POSES_REF = [
@@ -215,12 +135,12 @@ const POSES_REF = [
 ];
 
 const ST = [
- { n:"Đi dạo tự nhiên", framing:"1/3", part:"thigh", x:null, nose:.24, ref:.86, centerOk:false, mode:"portrait", ratio:"3:4", tip:"Lấy từ đùi lên, chừa khoảng trống trước hướng nhìn.", fit:f=>.28+.24*f.depth+.24*f.green+.24*f.horizon3Score },
- { n:"Kéo chân dài", framing:"chinh-dien", part:"full", x:.5, nose:.22, ref:.94, centerOk:true, mode:"photo_4_3", ratio:"4:3", tip:"Lùi ra, hạ máy thấp, giữ thẳng đứng.", fit:f=>.30+.30*f.sky+.20*f.plain+.20*f.symmetry },
- { n:"Tối giản", framing:"hau-canh", part:"full", x:null, nose:.42, ref:.90, centerOk:false, mode:"pano", ratio:"16:9", tip:"Chừa khoảng trống rộng, mẫu nhìn xa.", fit:f=>.18+.42*f.plain+.20*f.sky+.20*f.cropMargin },
- { n:"Khung trong khung", framing:"tien-canh", part:"full", x:.5, nose:.24, ref:.88, centerOk:true, mode:"photo_4_3", ratio:"4:3", tip:"Dùng bàn/cửa/cây làm tiền cảnh, mẫu tựa nhẹ.", fit:f=>.12+.68*f.frame+.20*f.leading },
- { n:"Điện ảnh", framing:"chan-dung", part:"half", x:null, nose:.22, ref:.84, centerOk:false, mode:"portrait", ratio:"3:4", tip:"Sáng xiên 1 bên mặt, cắt ngang hông.", fit:f=>.22+.32*f.warm+.28*f.side+.18*f.horizon3Score },
- { n:"Cận cảnh mộng mơ", framing:"can", part:"close", x:.5, nose:.32, ref:.74, centerOk:true, mode:"top_shot", ratio:"4:3", tip:"Đưa hoa/lá sát mép, mẫu chạm tay lên tóc.", fit:f=>.18+.36*f.green+.26*f.color+.20*f.cropMargin }
+ { n:"Đi dạo tự nhiên", framing:"1/3", part:"thigh", x:null, nose:.24, ref:.86, centerOk:false, mode:"portrait", ratio:"3:4", lens:"1x", fit:f=>.28+.24*f.depth+.24*f.green+.24*f.horizon3Score },
+ { n:"Kéo chân dài", framing:"chinh-dien", part:"full", x:.5, nose:.22, ref:.94, centerOk:true, mode:"photo_4_3", ratio:"3:4", lens:"0.5x/1x", fit:f=>.30+.30*f.sky+.20*f.plain+.20*f.symmetry },
+ { n:"Tối giản", framing:"hau-canh", part:"full", x:null, nose:.42, ref:.90, centerOk:false, mode:"pano", ratio:"9:16", lens:"0.5x", fit:f=>.18+.42*f.plain+.20*f.sky+.20*f.cropMargin },
+ { n:"Khung trong khung", framing:"tien-canh", part:"full", x:.5, nose:.24, ref:.88, centerOk:true, mode:"photo_4_3", ratio:"3:4", lens:"1x", fit:f=>.12+.68*f.frame+.20*f.leading },
+ { n:"Điện ảnh", framing:"chan-dung", part:"half", x:null, nose:.22, ref:.84, centerOk:false, mode:"portrait", ratio:"3:4", lens:"2x/1x", fit:f=>.22+.32*f.warm+.28*f.side+.18*f.horizon3Score },
+ { n:"Cận cảnh mộng mơ", framing:"can", part:"close", x:.5, nose:.32, ref:.74, centerOk:true, mode:"top_shot", ratio:"4:3", lens:"2x", fit:f=>.18+.36*f.green+.26*f.color+.20*f.cropMargin }
 ];
 const PARTS = { full:[27,28], thigh:[25,26], half:[23,24], close:[11,12] };
 ST.forEach((t, i) => $("style").add(new Option(t.n, i)));
@@ -230,6 +150,31 @@ const diff = (a, b) => ((a - b + 540) % 360) - 180;
 const say = (t, ok = false) => { $("msg").textContent = t; $("msg").classList.toggle("ok", ok); };
 const spotSide = x => x < .42 ? "left" : x > .58 ? "right" : "center";
 const spotLabel = x => x < .42 ? "1/3 Trái" : x > .58 ? "1/3 Phải" : "Giữa";
+
+function activeRatioStr() {
+  const sel = $("ratio").value;
+  if (sel !== "auto") return sel;
+  if (target?.ratio) return target.ratio;
+  const stId = $("style").value;
+  return stId !== "auto" ? (ST[+stId]?.ratio || "3:4") : "3:4";
+}
+function ratioNum(str) {
+  const [a, b] = str.split(":").map(Number);
+  return (a || 3) / (b || 4);
+}
+function layoutStage() {
+  const vw = view.clientWidth || window.innerWidth, vh = view.clientHeight || window.innerHeight;
+  const r = ratioNum(activeRatioStr());
+  let w = vw, h = vw / r;
+  if (h > vh) { h = vh; w = vh * r; }
+  stage.style.width = `${Math.round(w)}px`;
+  stage.style.height = `${Math.round(h)}px`;
+  const lens = target ? (ST[target.id]?.lens || "1x") : "1x";
+  $("ratioBadge").textContent = `Khung ${activeRatioStr()} · Cam gốc ${lens}`;
+}
+$("ratio").onchange = () => { layoutStage(); renderGuide(); };
+addEventListener("resize", layoutStage);
+layoutStage();
 
 function shotTypeName(st, spot) {
   const f = FRAMING_LABEL[st.framing] || st.framing;
@@ -244,7 +189,6 @@ function pickPose(st, spot, light, step = 0, opts = {}) {
   if (!pool.length) pool = POSES_REF.filter(p => p.part === st.part && p.spots.includes(side));
   if (!pool.length) pool = POSES_REF.filter(p => p.part === st.part);
   if (!pool.length) pool = POSES_REF;
-
   const isStairs = /ghế dài|bậc|cầu thang/i.test(anchorLabel);
   const isProp = /hoa|ly|cốc|chai|sách|decor/i.test(anchorLabel);
   const scored = pool.map((p, idx) => {
@@ -255,7 +199,6 @@ function pickPose(st, spot, light, step = 0, opts = {}) {
     if (excludeRig && p.rig === excludeRig && pool.length > 1) bonus -= 10;
     return { p, idx, bonus };
   }).sort((a, b) => (b.bonus - a.bonus) || (a.idx - b.idx));
-
   const topPool = scored.filter(x => x.bonus >= scored[0].bonus - 1).map(x => x.p);
   const list = topPool.length ? topPool : pool;
   return list[Math.abs(step) % list.length];
@@ -269,26 +212,23 @@ function renderCallouts(rig, part) {
   box.hidden = false;
 }
 function renderGuide() {
+  layoutStage();
   if (!target || (phase !== "align" && phase !== "model")) { $("hd").hidden = true; $("callouts").hidden = true; return; }
   const st = ST[target.id], p = activePose || pickPose(st, target.spot, lastLight, poseCursor, { anchorLabel: target.anchor?.label || "", hdrHint: target.hdrHint });
   activePose = p;
   const typeText = shotTypeName(st, target.spot);
   const anchorText = target.anchor ? ` · Mốc: ${target.anchor.label}` : "";
-  const modeText = target.hdrHint ? " · Bật HDR" : "";
+  const modeText = target.hdrHint ? " · HDR" : "";
   const extraText = phase === "align"
     ? (navHint.text || "Di chuyển & xoay máy theo mũi tên khớp khung mốc.")
-    : (poseGuideEnabled ? `${spotLabel(target.spot).toLowerCase()} · ${p.stand}` : "Đã tắt chỉ tạo dáng · mở Camera iPhone để chụp.");
+    : (poseGuideEnabled ? `${spotLabel(target.spot).toLowerCase()} · ${p.stand}` : `Mở Cam gốc (${activeRatioStr()} · ${st.lens}).`);
   $("hd").hidden = false;
   $("hd").innerHTML = `<span class="tag">${typeText}</span><span class="pose-title">${phase === "model" && poseGuideEnabled ? p.title : "Góc đề xuất"}</span>${anchorText}${modeText} · ${extraText}`;
 }
 function syncGuideBtns() {
   const gBtn = $("guideBtn"), fBtn = $("silBtn");
   if (gBtn) { gBtn.classList.toggle("on", poseGuideEnabled); gBtn.textContent = poseGuideEnabled ? "Chỉ dáng: Bật" : "Chỉ dáng: Tắt"; }
-  if (fBtn) {
-    fBtn.disabled = !poseGuideEnabled;
-    fBtn.classList.toggle("on", poseGuideEnabled && showFigure);
-    fBtn.textContent = showFigure ? "Mẫu: Bật" : "Mẫu: Tắt";
-  }
+  if (fBtn) { fBtn.disabled = !poseGuideEnabled; fBtn.classList.toggle("on", poseGuideEnabled && showFigure); fBtn.textContent = showFigure ? "Mẫu: Bật" : "Mẫu: Tắt"; }
 }
 function buttons(main, second, showPoseTools) {
   $("b1").textContent = main;
@@ -306,10 +246,8 @@ function onOrient(e) {
   const y = -(Math.sin(a) * Math.sin(c) - Math.cos(a) * Math.sin(b) * Math.cos(c));
   const z = -Math.cos(b) * Math.cos(c);
   const now = performance.now();
-  const d = { yaw: Math.atan2(x, y) / R, pitch: Math.asin(Math.max(-1, Math.min(1, z))) / R,
-    roll: Math.atan2(-Math.cos(b) * Math.sin(c), Math.sin(b)) / R, t: now };
-  if (lastDir && now > lastDir.t)
-    speed = 0.7 * speed + 0.3 * Math.hypot(diff(d.yaw, lastDir.yaw), d.pitch - lastDir.pitch) * 1000 / (now - lastDir.t);
+  const d = { yaw: Math.atan2(x, y) / R, pitch: Math.asin(Math.max(-1, Math.min(1, z))) / R, roll: Math.atan2(-Math.cos(b) * Math.sin(c), Math.sin(b)) / R, t: now };
+  if (lastDir && now > lastDir.t) speed = 0.7 * speed + 0.3 * Math.hypot(diff(d.yaw, lastDir.yaw), d.pitch - lastDir.pitch) * 1000 / (now - lastDir.t);
   lastDir = dir = d;
 }
 
@@ -319,10 +257,8 @@ async function loadAI() {
     const v = await import(base + "/+esm");
     const files = await v.FilesetResolver.forVisionTasks(base + "/wasm");
     const m = "https://storage.googleapis.com/mediapipe-models/";
-    detector = await v.ObjectDetector.createFromOptions(files, { scoreThreshold: 0.35,
-      baseOptions: { modelAssetPath: m + "object_detector/efficientdet_lite0/float16/1/efficientdet_lite0.tflite" } });
-    pose = await v.PoseLandmarker.createFromOptions(files, {
-      baseOptions: { modelAssetPath: m + "pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task" } });
+    detector = await v.ObjectDetector.createFromOptions(files, { scoreThreshold: 0.35, baseOptions: { modelAssetPath: m + "object_detector/efficientdet_lite0/float16/1/efficientdet_lite0.tflite" } });
+    pose = await v.PoseLandmarker.createFromOptions(files, { baseOptions: { modelAssetPath: m + "pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task" } });
   } catch { say("Không tải được AI. Vẫn quét được ánh sáng & bố cục."); }
 }
 
@@ -330,8 +266,7 @@ async function start() {
   try {
     if (window.DeviceOrientationEvent?.requestPermission) await DeviceOrientationEvent.requestPermission();
     addEventListener("deviceorientation", onOrient);
-    cam.srcObject = await navigator.mediaDevices.getUserMedia({ audio: false,
-      video: { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1080 } } });
+    cam.srcObject = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1080 } } });
     await cam.play();
     const track = cam.srcObject.getVideoTracks()[0], cap = track.getCapabilities?.() || {};
     if (cap.focusMode?.includes("continuous")) await track.applyConstraints({ advanced: [{ focusMode: "continuous" }] }).catch(() => {});
@@ -340,8 +275,10 @@ async function start() {
 }
 
 function crop() {
-  const vw = cam.videoWidth, vh = cam.videoHeight, k = Math.max(ov.clientWidth / vw, ov.clientHeight / vh);
-  const sw = ov.clientWidth / k, sh = ov.clientHeight / k;
+  const vw = cam.videoWidth, vh = cam.videoHeight;
+  const r = ratioNum(activeRatioStr());
+  let sw = vw, sh = vw / r;
+  if (sh > vh) { sh = vh; sw = vh * r; }
   return { sx: (vw - sw) / 2, sy: (vh - sh) / 2, sw, sh };
 }
 function grab(width) {
@@ -356,8 +293,8 @@ function scan() {
   navHint = { dx: 0, dy: 0, dist: "ok", text: "" };
   $("hd").hidden = true; $("callouts").hidden = true; $("style").disabled = false;
   $("cands").innerHTML = ""; ghost.style.display = $("result").style.display = "none";
-  buttons("Đề xuất góc");
-  say("Quét nhẹ quanh góc đẹp (bàn, hoa, tranh, sáng)...");
+  layoutStage(); buttons("Đề xuất góc");
+  say(`Quét góc theo khung ${activeRatioStr()} (bàn, hoa, tranh, sáng)...`);
 }
 
 function boxOf(d, c) {
@@ -383,13 +320,8 @@ function rate() {
     let light = 0, edge = 0, diag = 0, green = 0, sky = 0, warm = 0, n = 0;
     for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
       const k = y * W + x, i = k * 4, R = p[i], G = p[i + 1], B = p[i + 2];
-      light += L[k];
-      edge += Math.abs(L[k + 1] - L[k]) + Math.abs(L[k + W] - L[k]);
-      diag += Math.abs(L[k + W + 1] - L[k]);
-      if (G > R * 1.05 && G > B * 1.1) green++;
-      if (L[k] > 150 && B >= R) sky++;
-      if (R > B * 1.3 && L[k] > 90) warm++;
-      n++;
+      light += L[k]; edge += Math.abs(L[k + 1] - L[k]) + Math.abs(L[k + W] - L[k]); diag += Math.abs(L[k + W + 1] - L[k]);
+      if (G > R * 1.05 && G > B * 1.1) green++; if (L[k] > 150 && B >= R) sky++; if (R > B * 1.3 && L[k] > 90) warm++; n++;
     }
     return { light: light / n, edge: edge / n, diag: diag / n, green: green / n, sky: sky / n, warm: warm / n };
   };
@@ -397,25 +329,11 @@ function rate() {
   const left = area(0, 36, 0, 95), right = area(36, 71, 0, 95);
   const spots = [1 / 3, .5, 2 / 3].map(x => ({ x, ...area(Math.round(x * W) - 11, Math.round(x * W) + 11, 26, 84) }));
   const center = area(18, 54, 20, 76), sides = (area(0, 9, 0, 95).light + area(62, 71, 0, 95).light) / 2;
-  const horizonEdge = Math.max(upper.edge, lower.edge);
-  const horizon3Score = Math.max(0, Math.min(1, horizonEdge / (mid.edge + 8)));
+  const horizon3Score = Math.max(0, Math.min(1, Math.max(upper.edge, lower.edge) / (mid.edge + 8)));
   const symmetry = Math.max(0, 1 - Math.abs(left.light - right.light) / 65 - Math.abs(left.edge - right.edge) / 35);
   const borderEdge = (area(0, 6, 0, 95).edge + area(65, 71, 0, 95).edge) / 2;
   const cropMargin = Math.max(0, Math.min(1, 1 - borderEdge / 38));
-  const f = {
-    plain: Math.max(0, 1 - all.edge / 30),
-    depth: Math.min(1, Math.max(0, all.edge - upper.edge) / 10),
-    green: Math.min(1, all.green * 2.5),
-    sky: Math.min(1, upper.sky * 1.5),
-    warm: Math.min(1, all.warm * 2),
-    side: Math.min(1, Math.abs(left.light - right.light) / 50),
-    color: Math.min(1, color / 70),
-    frame: Math.min(1, Math.max(0, center.light - sides - 12) / 60),
-    leading: Math.min(1, all.diag / 16),
-    horizon3Score,
-    symmetry,
-    cropMargin
-  };
+  const f = { plain: Math.max(0, 1 - all.edge / 30), depth: Math.min(1, Math.max(0, all.edge - upper.edge) / 10), green: Math.min(1, all.green * 2.5), sky: Math.min(1, upper.sky * 1.5), warm: Math.min(1, all.warm * 2), side: Math.min(1, Math.abs(left.light - right.light) / 50), color: Math.min(1, color / 70), frame: Math.min(1, Math.max(0, center.light - sides - 12) / 60), leading: Math.min(1, all.diag / 16), horizon3Score, symmetry, cropMargin };
   const shotC = grab(320), found = detector?.detect(shotC).detections || [];
   const anchor = pickAnchor(found, shotC);
   const isOverhead = Boolean(anchor && (anchor.name === "dining_table" || anchor.name === "table") && Math.abs(dir?.pitch || 0) > 45);
@@ -429,17 +347,11 @@ function judge(r, id) {
   const t = ST[id];
   const pool = t.x ? r.spots.filter(o => o.x === .5) : r.spots.filter(o => o.x !== .5);
   const spotObj = pool.sort((a, b) => (a.edge - a.light * .08) - (b.edge - b.light * .08))[0];
-  const bad = r.found.filter(d => {
-    const b = d.boundingBox, cx = (b.originX + b.width / 2) / 320;
-    return d.categories[0].categoryName === "person" && Math.abs(cx - spotObj.x) < .18;
-  }).length;
+  const bad = r.found.filter(d => { const b = d.boundingBox, cx = (b.originX + b.width / 2) / 320; return d.categories[0].categoryName === "person" && Math.abs(cx - spotObj.x) < .18; }).length;
   const back = Math.max(0, r.top - spotObj.light - 45);
-  const modeFit = r.isOverhead && t.mode === "top_shot" ? 8 : 0;
-  const centerBonus = t.centerOk && r.f.symmetry > 0.72 ? 5 : 0;
-  const score = r.base + t.fit(r.f) * 28 + (r.anchor ? 8 : 0) + modeFit + centerBonus - bad * 10 - back * .25;
+  const score = r.base + t.fit(r.f) * 28 + (r.anchor ? 8 : 0) + (r.isOverhead && t.mode === "top_shot" ? 8 : 0) + (t.centerOk && r.f.symmetry > .72 ? 5 : 0) - bad * 10 - back * .25;
   const why = r.hdrHint ? "Gợi ý HDR" : r.anchor ? `Mốc ${r.anchor.label}` : back ? "Ngược sáng" : spotObj.edge < 16 ? "Nền thoáng" : "Hợp cụm";
-  const modeBadge = r.isOverhead ? "Top Shot" : t.mode === "portrait" ? "Portrait" : t.mode === "pano" ? "Pano" : "4:3";
-  return { id, spot: spotObj.x, lightTag: r.lightTag, why, anchor: r.anchor, hdrHint: r.hdrHint, modeBadge, ratio: t.ratio, score: Math.round(Math.max(0, Math.min(100, score))) };
+  return { id, spot: spotObj.x, lightTag: r.lightTag, why, anchor: r.anchor, hdrHint: r.hdrHint, modeBadge: t.lens, ratio: t.ratio, score: Math.round(Math.max(0, Math.min(100, score))) };
 }
 
 function collect() {
@@ -453,20 +365,15 @@ function collect() {
     samples.push({ ...c, img, dir: dir && { ...dir } });
   }
   const bestById = new Map();
-  for (const s of samples) {
-    const prev = bestById.get(s.id);
-    if (!prev || s.score > prev.score) bestById.set(s.id, s);
-  }
+  for (const s of samples) { const prev = bestById.get(s.id); if (!prev || s.score > prev.score) bestById.set(s.id, s); }
   cands = [...bestById.values()].sort((a, b) => b.score - a.score);
   const top = cands[0];
-  const m = top.anchor ? ` · Mốc: ${top.anchor.label}` : "";
-  const h = top.hdrHint ? " · HDR" : "";
-  say(`${detector ? "" : "Đang tải AI… "}Đề xuất: ${shotTypeName(ST[top.id], top.spot)} (${top.modeBadge}${h})${m}`);
+  say(`${detector ? "" : "Đang tải AI… "}Đề xuất: ${shotTypeName(ST[top.id], top.spot)} · ${top.modeBadge}${top.hdrHint ? " · HDR" : ""}${top.anchor ? ` · Mốc: ${top.anchor.label}` : ""}`);
 }
 
 function showChoices() {
   if (!cands.length) return say("Chưa có mẫu góc, giữ máy 1–2 giây quanh góc.");
-  phase = "choose"; buttons("Quét lại"); say("Chọn 1 phương án — app sẽ vẽ mũi tên & khung mốc dẫn đường.");
+  phase = "choose"; buttons("Quét lại"); say("Chọn 1 phương án — app sẽ khóa tỉ lệ khung giống Camera iPhone.");
   $("cands").innerHTML = "";
   const picks = [];
   for (const c of cands) if (picks.length < 3 && picks.every(o => !c.dir || !o.dir || Math.abs(diff(c.dir.yaw, o.dir.yaw)) > 12)) picks.push(c);
@@ -474,7 +381,7 @@ function showChoices() {
   picks.forEach((c, i) => {
     const st = ST[c.id], p = pickPose(st, c.spot, c.lightTag || "any", 0, { anchorLabel: c.anchor?.label || "", hdrHint: c.hdrHint });
     const b = document.createElement("button");
-    b.innerHTML = `<img src="${c.img}" alt="">${i ? "" : "★ "}<b>${shotTypeName(st, c.spot)}</b><br>${c.score}đ · ${c.modeBadge} · ${c.why}<br>${p.title}`;
+    b.innerHTML = `<img src="${c.img}" alt="">${i ? "" : "★ "}<b>${shotTypeName(st, c.spot)}</b><br>${c.score}đ · ${c.ratio} ${c.modeBadge}<br>${p.title}`;
     b.onclick = () => {
       target = c; lastLight = c.lightTag || "any"; poseCursor = 0; activePose = p;
       phase = "align"; aligned = 0; $("style").disabled = true; $("cands").innerHTML = "";
@@ -512,8 +419,7 @@ function compare(t, l) {
   for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) {
     let n = 0, a = 0, b = 0, aa = 0, bb = 0, ab = 0;
     for (let y = 6; y < 42; y++) for (let x = 6; x < 30; x++) {
-      const p = t[y * 36 + x], q = l[(y + dy) * 36 + x + dx];
-      n++; a += p; b += q; aa += p * p; bb += q * q; ab += p * q;
+      const p = t[y * 36 + x], q = l[(y + dy) * 36 + x + dx]; n++; a += p; b += q; aa += p * p; bb += q * q; ab += p * q;
     }
     const v = (ab - a * b / n) / (Math.sqrt((aa - a * a / n) * (bb - b * b / n)) || 1);
     if (v > best.v) best = { v, dx, dy };
@@ -537,11 +443,7 @@ function prepareGhost(url) {
   };
   im.src = url;
 }
-function setGhost() {
-  ghost.src = ghostMode === 0 ? edgeURL : target.img;
-  ghost.style.opacity = $("go").value / 100;
-  $("gm").textContent = "Kiểu: " + ["Viền", "Mờ", "Nháy"][ghostMode];
-}
+function setGhost() { ghost.src = ghostMode === 0 ? edgeURL : target.img; ghost.style.opacity = $("go").value / 100; $("gm").textContent = "Kiểu: " + ["Viền", "Mờ", "Nháy"][ghostMode]; }
 $("gm").onclick = () => { ghostMode = (ghostMode + 1) % 3; setGhost(); };
 $("go").oninput = setGhost;
 
@@ -581,7 +483,7 @@ function drawCoverage(w, h) {
     const x = a => w / 2 + f * Math.tan(a * R), y = a => h / 2 - f * Math.tan(a * R);
     g.fillRect(x(dy - 5), y(dp + 5), x(dy + 5) - x(dy - 5), y(dp - 5) - y(dp + 5));
   }
-  const cw = Math.min(8, (w - 24) / 36), mx = (w - cw * 36) / 2, my = 66, now = col(dir.yaw), start = col(yaw0);
+  const cw = Math.min(8, (w - 24) / 36), mx = (w - cw * 36) / 2, my = 86, now = col(dir.yaw), start = col(yaw0);
   g.fillStyle = "#000b"; g.fillRect(mx - 6, my - 4, cw * 36 + 12, 72);
   const done = new Set();
   for (let i = 0; i < 36; i++) for (let r = -3; r <= 3; r++) {
@@ -600,11 +502,9 @@ function drawCoverage(w, h) {
 }
 
 function poseScore(pts, vw, vh, part) {
-  const rig = RIGS[activePose.rig], flip = target.spot < .42 ? -1 : 1;
-  const aspect = vw / (vh || 1);
+  const rig = RIGS[activePose.rig], flip = target.spot < .42 ? -1 : 1, aspect = vw / (vh || 1);
   const ang = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]) / R;
-  const P = i => [pts[i].x * vw, pts[i].y * vh];
-  const Q = k => [flip * rig[k][0] * aspect, rig[k][1]];
+  const P = i => [pts[i].x * vw, pts[i].y * vh], Q = k => [flip * rig[k][0] * aspect, rig[k][1]];
   let A = [11, 13, 15, 23, 25, 27], B = [12, 14, 16, 24, 26, 28];
   if (pts[11].x > pts[12].x) [A, B] = [B, A];
   let L = ["lSh", "lEl", "lWr", "hip", "lKn", "lAn"], M = ["rSh", "rEl", "rWr", "hip", "rKn", "rAn"];
@@ -625,14 +525,14 @@ function toModel() {
   phase = "model"; ghost.style.display = "none"; $("gc").hidden = true;
   buttons("Mở Camera iPhone", "Chỉnh lại góc", true);
   renderGuide();
-  const hdrTip = target?.hdrHint ? " · Nhớ chạm nét + kéo EV/HDR" : "";
-  say(poseGuideEnabled ? `Tạo dáng: ${shotTypeName(ST[target.id], target.spot)}${hdrTip} — xong bấm Mở Camera iPhone.` : `Bấm Mở Camera iPhone để chụp${hdrTip}.`);
+  const st = ST[target.id];
+  say(poseGuideEnabled ? `Tạo dáng (${activeRatioStr()} · ${st.lens}): ${shotTypeName(st, target.spot)} — xong bấm Mở Camera iPhone.` : `Mở Camera iPhone (${activeRatioStr()} · ${st.lens}) để chụp.`);
 }
 
 function guideModel() {
   const moved = dir && target.dir && (Math.abs(diff(target.dir.yaw, dir.yaw)) > 11 || Math.abs(target.dir.pitch - dir.pitch) > 11);
   if (moved) return say("Máy lệch góc — bấm Chỉnh lại góc để dẫn lại.");
-  if (!poseGuideEnabled) return say("Sẵn sàng — bấm Mở Camera iPhone để chụp.");
+  if (!poseGuideEnabled) return say(`Sẵn sàng — bấm Mở Camera iPhone (${activeRatioStr()}).`);
   if (!pose) return say("Cho mẫu đứng khớp ma-nơ-canh rồi bấm Mở Camera iPhone.");
   const t = ST[target.id], ids = PARTS[t.part] || PARTS.full;
   const frame = grab(360), pts = pose.detect(frame).landmarks?.[0];
@@ -656,18 +556,13 @@ function drawAnchorAndArrows(w, h) {
   g.save();
   const box = navHint.liveBox || target.anchor;
   if (box) {
-    const bw = box.w * w, bh = box.h * h;
-    const bx = box.cx * w - bw / 2, by = box.cy * h - bh / 2;
-    g.strokeStyle = "#ffd60a"; g.lineWidth = 2.2; g.setLineDash([8, 6]);
-    g.strokeRect(bx, by, bw, bh);
-    g.setLineDash([]);
+    const bw = box.w * w, bh = box.h * h, bx = box.cx * w - bw / 2, by = box.cy * h - bh / 2;
+    g.strokeStyle = "#ffd60a"; g.lineWidth = 2.2; g.setLineDash([8, 6]); g.strokeRect(bx, by, bw, bh); g.setLineDash([]);
     g.fillStyle = "#ffd60a"; g.fillRect(bx, by - 18, 92, 16);
-    g.fillStyle = "#000"; g.font = "800 10px system-ui,sans-serif"; g.textAlign = "left";
-    g.fillText(`MỐC: ${box.label}`, bx + 5, by - 6);
+    g.fillStyle = "#000"; g.font = "800 10px system-ui,sans-serif"; g.textAlign = "left"; g.fillText(`MỐC: ${box.label}`, bx + 5, by - 6);
   }
   const cx = w * .5, cy = h * .46;
-  const yDiff = dir && target.dir ? diff(target.dir.yaw, dir.yaw) : 0;
-  const pDiff = dir && target.dir ? (target.dir.pitch - dir.pitch) : 0;
+  const yDiff = dir && target.dir ? diff(target.dir.yaw, dir.yaw) : 0, pDiff = dir && target.dir ? (target.dir.pitch - dir.pitch) : 0;
   g.strokeStyle = "#b7f36b"; g.fillStyle = "#b7f36b"; g.lineWidth = 4;
   if (Math.abs(yDiff) > 6) {
     const s = yDiff > 0 ? 1 : -1;
@@ -679,153 +574,70 @@ function drawAnchorAndArrows(w, h) {
     g.beginPath(); g.moveTo(cx, cy + s * 62); g.lineTo(cx - 16, cy + s * 36); g.lineTo(cx + 16, cy + s * 36); g.closePath(); g.fill();
   } else if (navHint.dist === "back" || navHint.dist === "fwd") {
     const label = navHint.dist === "back" ? "↓ LÙI LẠI" : "↑ TIẾN TỚI";
-    g.fillStyle = "rgba(0,0,0,.78)"; g.fillRect(cx - 56, cy - 22, 112, 34);
-    g.strokeStyle = "#ffd60a"; g.lineWidth = 2; g.strokeRect(cx - 56, cy - 22, 112, 34);
-    g.fillStyle = "#ffd60a"; g.font = "800 14px system-ui,sans-serif"; g.textAlign = "center";
-    g.fillText(label, cx, cy);
+    g.fillStyle = "rgba(0,0,0,.78)"; g.fillRect(cx - 56, cy - 22, 112, 34); g.strokeStyle = "#ffd60a"; g.lineWidth = 2; g.strokeRect(cx - 56, cy - 22, 112, 34);
+    g.fillStyle = "#ffd60a"; g.font = "800 14px system-ui,sans-serif"; g.textAlign = "center"; g.fillText(label, cx, cy);
   }
   g.restore();
 }
 
 function drawMannequin(rig, part, spot, cx, topY, bottomY, ok) {
-  const flip = spot < .42 ? -1 : 1;
-  const hBox = Math.max(100, bottomY - topY);
+  const flip = spot < .42 ? -1 : 1, hBox = Math.max(100, bottomY - topY);
   const wBox = part === "close" ? hBox * .45 : part === "half" ? hBox * .7 : hBox * 0.62;
   const pt = k => [cx + flip * (rig[k][0] - .5) * wBox, topY + rig[k][1] * hBox];
-  const stroke = ok ? "#b7f36b" : "#e6ff73";
-  const fillTone = ok ? "rgba(183,243,107,.32)" : "rgba(216,255,102,.30)";
+  const stroke = ok ? "#b7f36b" : "#e6ff73", fillTone = ok ? "rgba(183,243,107,.32)" : "rgba(216,255,102,.30)";
   const zNear = k => (rig.z?.[k] || "near") === "near";
-
-  g.save();
-  g.beginPath(); g.rect(0, 0, ov.width, bottomY + 12); g.clip();
-  g.lineCap = "round"; g.lineJoin = "round";
-  g.shadowColor = "rgba(0,0,0,.85)"; g.shadowBlur = 8;
-
+  g.save(); g.beginPath(); g.rect(0, 0, ov.width, bottomY + 12); g.clip(); g.lineCap = "round"; g.lineJoin = "round"; g.shadowColor = "rgba(0,0,0,.85)"; g.shadowBlur = 8;
   const drawLimb = (a, b, rA, rB) => {
-    const near = zNear(a) && zNear(b);
-    const [x1, y1] = pt(a), [x2, y2] = pt(b);
-    const ang = Math.atan2(y2 - y1, x2 - x1) + Math.PI / 2;
-    const alpha = phase === "model" ? (near ? .96 : .62) : (near ? .65 : .38);
-    g.save(); g.globalAlpha = alpha;
-    g.beginPath();
-    g.moveTo(x1 + Math.cos(ang) * rA, y1 + Math.sin(ang) * rA);
-    g.lineTo(x2 + Math.cos(ang) * rB, y2 + Math.sin(ang) * rB);
-    g.lineTo(x2 - Math.cos(ang) * rB, y2 - Math.sin(ang) * rB);
-    g.lineTo(x1 - Math.cos(ang) * rA, y1 - Math.sin(ang) * rA);
-    g.closePath();
-    g.fillStyle = fillTone; g.fill(); g.strokeStyle = stroke; g.lineWidth = near ? 2.8 : 2; g.stroke();
-    g.restore();
+    const near = zNear(a) && zNear(b), [x1, y1] = pt(a), [x2, y2] = pt(b), ang = Math.atan2(y2 - y1, x2 - x1) + Math.PI / 2;
+    g.save(); g.globalAlpha = phase === "model" ? (near ? .96 : .62) : (near ? .65 : .38);
+    g.beginPath(); g.moveTo(x1 + Math.cos(ang) * rA, y1 + Math.sin(ang) * rA); g.lineTo(x2 + Math.cos(ang) * rB, y2 + Math.sin(ang) * rB);
+    g.lineTo(x2 - Math.cos(ang) * rB, y2 - Math.sin(ang) * rB); g.lineTo(x1 - Math.cos(ang) * rA, y1 - Math.sin(ang) * rA); g.closePath();
+    g.fillStyle = fillTone; g.fill(); g.strokeStyle = stroke; g.lineWidth = near ? 2.8 : 2; g.stroke(); g.restore();
   };
-
-  const [nx, ny] = pt("neck"), [hx, hy] = pt("hip");
-  const [lsx, lsy] = pt("lSh"), [rsx, rsy] = pt("rSh");
-  const shW = Math.hypot(rsx - lsx, rsy - lsy) * .56;
-  const waistY = ny + (hy - ny) * .56, waistX = nx + (hx - nx) * .56;
+  const [nx, ny] = pt("neck"), [hx, hy] = pt("hip"), [lsx, lsy] = pt("lSh"), [rsx, rsy] = pt("rSh");
+  const shW = Math.hypot(rsx - lsx, rsy - lsy) * .56, waistY = ny + (hy - ny) * .56, waistX = nx + (hx - nx) * .56;
   g.save(); g.globalAlpha = phase === "model" ? .92 : .58;
-  g.beginPath();
-  g.moveTo(nx - shW, ny + 4);
-  g.quadraticCurveTo(waistX - shW * .66, waistY, hx - shW * .78, hy);
-  g.lineTo(hx + shW * .78, hy);
-  g.quadraticCurveTo(waistX + shW * .66, waistY, nx + shW, ny + 4);
-  g.closePath();
-  g.fillStyle = fillTone; g.fill(); g.strokeStyle = stroke; g.lineWidth = 3; g.stroke();
-  g.restore();
-
+  g.beginPath(); g.moveTo(nx - shW, ny + 4); g.quadraticCurveTo(waistX - shW * .66, waistY, hx - shW * .78, hy); g.lineTo(hx + shW * .78, hy); g.quadraticCurveTo(waistX + shW * .66, waistY, nx + shW, ny + 4); g.closePath();
+  g.fillStyle = fillTone; g.fill(); g.strokeStyle = stroke; g.lineWidth = 3; g.stroke(); g.restore();
   const limbScale = Math.max(8, Math.min(30, hBox * 0.055));
-  drawLimb("lSh", "lEl", limbScale * .95, limbScale * .72);
-  drawLimb("lEl", "lWr", limbScale * .70, limbScale * .52);
-  drawLimb("rSh", "rEl", limbScale * .95, limbScale * .72);
-  drawLimb("rEl", "rWr", limbScale * .70, limbScale * .52);
-  if (part === "thigh") {
-    drawLimb("hip", "lKn", limbScale * 1.15, limbScale * .82);
-    drawLimb("hip", "rKn", limbScale * 1.15, limbScale * .82);
-  } else if (part === "full") {
-    drawLimb("hip", "lKn", limbScale * 1.18, limbScale * .82);
-    drawLimb("lKn", "lAn", limbScale * .80, limbScale * .52);
-    drawLimb("hip", "rKn", limbScale * 1.18, limbScale * .82);
-    drawLimb("rKn", "rAn", limbScale * .80, limbScale * .52);
-  }
-
-  const joints = ["lSh","rSh","lEl","rEl","lWr","rWr"];
-  if (part === "full") joints.push("lKn","rKn");
-  for (const k of joints) {
-    if (part === "close" && (k === "lEl" || k === "rEl")) continue;
-    const [jx, jy] = pt(k);
-    g.beginPath(); g.arc(jx, jy, Math.max(5.5, limbScale * .55), 0, Math.PI * 2);
-    g.fillStyle = "rgba(0,0,0,.55)"; g.fill(); g.strokeStyle = stroke; g.lineWidth = 2.2; g.stroke();
-  }
-
-  const [ex, ey] = pt("head");
-  const rx = Math.max(13, Math.min(36, hBox * (part === "close" ? 0.16 : 0.082))), ry = rx * 1.24;
-  g.save(); g.globalAlpha = rig.back ? .74 : .98;
-  g.beginPath(); g.ellipse(ex, ey, rx, ry, 0, 0, Math.PI * 2);
-  g.fillStyle = fillTone; g.fill(); g.strokeStyle = stroke; g.lineWidth = 3; g.stroke();
-  const yaw = flip * rig.headYaw;
-  g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = 1.6;
-  g.beginPath();
-  g.moveTo(ex + yaw * rx * .45, ey - ry * .85); g.lineTo(ex + yaw * rx * .45, ey + ry * .85);
-  g.moveTo(ex - rx * .7, ey + ry * .08); g.lineTo(ex + rx * .7, ey + ry * .08);
-  g.stroke();
-  const gx = ex + yaw * rx * 2.1, gy = ey + (rig.back ? -ry * .2 : ry * .1);
-  g.strokeStyle = "#ffd60a"; g.lineWidth = 2.6;
-  g.beginPath(); g.moveTo(ex + yaw * rx * .6, ey); g.lineTo(gx, gy); g.stroke();
-  g.beginPath(); g.arc(gx, gy, 4, 0, Math.PI * 2); g.fillStyle = "#ffd60a"; g.fill();
-  g.restore();
-
-  for (const side of rig.pinHands || []) {
-    const [wx, wy] = pt(side === "l" ? "lWr" : "rWr");
-    g.beginPath(); g.arc(wx, wy, 8.5, 0, Math.PI * 2);
-    g.strokeStyle = "#fff"; g.lineWidth = 2.4; g.stroke();
-  }
+  drawLimb("lSh", "lEl", limbScale * .95, limbScale * .72); drawLimb("lEl", "lWr", limbScale * .70, limbScale * .52);
+  drawLimb("rSh", "rEl", limbScale * .95, limbScale * .72); drawLimb("rEl", "rWr", limbScale * .70, limbScale * .52);
+  if (part === "thigh") { drawLimb("hip", "lKn", limbScale * 1.15, limbScale * .82); drawLimb("hip", "rKn", limbScale * 1.15, limbScale * .82); }
+  else if (part === "full") { drawLimb("hip", "lKn", limbScale * 1.18, limbScale * .82); drawLimb("lKn", "lAn", limbScale * .80, limbScale * .52); drawLimb("hip", "rKn", limbScale * 1.18, limbScale * .82); drawLimb("rKn", "rAn", limbScale * .80, limbScale * .52); }
+  const joints = ["lSh","rSh","lEl","rEl","lWr","rWr"]; if (part === "full") joints.push("lKn","rKn");
+  for (const k of joints) { if (part === "close" && (k === "lEl" || k === "rEl")) continue; const [jx, jy] = pt(k); g.beginPath(); g.arc(jx, jy, Math.max(5.5, limbScale * .55), 0, Math.PI * 2); g.fillStyle = "rgba(0,0,0,.55)"; g.fill(); g.strokeStyle = stroke; g.lineWidth = 2.2; g.stroke(); }
+  const [ex, ey] = pt("head"), rx = Math.max(13, Math.min(36, hBox * (part === "close" ? 0.16 : 0.082))), ry = rx * 1.24;
+  g.save(); g.globalAlpha = rig.back ? .74 : .98; g.beginPath(); g.ellipse(ex, ey, rx, ry, 0, 0, Math.PI * 2); g.fillStyle = fillTone; g.fill(); g.strokeStyle = stroke; g.lineWidth = 3; g.stroke();
+  const yaw = flip * rig.headYaw; g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = 1.6; g.beginPath(); g.moveTo(ex + yaw * rx * .45, ey - ry * .85); g.lineTo(ex + yaw * rx * .45, ey + ry * .85); g.moveTo(ex - rx * .7, ey + ry * .08); g.lineTo(ex + rx * .7, ey + ry * .08); g.stroke();
+  const gx = ex + yaw * rx * 2.1, gy = ey + (rig.back ? -ry * .2 : ry * .1); g.strokeStyle = "#ffd60a"; g.lineWidth = 2.6; g.beginPath(); g.moveTo(ex + yaw * rx * .6, ey); g.lineTo(gx, gy); g.stroke(); g.beginPath(); g.arc(gx, gy, 4, 0, Math.PI * 2); g.fillStyle = "#ffd60a"; g.fill(); g.restore();
+  for (const side of rig.pinHands || []) { const [wx, wy] = pt(side === "l" ? "lWr" : "rWr"); g.beginPath(); g.arc(wx, wy, 8.5, 0, Math.PI * 2); g.strokeStyle = "#fff"; g.lineWidth = 2.4; g.stroke(); }
   g.restore();
 }
 
 function draw() {
-  const w = ov.clientWidth, h = ov.clientHeight;
+  const w = stage.clientWidth || ov.clientWidth, h = stage.clientHeight || ov.clientHeight;
   if (ov.width !== w || ov.height !== h) { ov.width = w; ov.height = h; }
   g.clearRect(0, 0, w, h);
   $("gc").hidden = phase !== "align";
   if (phase === "align" && ghostMode === 2) ghost.style.opacity = performance.now() % 900 < 450 ? $("go").value / 100 : 0;
   if (phase === "scan") drawCoverage(w, h);
   if (phase !== "align" && phase !== "model") { $("callouts").hidden = true; return; }
-
   drawAnchorAndArrows(w, h);
-
   const t = ST[target.id], p = activePose || pickPose(t, target.spot, lastLight, poseCursor, { anchorLabel: target.anchor?.label || "", hdrHint: target.hdrHint });
-  const rig = RIGS[p.rig] || RIGS.cross_legs;
-  const cx = target.spot * w, y0 = t.nose * h, y1 = t.ref * h;
-  const ok = $("msg").classList.contains("ok");
-  const key = { full: "lAn", thigh: "lKn", half: "hip", close: "lSh" }[t.part];
-  const hBox = (y1 - y0) / (rig[key][1] - rig.head[1]), topY = y0 - rig.head[1] * hBox;
-
-  if (poseGuideEnabled && showFigure) {
-    drawMannequin(rig, t.part, target.spot, cx, topY, topY + hBox, ok);
-    if (phase === "model") renderCallouts(rig, t.part);
-    else $("callouts").hidden = true;
-  } else {
-    $("callouts").hidden = true;
-  }
-
+  const rig = RIGS[p.rig] || RIGS.cross_legs, cx = target.spot * w, y0 = t.nose * h, y1 = t.ref * h, ok = $("msg").classList.contains("ok");
+  const key = { full: "lAn", thigh: "lKn", half: "hip", close: "lSh" }[t.part], hBox = (y1 - y0) / (rig[key][1] - rig.head[1]), topY = y0 - rig.head[1] * hBox;
+  if (poseGuideEnabled && showFigure) { drawMannequin(rig, t.part, target.spot, cx, topY, topY + hBox, ok); if (phase === "model") renderCallouts(rig, t.part); else $("callouts").hidden = true; } else $("callouts").hidden = true;
   if (poseGuideEnabled && t.part !== "close") {
-    g.save();
-    g.strokeStyle = ok ? "#b7f36b" : "rgba(255,214,10,.88)";
-    g.lineWidth = 2.2; g.setLineDash([7, 5]);
+    g.save(); g.strokeStyle = ok ? "#b7f36b" : "rgba(255,214,10,.88)"; g.lineWidth = 2.2; g.setLineDash([7, 5]);
     g.beginPath(); g.moveTo(cx - 72, y1); g.lineTo(cx + 72, y1); g.stroke();
-    g.fillStyle = ok ? "#b7f36b" : "#ffd60a";
-    g.font = "700 10px system-ui,sans-serif"; g.textAlign = "right";
-    g.fillText(PART_LABEL[t.part], cx + 70, y1 - 5);
-    g.restore();
+    g.fillStyle = ok ? "#b7f36b" : "#ffd60a"; g.font = "700 10px system-ui,sans-serif"; g.textAlign = "right"; g.fillText(PART_LABEL[t.part], cx + 70, y1 - 5); g.restore();
   }
 }
 
 function loop(now) {
   if (cam.videoWidth && now - lastTick > 350) {
     lastTick = now;
-    try {
-      if (phase === "scan") { markCoverage(); collect(); }
-      else if (phase === "align") align(now);
-      else if (phase === "model") guideModel();
-    } catch (e) { console.error(e); }
+    try { if (phase === "scan") { markCoverage(); collect(); } else if (phase === "align") align(now); else if (phase === "model") guideModel(); } catch (e) { console.error(e); }
   }
   draw(); requestAnimationFrame(loop);
 }
@@ -839,27 +651,9 @@ async function save() {
 }
 
 const extra = (id, label, fn) => { const b = document.createElement("button"); b.id = id; b.textContent = label; b.onclick = fn; $("bar").append(b); return b; };
-extra("poseBtn", "Đổi dáng", () => {
-  if (!target || !poseGuideEnabled) return;
-  const prevRig = activePose?.rig || null;
-  poseCursor++;
-  activePose = pickPose(ST[target.id], target.spot, lastLight, poseCursor, {
-    excludeRig: prevRig,
-    anchorLabel: target.anchor?.label || "",
-    hdrHint: target.hdrHint
-  });
-  renderGuide();
-}).hidden = true;
-extra("guideBtn", "Chỉ dáng: Bật", () => {
-  poseGuideEnabled = !poseGuideEnabled;
-  buttons(phase === "model" ? "Mở Camera iPhone" : "Vào tạo dáng", phase === "model" ? "Chỉnh lại góc" : "Quét lại", true);
-  renderGuide();
-}).hidden = true;
-extra("silBtn", "Mẫu: Bật", () => {
-  if (!poseGuideEnabled) return;
-  showFigure = !showFigure;
-  syncGuideBtns();
-}).hidden = true;
+extra("poseBtn", "Đổi dáng", () => { if (!target || !poseGuideEnabled) return; const prevRig = activePose?.rig || null; poseCursor++; activePose = pickPose(ST[target.id], target.spot, lastLight, poseCursor, { excludeRig: prevRig, anchorLabel: target.anchor?.label || "", hdrHint: target.hdrHint }); renderGuide(); }).hidden = true;
+extra("guideBtn", "Chỉ dáng: Bật", () => { poseGuideEnabled = !poseGuideEnabled; buttons(phase === "model" ? "Mở Camera iPhone" : "Vào tạo dáng", phase === "model" ? "Chỉnh lại góc" : "Quét lại", true); renderGuide(); }).hidden = true;
+extra("silBtn", "Mẫu: Bật", () => { if (!poseGuideEnabled) return; showFigure = !showFigure; syncGuideBtns(); }).hidden = true;
 
 $("native").onchange = async e => {
   const file = e.target.files?.[0]; if (!file) return;
@@ -869,10 +663,8 @@ $("native").onchange = async e => {
   const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
   c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
   bmp.close?.(); e.target.value = "";
-  phase = "result"; ghost.style.display = "none"; $("gc").hidden = true;
-  $("hd").hidden = true; $("callouts").hidden = true;
-  URL.revokeObjectURL($("result").src);
-  $("result").src = URL.createObjectURL(file); $("result").style.display = "block";
+  phase = "result"; ghost.style.display = "none"; $("gc").hidden = true; $("hd").hidden = true; $("callouts").hidden = true;
+  URL.revokeObjectURL($("result").src); $("result").src = URL.createObjectURL(file); $("result").style.display = "block";
   buttons("Lưu / Chia sẻ", "Hướng dẫn lại", false);
   say(`Ảnh iPhone ${c.width} × ${c.height}`);
 };
@@ -881,10 +673,7 @@ $("b1").onclick = () => ({ idle: start, scan: showChoices, choose: scan, align: 
 $("b2").onclick = () => {
   if (phase === "align") scan();
   else if (phase === "model") { phase = "align"; aligned = 0; ghost.style.display = "block"; buttons("Vào tạo dáng", "Quét lại", true); renderGuide(); }
-  else if (phase === "result") {
-    $("result").style.display = "none";
-    if (cam.srcObject && target) { target.dir ? toModel() : scan(); } else location.reload();
-  }
+  else if (phase === "result") { $("result").style.display = "none"; if (cam.srcObject && target) { target.dir ? toModel() : scan(); } else location.reload(); }
 };
 </script>
 </body>
